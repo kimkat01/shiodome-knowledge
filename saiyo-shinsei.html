@@ -332,7 +332,16 @@ td{white-space:pre-wrap;word-break:break-word}
           <label for="kahai">加配の人数<span class="opt">障害児・医療的ケア児・自治体独自の加配など。なければ空欄</span></label>
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
             <input type="number" min="0" step="0.1" id="kahai" value="" placeholder="0" style="max-width:9em"><span>人</span>
-            <input type="text" id="kahai-note" placeholder="加配の内容（例：障害児加配 1名）" style="flex:1;min-width:14em">
+            <select id="kahai-sel" style="flex:1;min-width:12em" aria-label="加配の内容">
+              <option value="">加配の内容を選んでください</option>
+              <option>障害児加配</option>
+              <option>医療的ケア児加配</option>
+              <option>自治体独自の加配</option>
+              <option>チーム保育推進加算</option>
+              <option value="その他">その他（入力する）</option>
+            </select>
+            <input type="text" id="kahai-other" placeholder="加配の内容を入力" style="flex:1;min-width:12em" hidden>
+            <input type="hidden" id="kahai-note" value="">
           </div>
         </div>
         <div class="field">
@@ -790,7 +799,13 @@ function renderHaichi(){
     <div class="bd">必要数 <b>${h.need}人</b> ／ 現在の常勤換算 <b>${h.fte}人</b>${over?`（国の配置基準より ${Math.abs(h.diff)}人多い）`:''}<br>${h.parts.join('、')||'園児数未入力'}${h.ad.length?'<br>'+h.ad.join('、'):''}</div></div>`;
   $('over-wrap').hidden=h.short;
 }
-['a0','a1','a2','a3','a4','a5','ftype','k3','k45','k1','t90','h11','kahai','kahai-note','fte','pre-skip'].forEach(id=>{$(id).addEventListener('input',renderHaichi);$(id).addEventListener('change',renderHaichi);});
+/* 加配の内容はプルダウン（2026-11-29）。「その他」のときだけ入力欄を出す。値は隠し欄 kahai-note にまとめる */
+function syncKahaiNote(){
+  const v=$('kahai-sel').value; $('kahai-other').hidden=v!=='その他';
+  $('kahai-note').value=v==='その他'?($('kahai-other').value.trim()||'その他'):v;
+}
+['kahai-sel','kahai-other'].forEach(id=>{ $(id).addEventListener('input',()=>{syncKahaiNote();renderHaichi();}); $(id).addEventListener('change',()=>{syncKahaiNote();renderHaichi();}); });
+['a0','a1','a2','a3','a4','a5','ftype','k3','k45','k1','t90','h11','kahai','fte','pre-skip'].forEach(id=>{$(id).addEventListener('input',renderHaichi);$(id).addEventListener('change',renderHaichi);});
 /* 施設種別・条件はこの園の前回の選択を覚えておく（このパソコンだけ） */
 const OPT_KEY='saiyo_haichi__'+G.key;
 try{ const o=JSON.parse(localStorage.getItem(OPT_KEY)||'null');
