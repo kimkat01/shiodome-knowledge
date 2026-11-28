@@ -808,7 +808,8 @@ gasGet('action=init&facility='+encodeURIComponent(FCODE)).then(it=>{
     ['a0','a1','a2','a3','a4','a5'].forEach((k,i)=>{ if($(k).value==='') $(k).value=c['age'+i]; });
     $('ages-note').textContent='園児マスタ'+(c.asOf?'（コドモン '+c.asOf+' 取り込み）':'')+'から入れました。来月の入園予定などがあれば直してください';
   } else $('ages-note').textContent='この園の園児数はまだ園児マスタにありません。年齢別の人数を入力してください';
-  if(it.fte!==null && it.fte!==undefined){ if($('fte').value==='') $('fte').value=it.fte; $('fte-note').textContent='職員マスタから入れました（保育士資格あり・保育業務専従の在職者の合計）'; }
+  if($('fte').dataset.src==='report') return;   // 月次収支レポートの常勤換算が入っていれば、そちらを使う（2026-11-29）
+  if(it.fte!==null && it.fte!==undefined){ if($('fte').value===''){ $('fte').value=it.fte; $('fte').dataset.src='master'; renderHaichi(); } $('fte-note').textContent='職員マスタから入れました（保育士資格あり・保育業務専従の在職者の合計）'; }
   else $('fte-note').textContent='この園の常勤換算はまだ職員マスタにありません。保育士の常勤換算の合計を入力してください';
   setWriter(it.director);
   renderHaichi();
@@ -1005,8 +1006,16 @@ function uneiPeak(url){
   ov.querySelector('iframe').src=url; ov.style.display='flex';
 }
 $('unei-peak').addEventListener('click',()=>{ if(UNEI&&UNEI.peak) uneiPeak(UNEI.peak.url); });
+/* 1ページ目の「現在の常勤換算数」は、月次収支レポートの常勤換算（2ページ目のカードと同じ数）にそろえる（2026-11-29）。
+   園長が自分で書き換えたときはそのまま。レポートに数字がない園は、これまでどおり職員マスタの数 */
+function uneiFillFte(){
+  const u=UNEI, f=$('fte'); if(!u||!u.ok||u.fte==null||f.dataset.src==='user') return;
+  f.value=u.fte; f.dataset.src='report';
+  $('fte-note').textContent=`月次収支レポート（${u.month}）の常勤換算を入れました（2ページ目のカードと同じ数）`;
+}
+$('fte').addEventListener('input',()=>{ $('fte').dataset.src='user'; });
 function uneiShow(){
-  try{ renderHaichi(); }catch(e){}
+  try{ uneiFillFte(); renderHaichi(); }catch(e){}
   const u=UNEI||{}, a=uneiAuto(u);
   const pk=u.ok&&u.peak&&u.peak.url; $('unei-peak').hidden=!pk;
   if(pk) $('unei-peak').textContent=`配置人数グラフを見る（${u.peak.day}）`;
