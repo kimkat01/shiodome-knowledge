@@ -785,7 +785,7 @@ function renderHaichi(){
   const ovs=u&&u.up!=null?[['常勤換算',u.fte]].filter(([,v])=>v!=null&&v>u.up):[];   // 2026-11-28 本部指示：適正範囲の判定は常勤換算だけ（月次収支レポートと同じ）
   const over=!h.short&&ovs.length>0;
   $('res').innerHTML=`<div class="res ${h.short?'short':over?'over':''}">
-    <div class="big"><span>${h.short?'不足しています':over?'国の配置基準は満たしていますが、適正範囲を超えています':'配置基準を満たしています'}</span><b>${h.short?h.diff+' 人不足':over?'上限を '+Math.round((Math.max(...ovs.map(x=>x[1]))-u.up)*10)/10+' 名超え':'余裕 '+Math.abs(h.diff)+' 人'}</b></div>
+    <div class="big"><span>${h.short?'不足しています':over?'国の配置基準は満たしていますが、適正範囲を超えています':'配置基準を満たしています'}</span><b>${h.short?h.diff+' 人不足':over?'常勤換算 '+Math.round((Math.max(...ovs.map(x=>x[1]))-u.up)*10)/10+' 名プラス':'余裕 '+Math.abs(h.diff)+' 人'}</b></div>
     ${over?`<div class="warnline">⚠ 月次収支レポート（${String(u.month).replace(/[<>&]/g,'')}）では、${ovs.map(([k,v])=>`${k} ${v}名`).join('・')}が、適正範囲の上限（${u.up}名）を超えています。次の「運営状況の確認」で確かめてください。</div>`:''}
     <div class="bd">必要数 <b>${h.need}人</b> ／ 現在の常勤換算 <b>${h.fte}人</b>${over?`（国の配置基準より ${Math.abs(h.diff)}人多い）`:''}<br>${h.parts.join('、')||'園児数未入力'}${h.ad.length?'<br>'+h.ad.join('、'):''}</div></div>`;
   $('over-wrap').hidden=h.short;
