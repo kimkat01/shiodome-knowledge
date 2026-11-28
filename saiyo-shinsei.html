@@ -327,6 +327,14 @@ td{white-space:pre-wrap;word-break:break-word}
             <div class="tg"><div>保育標準時間（11h）認定受入加配<small>常勤+1（両方該当でさらに非常勤+1）</small></div><label class="sw"><input type="checkbox" id="h11" aria-label="保育標準時間認定受入加配"><i></i></label></div>
           </div>
         </div>
+        <!-- 加配の人数（2026-11-29）：障害児・医療的ケア児・自治体独自の加配など、上のスイッチにない加配を必要数に足す -->
+        <div class="field">
+          <label for="kahai">加配の人数<span class="opt">障害児・医療的ケア児・自治体独自の加配など。なければ空欄</span></label>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <input type="number" min="0" step="0.1" id="kahai" value="" placeholder="0" style="max-width:9em"><span>人</span>
+            <input type="text" id="kahai-note" placeholder="加配の内容（例：障害児加配 1名）" style="flex:1;min-width:14em">
+          </div>
+        </div>
         <div class="field">
           <label for="fte">現在の常勤換算数（保育士）<span class="opt" id="fte-note">職員マスタから自動で入ります</span></label>
           <input type="number" min="0" step="0.1" id="fte" value="">
@@ -762,7 +770,9 @@ function haichi(){
   if($('t90').checked){add++;ad.push('定員90人以下加配+1');}
   if($('h11').checked){add++;ad.push('標準時間認定加配+1');}
   if($('t90').checked&&$('h11').checked){add++;ad.push('非常勤加配+1');}
-  const need=Math.max(total+add,2), fte=+$('fte').value||0, diff=+(need-fte).toFixed(1);
+  const kh=Math.max(0,+$('kahai').value||0), khNote=$('kahai-note').value.trim();
+  if(kh){add+=kh;ad.push(`加配${khNote?'（'+khNote+'）':''}+${kh}`);}
+  const need=Math.max(Math.round((total+add)*10)/10,2), fte=+$('fte').value||0, diff=+(need-fte).toFixed(1);
   return {need,fte,diff,short:diff>0,parts,ad};
 }
 function renderHaichi(){
@@ -780,7 +790,7 @@ function renderHaichi(){
     <div class="bd">必要数 <b>${h.need}人</b> ／ 現在の常勤換算 <b>${h.fte}人</b>${over?`（国の配置基準より ${Math.abs(h.diff)}人多い）`:''}<br>${h.parts.join('、')||'園児数未入力'}${h.ad.length?'<br>'+h.ad.join('、'):''}</div></div>`;
   $('over-wrap').hidden=h.short;
 }
-['a0','a1','a2','a3','a4','a5','ftype','k3','k45','k1','t90','h11','fte','pre-skip'].forEach(id=>{$(id).addEventListener('input',renderHaichi);$(id).addEventListener('change',renderHaichi);});
+['a0','a1','a2','a3','a4','a5','ftype','k3','k45','k1','t90','h11','kahai','kahai-note','fte','pre-skip'].forEach(id=>{$(id).addEventListener('input',renderHaichi);$(id).addEventListener('change',renderHaichi);});
 /* 施設種別・条件はこの園の前回の選択を覚えておく（このパソコンだけ） */
 const OPT_KEY='saiyo_haichi__'+G.key;
 try{ const o=JSON.parse(localStorage.getItem(OPT_KEY)||'null');
@@ -909,7 +919,7 @@ function preRows(){
   const info=jobInfo(),p=preCalc.p,c=preCalc.c,h=haichi();
   const rows=[
    ['園名',GARDEN],['記入者名',$('pre-writer').value],
-   ['配置基準',$('pre-skip').checked?'保育士以外のためスキップ':`必要 ${h.need}人 ／ 現在 ${h.fte}人（${h.short?h.diff+'人不足':'充足'}）`],
+   ['配置基準',$('pre-skip').checked?'保育士以外のためスキップ':`必要 ${h.need}人${+$('kahai').value>0?'（加配'+(+$('kahai').value)+'人'+($('kahai-note').value.trim()?'：'+$('kahai-note').value.trim():'')+'を含む）':''} ／ 現在 ${h.fte}人（${h.short?h.diff+'人不足':'充足'}）`],
   ];
   if(!$('pre-skip').checked && !h.short) rows.push(['充足しているのに募集する理由',$('over-reason').value]);
   uneiRows(uneiData()).forEach(r=>rows.push(r));
@@ -1061,8 +1071,8 @@ function submitPre(){
   const data={
     facilityCode:FCODE, facilityName:GARDEN, writer:$('pre-writer').value.trim(), title:$('pre-title').value.trim(),
     ages:skip?{}:{a0:+$('a0').value||0,a1:+$('a1').value||0,a2:+$('a2').value||0,a3:+$('a3').value||0,a4:+$('a4').value||0,a5:+$('a5').value||0},
-    haichi:skip?{}:{facilityType:$('ftype').options[$('ftype').selectedIndex].text,k3:$('k3').checked,k45:$('k45').checked,k1:$('k1').checked,t90:$('t90').checked,h11:$('h11').checked,need:h.need,fte:h.fte,diff:h.diff},
-    haichiNote:skip?'保育士以外のためスキップ':`必要 ${h.need}人 ／ 現在 ${h.fte}人（${h.short?h.diff+'人不足':'充足'}）`,
+    haichi:skip?{}:{facilityType:$('ftype').options[$('ftype').selectedIndex].text,k3:$('k3').checked,k45:$('k45').checked,k1:$('k1').checked,t90:$('t90').checked,h11:$('h11').checked,kahai:+$('kahai').value||0,kahaiNote:$('kahai-note').value.trim(),need:h.need,fte:h.fte,diff:h.diff},
+    haichiNote:skip?'保育士以外のためスキップ':`必要 ${h.need}人${+$('kahai').value>0?'（加配'+(+$('kahai').value)+'人を含む）':''} ／ 現在 ${h.fte}人（${h.short?h.diff+'人不足':'充足'}）`,
     overReason:(!skip&&!h.short)?$('over-reason').value.trim():'',
     start:p.start, job:info.name, employType:info.part?'パート':'正規職員', headcount:p.hc,
     duty:$('duty').value,
@@ -1076,7 +1086,7 @@ function submitPre(){
     agencies:preCalc.fees.map(f=>`${f.name}：${yen(f.fee)}`).join('\n'),
     useAgency:preCalc.fees.some(f=>f.type!=='free')?'紹介会社等を使う':'使わない（HP／ハローワーク）',
     maxFee:Math.round(preCalc.maxFee),
-    calc:{v:1,p:p,job:info,fees:preCalc.fees.map(f=>({id:f.id,fee:Math.round(f.fee)})),unei:uneiData()}
+    calc:{v:1,p:p,job:info,fees:preCalc.fees.map(f=>({id:f.id,fee:Math.round(f.fee)})),unei:uneiData(),kahai:skip?null:{n:+$('kahai').value||0,note:$('kahai-note').value.trim()}}
   };
   btn.disabled=true; btn.textContent='送信しています…'; $('pre-err').hidden=true;
   gasPost('submitStage1',data).then(res=>{
