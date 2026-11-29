@@ -804,7 +804,7 @@ function renderHaichi(){
   window.PLUS_OVER=over;   // 「常勤換算がプラスでもやむを得ない理由」を必須にするかどうか
   $('res').innerHTML=`<div class="res ${h.short?'short':over?'over':''}">
     <div class="big"><span>${h.short?'不足しています':over?'国の配置基準は満たしています（常勤換算は目安より多めです）':'配置基準を満たしています'}</span><b>${h.short?h.diff+' 人不足':over?'常勤換算 '+Math.round((Math.max(...ovs.map(x=>x[1]))-u.up)*10)/10+' 名プラス':'余裕 '+Math.abs(h.diff)+' 人'}</b></div>
-    ${over?`<div class="warnline">月次収支レポート（${String(u.month).replace(/[<>&]/g,'')}）では、${ovs.map(([k,v])=>`${k}が ${v}名`).join('・')}で、目安の上限（${u.up}名）より多めになっています。下の「常勤換算がプラスでもやむを得ない理由」に、その事情を書いてください。</div>`:''}
+    ${over?`<div class="warnline">月次収支レポート（${String(u.month).replace(/[<>&]/g,'')}）では、${ovs.map(([k,v])=>`${k}が ${v}名`).join('・')}で、目安の上限（${u.up}名）より多めになっています。上の「常勤換算がプラスでもやむを得ない理由」に、その事情を書いてください。</div>`:''}
     <div class="bd">必要数 <b>${h.need}人</b> ／ 現在の常勤換算 <b>${h.fte}人</b>${over?`（国の配置基準より ${Math.abs(h.diff)}人多い）`:''}<br>${h.parts.join('、')||'園児数未入力'}${h.ad.length?'<br>'+h.ad.join('、'):''}</div></div>`;
 }
 /* 加配の内容はプルダウン（2026-11-29）。「その他」のときだけ入力欄を出す。値は隠し欄 kahai-note にまとめる */
