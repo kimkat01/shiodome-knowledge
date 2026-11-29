@@ -217,6 +217,8 @@ input[type=text],input[type=number],input[type=month],input[type=date],input[typ
 /* 運営状況の確認（2026-11-28）：月次収支レポートの「② 運営の指標」をそのまま埋め込み、園長が自分で判定する */
 .unei-frame{width:100%;border:0;display:block;min-height:120px;background:transparent}
 .unei-src{font-size:14px;color:var(--sub)}
+/* 入力欄から「次へ」へ移るとき、金額の表示の書き直しで画面が少しずれて押し損ねることがあるため、スクロールの自動補正を止める（2026-11-29） */
+html,body{overflow-anchor:none}
 /* 「シフトを見る」（2026-11-28）：月次収支レポートと同じボタン・同じポップアップ（配置人数グラフ） */
 .unei-peak{display:block;width:100%;padding:10px 12px;border:2px solid var(--accent);border-radius:9px;background:var(--accent);color:#fff;font:inherit;font-size:17px;font-weight:800;cursor:pointer}
 .unei-peak:hover{background:var(--accent-dark);border-color:var(--accent-dark)}
@@ -430,10 +432,8 @@ td{white-space:pre-wrap;word-break:break-word}
       </div>
       <div class="field"><label for="headcount">採用予定人数</label>
         <div class="inline"><input type="number" min="1" id="headcount" value="1"><span class="u">名</span></div></div>
-      <div class="field">
-        <label for="duty">業務内容<span class="opt">職種を選ぶとひな形が入ります。園に合わせて書き換えてください</span></label>
-        <textarea id="duty" placeholder="先に職種を選んでください"></textarea>
-      </div>
+      <!-- 業務内容は不要になったので外した（2026-11-29）。送信時は空で送る -->
+      <textarea id="duty" hidden></textarea>
       <div class="field" id="pay-full">
         <span class="lbl">給与（月給）</span>
         <div class="paygrid">
@@ -476,12 +476,8 @@ td{white-space:pre-wrap;word-break:break-word}
       </div>
     </div>
 
-    <div class="card">
-      <h2>求める人物像</h2>
-      <div class="field">
-        <label for="persona">求める経歴・人物像<span class="req">必須</span></label>
-        <textarea id="persona" placeholder="例）保育士経験3年以上、乳児クラスの担任経験があれば尚可。明るく、保護者や職員と積極的にコミュニケーションが取れる方。"></textarea>
-      </div>
+    <!-- 求める人物像は不要になったので外した（2026-11-29）。送信時は空で送る -->
+    <textarea id="persona" hidden></textarea>
     </div>
   </div>
 
@@ -510,7 +506,7 @@ td{white-space:pre-wrap;word-break:break-word}
 
     <div class="card">
       <h2>紹介会社等の利用料</h2>
-      <p class="desc">利用予定の紹介会社・媒体を選んでください（複数可）。紹介会社の手数料は「（①月給×12か月 ＋ ②賞与）× 料率 × 人数」で計算します。ジョブメドレー・かるけるは1人あたりの定額（正規30万円・パート15万円）で、金額は書き換えられます。</p>
+      <p class="desc">利用予定の紹介会社・媒体を選んでください（複数可）。紹介会社の手数料は「（①月給×12か月 ＋ ②賞与）× 料率 × 人数」で計算します。ジョブメドレーは1人あたりの定額（正規30万円・パート15万円）で、金額は書き換えられます。</p>
       <div class="ag" id="agency"></div>
       <div class="note" id="agency-note"></div>
     </div>
@@ -873,17 +869,26 @@ setCheck('treat','賞与あり',true);setCheck('treat','処遇改善手当',true
 const nd=new Date();nd.setMonth(nd.getMonth()+2);$('start').value=`${nd.getFullYear()}-${String(nd.getMonth()+1).padStart(2,'0')}`;
 
 /* 人件費・紹介会社 */
-const AGENCY=[
+/* 2026-11-29：かるける・「想定年収○％の紹介会社」3行は外し、紹介会社名と料率を入れる行（agent）に。
+   外した分は、これまでの申請の表示・応募者決裁で使うので AGENCY_ALL に残す */
+const AGENCY_ALL=[
   {id:'jm',name:'ジョブメドレー',type:'manual',full:300000,part:150000},
-  {id:'kk',name:'かるける',type:'manual',full:300000,part:150000},
-  {id:'p30',name:'想定年収30％の紹介会社',type:'rate',rate:.30},
-  {id:'p25',name:'想定年収25％の紹介会社',type:'rate',rate:.25},
-  {id:'p20',name:'想定年収20％の紹介会社',type:'rate',rate:.20},
-  {id:'hp',name:'HP／ハローワーク',type:'free'}
+  {id:'agent',name:'紹介会社',type:'agent',rate:.30},
+  {id:'hp',name:'HP／ハローワーク',type:'free'},
+  {id:'kk',name:'かるける',type:'manual',full:300000,part:150000,old:true},
+  {id:'p30',name:'想定年収30％の紹介会社',type:'rate',rate:.30,old:true},
+  {id:'p25',name:'想定年収25％の紹介会社',type:'rate',rate:.25,old:true},
+  {id:'p20',name:'想定年収20％の紹介会社',type:'rate',rate:.20,old:true}
 ];
+const AGENCY=AGENCY_ALL.filter(a=>!a.old);
+const agentName=()=>{ const n=($('agent-name')||{}).value; return n&&n.trim()?n.trim():''; };
 $('agency').innerHTML=AGENCY.map(a=>`<div class="agrow">
   <label class="chip"><input type="checkbox" name="ag" value="${a.id}" id="ag-${a.id}"><span>${a.name}</span></label>
-  <div class="fee" id="fee-${a.id}">${a.type==='manual'?`<input type="number" min="0" step="1000" id="feein-${a.id}" aria-label="${a.name}の1人あたり利用料"><small class="per">1人あたり（円）</small>`:''}</div></div>`).join('');
+  <div class="fee" id="fee-${a.id}">${a.type==='manual'?`<input type="number" min="0" step="1000" id="feein-${a.id}" aria-label="${a.name}の1人あたり利用料"><small class="per">1人あたり（円）</small>`:''}</div>
+  ${a.type==='agent'?`<div class="agent-in" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;width:100%;margin-top:6px">
+     <input type="text" id="agent-name" placeholder="紹介会社名（例：〇〇キャリア）" style="flex:1;min-width:14em">
+     <span>料率</span><input type="number" min="0" max="100" step="1" id="agent-rate" value="30" style="width:6em"><span>%</span>
+     <span id="agent-fee" style="font-weight:800"></span></div>`:''}</div>`).join('');
 const feeTouched={};
 document.querySelectorAll('#agency input').forEach(el=>{el.addEventListener('input',()=>{if(el.id.startsWith('feein-'))feeTouched[el.id]=1;renderPreCost();});el.addEventListener('change',renderPreCost);});
 ['f-base','f-shogu','f-career','f-chiiki','f-other','wage','p-allow','headcount','bonus','welfare','start'].forEach(id=>$(id).addEventListener('input',renderPreCost));
@@ -898,8 +903,9 @@ function preParams(){
 }
 function agencyFees(annualPay,hc){
   return AGENCY.filter(a=>$('ag-'+a.id).checked).map(a=>{
-    let fee=0; if(a.type==='rate') fee=annualPay*a.rate*hc; if(a.type==='manual') fee=(+($('feein-'+a.id).value)||0)*hc;
-    return {...a,fee};
+    let fee=0, name=a.name; if(a.type==='rate') fee=annualPay*a.rate*hc; if(a.type==='manual') fee=(+($('feein-'+a.id).value)||0)*hc;
+    if(a.type==='agent'){ const r=(+$('agent-rate').value||0)/100; fee=annualPay*r*hc; name=`紹介会社（${agentName()||'名称未入力'}・料率${Math.round(r*100)}%）`; }
+    return {...a,name,fee};
   });
 }
 let preCalc=null;
@@ -907,6 +913,7 @@ function renderPreCost(){
   const p=preParams(), c=calcCost(p);
   AGENCY.filter(a=>a.type==='manual').forEach(a=>{ if(!feeTouched['feein-'+a.id]) $('feein-'+a.id).value=p.part?a.part:a.full; });
   const fees=agencyFees(c.annualPay,c.hc);
+  if($('agent-fee')) $('agent-fee').textContent=$('ag-agent').checked?yen(c.annualPay*(+$('agent-rate').value||0)/100*c.hc):'';
   AGENCY.forEach(a=>{ if(a.type==='rate') $('fee-'+a.id).textContent=$('ag-'+a.id).checked?yen(c.annualPay*a.rate*c.hc):''; if(a.type==='free') $('fee-'+a.id).textContent=$('ag-'+a.id).checked?'¥0':''; });
   const maxFee=fees.length?Math.max(...fees.map(f=>f.fee)):0;
   preCalc={p,c,fees,maxFee};
@@ -936,13 +943,13 @@ function preValidate(step){
   if(step===3){
     if(!$('job').value) e.push('職種を選んでください');
     if(!$('start').value) e.push('入職希望日を入力してください');
-    if(!$('persona').value.trim()) e.push('求める人物像を入力してください');
     if($('job').value){ const pt=jobInfo().part;
       if(!pt && !(+$('f-base').value>0)) e.push('基本給を入力してください');
       if(pt && !(+$('wage').value>0)) e.push('時給を入力してください');
       if(pt && !(+$('h-day').value>0 && +$('h-days').value>0)) e.push('勤務時間（1日の時間・週の日数）を入力してください'); }
   }
   if(step===4 && !checked('ag').length) e.push('利用予定の紹介会社・媒体を1つ以上選んでください');
+  if(step===4 && $('ag-agent').checked && !agentName()) e.push('紹介会社名を入力してください');
   $('pre-err').hidden=!e.length; $('pre-err').innerHTML=e.join('<br>');
   return !e.length;
 }
@@ -954,14 +961,14 @@ function preRows(){
   ];
   if(!$('pre-skip').checked && $('plus-reason').value.trim()) rows.push(['常勤換算がプラスでもやむを得ない理由',$('plus-reason').value.trim()]);
   uneiRows(uneiData()).forEach(r=>rows.push(r));
-  rows.push(['入職希望日',fmtYM(p.start)],['職種',info.name+`（${p.hc}名）`],['業務内容',$('duty').value],
+  rows.push(['入職希望日',fmtYM(p.start)],['職種',info.name+`（${p.hc}名）`],
    info.part?['時給',`${yen(p.wage)}（処遇改善(その他)手当 月${yen(p.pallow)}）`]
      :['給与（月給）',`${yen(p.base+p.shogu+p.career+p.chiiki+p.other)}\n内訳：基本給 ${yen(p.base)}／処遇改善 ${yen(p.shogu)}／キャリアアップ ${yen(p.career)}／地域 ${yen(p.chiiki)}／その他 ${yen(p.other)}`]);
   const tr=checked('treat').filter(v=>v!=='その他'); if($('treat-other').value&&!$('treat-other').hidden) tr.push($('treat-other').value);
   rows.push(['待遇',tr.join('、')||'—']);
   if(info.part) rows.push(['勤務時間',`${$('h-from').value}〜${$('h-to').value}の間で${$('h-day').value}時間／週${$('h-days').value}日（週約${$('h-week').value}時間）`]);
   const cd=checked('cond').filter(v=>v!=='その他'); if($('cond-other').value&&!$('cond-other').hidden) cd.push($('cond-other').value);
-  rows.push(['応募条件',cd.join('、')||'—'],['求める人物像',$('persona').value],
+  rows.push(['応募条件',cd.join('、')||'—'],
    ['想定年収（1人）',yen(c.nenshu)],['人件費（年度末まで）',yen(c.fy)],['人件費（年間）',yen(c.annual)],
    ['利用予定の紹介会社等',preCalc.fees.map(f=>`${f.name}：${yen(f.fee)}`).join('\n')],
    ['採用経費（最大）',yen(preCalc.maxFee)]);
@@ -1114,7 +1121,7 @@ function submitPre(){
     haichiNote:skip?'保育士以外のためスキップ':`必要 ${h.need}人${+$('kahai').value>0?'（加配'+(+$('kahai').value)+'人を含む）':''} ／ 現在 ${h.fte}人（${h.short?h.diff+'人不足':'充足'}）`,
     overReason:skip?'':$('plus-reason').value.trim(),   // 列はそのまま。「常勤換算がプラスでもやむを得ない理由」を入れる
     start:p.start, job:info.name, employType:info.part?'パート':'正規職員', headcount:p.hc,
-    duty:$('duty').value,
+    duty:'',   // 業務内容の欄は外した（2026-11-29）
     pay:info.part?`時給 ${yen(p.wage)}（処遇改善(その他)手当 月${yen(p.pallow)}）`
       :`月給 ${yen(p.base+p.shogu+p.career+p.chiiki+p.other)}（基本給 ${yen(p.base)}／処遇改善 ${yen(p.shogu)}／キャリアアップ ${yen(p.career)}／地域 ${yen(p.chiiki)}／その他 ${yen(p.other)}）`,
     treat:tr.join('、'), cond:cd.join('、'),
@@ -1125,7 +1132,7 @@ function submitPre(){
     agencies:preCalc.fees.map(f=>`${f.name}：${yen(f.fee)}`).join('\n'),
     useAgency:preCalc.fees.some(f=>f.type!=='free')?'紹介会社等を使う':'使わない（HP／ハローワーク）',
     maxFee:Math.round(preCalc.maxFee),
-    calc:{v:1,p:p,job:info,fees:preCalc.fees.map(f=>({id:f.id,fee:Math.round(f.fee)})),unei:uneiData(),kahai:skip?null:{n:+$('kahai').value||0,note:$('kahai-note').value.trim()},plusReason:skip?'':$('plus-reason').value.trim()}
+    calc:{v:1,p:p,job:info,fees:preCalc.fees.map(f=>({id:f.id,fee:Math.round(f.fee),name:f.name})),unei:uneiData(),kahai:skip?null:{n:+$('kahai').value||0,note:$('kahai-note').value.trim()},plusReason:skip?'':$('plus-reason').value.trim()}
   };
   btn.disabled=true; btn.textContent='送信しています…'; $('pre-err').hidden=true;
   gasPost('submitStage1',data).then(res=>{
@@ -1148,7 +1155,7 @@ function appFromRow(r){
   const job=(calc&&calc.job)||{name:String(r['職種']||'')+(r['雇用形態']&&!/^(正規|パート)/.test(r['職種']||'')?'（'+r['雇用形態']+'）':''),
      part:String(r['雇用形態']||'')==='パート'||PART_BY_JOB(r['職種']), base:String(r['職種']||'').replace(/^(正規|パート|障\))/,'')||'職員'};
   const p=(calc&&calc.p)||{part:job.part,base:0,shogu:0,career:0,chiiki:0,other:0,bonus:job.part?0:3,wage:0,hday:0,days:0,pallow:0,pbonus:'none',welfare:15,hc:+r['採用予定人数']||1,start:''};
-  const fees=((calc&&calc.fees)||[]).map(f=>Object.assign({},AGENCY.find(g=>g.id===f.id)||{},{fee:f.fee})).filter(f=>f.id);
+  const fees=((calc&&calc.fees)||[]).map(f=>{ const g=AGENCY_ALL.find(x=>x.id===f.id)||{}; return Object.assign({},g,{fee:f.fee,name:f.name||g.name}); }).filter(f=>f.id);
   const date=String(r['提出日時']||'').slice(0,10);
   const title=r['申請タイトル']||`${date}【${r['施設名']||GARDEN}】${job.base}採用の申請`;
   const view=[['受付番号',r['申請ID']],['提出日時',r['提出日時']],['記入者',r['申請者（園長）']],['配置基準',r['配置基準の確認']||(r['配置基準必要数']!==''&&r['配置基準必要数']!==undefined?`必要 ${r['配置基準必要数']}人 ／ 現在 ${r['現在FTE']}人`:'')],
@@ -1190,7 +1197,7 @@ function kLoad(a){
   Object.entries(K_MAP).forEach(([k,id])=>$(id).value=p[k]);
   $('k-pbonus').value=p.pbonus;
   $('k-pay-full').hidden=p.part; $('k-pay-part').hidden=!p.part;
-  $('k-agency').innerHTML=AGENCY.map(g=>`<option value="${g.id}">${g.name}${a.fees.some(f=>f.id===g.id)?'（申請時に予定）':''}</option>`).join('');
+  $('k-agency').innerHTML=AGENCY_ALL.filter(g=>!g.old||a.fees.some(f=>f.id===g.id)).map(g=>{ const f=a.fees.find(x=>x.id===g.id); return `<option value="${g.id}">${f&&f.name?esc(f.name):g.name}${f?'（申請時に予定）':''}</option>`; }).join('');
   $('k-agency').value=(a.fees[0]||{}).id||'hp';
   $('k-fee').value='';
   renderK();
@@ -1204,11 +1211,12 @@ function kParams(){
 let kCalc=null;
 function renderK(){
   const a=curApp(); if(!a) return;
-  const p=kParams(), c=calcCost(p), g=AGENCY.find(x=>x.id===$('k-agency').value);
+  const p=kParams(), c=calcCost(p), g=AGENCY_ALL.find(x=>x.id===$('k-agency').value);
   let fee=0;
   $('k-fee-wrap').hidden=g.type==='free';
   if(g.type==='rate'){ $('k-fee').value=Math.round(c.annualPay*g.rate); $('k-fee').readOnly=true; fee=c.annualPay*g.rate*c.hc; }
   else if(g.type==='manual'){ $('k-fee').readOnly=false; if($('k-fee').value==='') $('k-fee').value=p.part?g.part:g.full; fee=(+$('k-fee').value||0)*c.hc; }
+  else if(g.type==='agent'){ $('k-fee').readOnly=false; if($('k-fee').value==='') $('k-fee').value=Math.round(c.annualPay*g.rate); fee=(+$('k-fee').value||0)*c.hc; }
   kCalc={p,c,g,fee};
   $('calc-k').innerHTML=calcHtml(c);
   $('cost-k').innerHTML=`
