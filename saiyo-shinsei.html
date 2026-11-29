@@ -400,7 +400,7 @@ td{white-space:pre-wrap;word-break:break-word}
         </div>
         <div class="unei-gap" id="unei-gap" hidden>
           <div id="unei-gap-msg"></div>
-          <label for="unei-reason" style="font-weight:800">それでも採用が必要な理由<span class="req">必須</span></label>
+          <label for="unei-reason" style="font-weight:800">採用が必要な理由</label>
           <textarea id="unei-reason" placeholder="例）3月末に正規保育士2名が退職予定で、4月以降は人数が足りなくなる見込みのため"></textarea>
         </div>
         <label class="unei-agree"><input type="checkbox" id="unei-agree"><span>自園の収支と職員の人数を確認しました。そのうえで、採用が必要と判断して申請します。</span></label>
@@ -1071,7 +1071,7 @@ function uneiShow(){
 function uneiRefresh(){
   const g=uneiGaps();
   $('unei-gap').hidden=!g.length;
-  $('unei-gap-msg').innerHTML=g.map(t=>`<b>⚠ ${esc(t)}</b>`).join('<br>')+(g.length?'<br>あなたの判定と数字が違います。採用が必要な理由を書いてください。':'');
+  $('unei-gap-msg').innerHTML=g.map(t=>`<b>⚠ ${esc(t)}</b>`).join('<br>');
 }
 document.querySelectorAll('input[name="uq-labor"],input[name="uq-staff"]').forEach(r=>r.addEventListener('change',uneiRefresh));
 function uneiErrors(){
@@ -1081,7 +1081,6 @@ function uneiErrors(){
   const a=uneiAuto(u);
   if(a.labor!=null&&!radioVal('uq-labor')) e.push('Q1（人件費率）を選んでください');
   if(a.staff!=null&&!radioVal('uq-staff')) e.push('Q2（保育士の人数）を選んでください');
-  if(uneiGaps().length&&!$('unei-reason').value.trim()) e.push('「それでも採用が必要な理由」を書いてください');
   if(!$('unei-agree').checked) e.push('最後の確認（自園の収支と職員の人数を確認しました）にチェックを入れてください');
   return e;
 }
