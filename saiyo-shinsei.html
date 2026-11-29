@@ -129,6 +129,8 @@ html body{background:#dbdcdf}
 .card.applicant{padding:12px 18px;gap:4px}
 .ap-line{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:center;font-size:15px}
 .ap-item{display:flex;align-items:center;min-width:0}
+/* 施設種別と記入者名はいつも横並び（記入者名は施設種別の右）2026-11-29 */
+.ap-pair{display:inline-flex;align-items:center;gap:4px 28px;flex-wrap:nowrap}
 .ap-item label{color:var(--sub);font-weight:700;white-space:nowrap}
 .ap-item input{font-size:15px;padding:2px 4px;border:none;border-bottom:1.5px solid transparent;border-radius:0;background:transparent;color:var(--ink);font-weight:700;width:auto}
 .ap-item input[readonly]{background:transparent;color:var(--ink)}
@@ -160,7 +162,7 @@ html body{background:#dbdcdf}
 input[type=text],input[type=number],input[type=month],input[type=date],input[type=time],select,textarea,.card,.res,.chip span,.age,.skipbox,.mbox,.unei-gap{border-color:var(--box)!important}
 .age,.skipbox{border-style:solid;border-width:1.5px}
 .ap-item input{border-color:transparent!important}.ap-item .ap-edit{border-bottom-color:var(--box)!important}
-.tg{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tg{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--box)}
 .tg:last-child{border-bottom:none}
 .tg small{display:block;color:var(--sub);font-size:13.5px}
 .sw{position:relative;width:50px;height:28px;flex-shrink:0}
@@ -295,12 +297,12 @@ td{white-space:pre-wrap;word-break:break-word}
     <div class="card applicant">
       <div class="ap-line">
         <span class="ap-item"><label for="pre-garden">園名：</label><input type="text" id="pre-garden" readonly tabindex="-1"></span>
-        <span class="ap-item"><label for="ftype">施設種別：</label><select id="ftype" class="ap-sel" title="違うときは選び直してください">
+        <span class="ap-pair"><span class="ap-item"><label for="ftype">施設種別：</label><select id="ftype" class="ap-sel" title="違うときは選び直してください">
           <option value="ninka">認可保育所</option>
           <option value="kodomoen">幼保連携型認定こども園</option>
           <option value="shokibo_a">小規模保育A型</option>
         </select></span>
-        <span class="ap-item"><label for="pre-writer">記入者名：</label><input type="text" id="pre-writer" class="ap-edit" size="10" title="代理で書くときは書き換えてください"></span>
+        <span class="ap-item"><label for="pre-writer">記入者名：</label><input type="text" id="pre-writer" class="ap-edit" size="10" title="代理で書くときは書き換えてください"></span></span>
       </div>
       <div class="ap-line">
         <span class="ap-item ap-wide"><label for="pre-title">申請タイトル：</label><input type="text" id="pre-title" class="ap-edit" title="書き換えもできます"></span>
