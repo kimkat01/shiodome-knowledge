@@ -856,7 +856,7 @@ function hqChangeMember(){
     <a class="tool-item" id="keieiLink" href="https://kimkat01.github.io/shiodome-knowledge/keiei-dashboard.html" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M8 16v-4M12 16V8M16 16v-7"/></svg>月次収支レポート</a>
     <a class="tool-item" id="kessaiLink" href="kessai-shinsei.html" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M14 3v4h4"/><path d="M9 13l2 2 4-4"/></svg>決裁申請</a>
+      <svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M14 3v4h4"/><path d="M9 13l2 2 4-4"/></svg>決裁申請<span class="nav-badge" id="kessaiBadge"></span></a>
     <a class="tool-item" id="saiyoLink" href="saiyo-shinsei.html" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>採用申請<span class="nav-badge" id="saiyoBadge" title="本部の結果が出ています"></span></a>
     <!-- シフト集計（2026-11-10、旧「給食・駐車場」）：1つの項目。開く先は園ごとに変わる
@@ -1968,6 +1968,14 @@ updateTime();setInterval(updateTime,30000);renderCalendar();loadCalendarDeadline
   document.getElementById('keieiLink').href  = 'https://kimkat01.github.io/shiodome-knowledge/keiei-dashboard.html' + gq;
   // 本部モードでも、園を選んでいれば決裁申請・採用計画申請書をその園として開ける（2026-10-19）
   document.getElementById('kessaiLink').href = 'kessai-shinsei.html' + gq;
+  // 2026-11：決裁申請に園名と氏名を自動で入れるため、開く瞬間に「誰が開いたか」を10分だけ有効なメモとして渡す
+  document.getElementById('kessaiLink').addEventListener('click', function(){
+    try{
+      var s = HQ_MODE ? { name:(hqMember() || '本部'), role:'本部' } : kbReadLogin();
+      if(!s) return;
+      localStorage.setItem('kessai_handoff__' + GARDEN_INFO.key, JSON.stringify({ name:s.name||'', role:s.role||'', exp:Date.now() + 10*60000 }));
+    }catch(e){}
+  });
   document.getElementById('saiyoLink').href  = 'saiyo-shinsei.html' + gq;
   document.getElementById('kpLink').href     = 'kp-list.html' + gq;
   // 2026-11-10：自己申告の集計（事務用ページ）。自己申告を使っている園だけ出す（今はふれあいしおどめ保育園のみ）
@@ -2080,6 +2088,38 @@ updateTime();setInterval(updateTime,30000);renderCalendar();loadCalendarDeadline
   setInterval(loadThrottled, 300000);   // 5分ごと
   // 採用申請の画面で結果を見て戻ってきたら、数え直す（20秒に1回まで）
   window.addEventListener('focus', loadThrottled);
+})();
+</script>
+<script>
+// ============================================================
+// 決裁申請：結果が出たら左メニューに赤い数字で知らせる（2026-11）
+//   ・差戻しは、修正して再申請するまで数え続ける
+//   ・決裁済・要相談は、決裁申請の画面でその申請を開くと消える（見た記録：kessai_seen__園キー）
+//   ・本部モードでは出さない
+// ============================================================
+(function(){
+  var KESSAI_GAS = 'https://script.google.com/macros/s/AKfycbzMv_JWR14C--u-RAGDeNaz-Kfj321QJBwdj7bDzSKDCz7Sa06w0jyXzKkS3gQEZG6I/exec';
+  if(!GARDEN_INFO || !GARDEN_INFO.code || HQ_MODE) return;
+  function setBadge(n){ var el = document.getElementById('kessaiBadge'); if(el) el.textContent = n > 0 ? String(n) : ''; }
+  function load(){
+    fetch(KESSAI_GAS + '?action=status&garden=' + encodeURIComponent(GARDEN_INFO.name) + '&t=' + Date.now())
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if(!j.ok) throw new Error(j.error);
+        var seen = {}; try{ seen = JSON.parse(localStorage.getItem('kessai_seen__' + GARDEN_INFO.key) || '{}') || {}; }catch(e){}
+        var n = 0;
+        (j.items || []).forEach(function(r){
+          if(r.status === '差戻し') n++;
+          else if((r.status === '決裁済' || r.status === '却下') && seen[r.appNo] !== r.status) n++;
+        });
+        setBadge(n);
+      }).catch(function(){ setBadge(0); });
+  }
+  var last = 0;
+  function loadThrottled(){ if(Date.now() - last < 20000) return; last = Date.now(); load(); }
+  loadThrottled();
+  setInterval(loadThrottled, 300000);   // 5分ごと
+  window.addEventListener('focus', loadThrottled);   // 決裁申請の画面から戻ってきたら数え直す
 })();
 </script>
 <script>

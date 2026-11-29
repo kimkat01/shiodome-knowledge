@@ -3,925 +3,439 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>決裁申請書｜しおどめ保育園</title>
+<title>決裁申請｜しおどめ保育園</title>
 <style>
-  :root{
-    --bg:#EEF2F3;
-    --surface:#FFFFFF;
-    --ink:#26303A;
-    --ink-soft:#5A6773;
-    --primary:#4169E1;
-    --primary-dark:#2F4FB8;
-    --primary-tint:#EAEFFB;
-    --accent:#C57B36;
-    --line:#D7E0E2;
-    --line-strong:#B7C4C6;
-    --hint:#9AA6AD;
-    --danger:#B4453B;
-    --ok:#2E7D57;
-    --radius:14px;
-    --shadow:0 8px 30px rgba(20,40,44,.10);
-    --font: "Hiragino Kaku Gothic ProN","Yu Gothic Medium","Yu Gothic","Meiryo","Noto Sans JP",sans-serif;
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0}
-  body{
-    font-family:var(--font);
-    background:var(--bg);
-    color:var(--ink);
-    line-height:1.7;
-    -webkit-font-smoothing:antialiased;
-    padding:0 0 64px;
-  }
-  .wrap{max-width:820px;margin:0 auto;padding:0 18px}
 
-  /* ---- ヘッダ ---- */
-  header.masthead{
-    background:linear-gradient(155deg,var(--primary) 0%,var(--primary-dark) 100%);
-    color:#fff;
-    padding:26px 0 24px;
-    margin-bottom:22px;
+/* 罫線はスミ100%、文字は大きめ、記入例も濃いめ。紙の決裁書は常に白 */
+:root{--bg:#EEF2F3;--surface:#FFFFFF;--ink:#000;--ink-soft:#222;--primary:#4169E1;--primary-dark:#2F4FB8;--primary-tint:#EAEFFB;--line:#000;--hint:#555;--danger:#B4231B;--ok:#2E7D57;--demo:#1F2A44;
+--font:"Hiragino Kaku Gothic ProN","Yu Gothic Medium","Yu Gothic","Meiryo","Noto Sans JP",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:19px;line-height:1.6;padding-block:0 70px}
+.demobar{background:var(--demo);color:#fff;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));position:sticky;top:env(safe-area-inset-top,0px);z-index:15}
+.demobar .in{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.demobar .lb{font-size:16px;font-weight:700}
+.role{font:inherit;font-size:17px;font-weight:800;padding:7px 14px;border-radius:8px;border:1px solid #fff;background:transparent;color:#fff;cursor:pointer}
+.role.on{background:#fff;color:var(--demo)}
+.reset{margin-left:auto;font:inherit;font-size:16px;background:none;border:none;color:#fff;text-decoration:underline;cursor:pointer}
+.band{background:linear-gradient(155deg,var(--primary),var(--primary-dark));color:#fff;padding-block:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));margin-bottom:16px}
+.band .in{max-width:1040px;margin:0 auto;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+h1{margin:0;font-size:27px;letter-spacing:.08em}
+.sub{font-size:17px;font-weight:700}
+.route{font-size:17px;font-weight:800;background:rgba(255,255,255,.18);border:1px solid #fff;border-radius:999px;padding:5px 16px}
+.page{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start}
+.page.solo{grid-template-columns:minmax(0,1fr)}
+@media(max-width:720px){.page{grid-template-columns:minmax(0,1fr)}}
+.menu{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px}
+.menu .cap{font-size:15px;color:var(--ink-soft);padding:4px 8px;font-weight:700}
+.menu .mi{display:flex;align-items:center;gap:8px;padding:9px 8px;border-radius:8px;font-size:17px;color:var(--ink-soft)}
+.menu .mi.cur{background:var(--primary-tint);color:var(--primary-dark);font-weight:800}
+.nb{margin-left:auto;background:#e0322c;color:#fff;font-size:14px;font-weight:800;min-width:24px;height:24px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;padding:0 7px}
+.nb:empty{display:none}
+.log{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;max-width:min(460px,calc(100% - 32px));background:#FFFBEA;border:1px solid #000;border-radius:10px;padding:10px 14px;font-size:17px;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer}
+.log b{display:block;font-size:15px;color:#6A4A00}
+.btn{font-family:var(--font);font-size:18px;font-weight:800;border-radius:10px;padding:11px 18px;cursor:pointer;border:1px solid var(--primary-dark);background:#fff;color:var(--primary-dark)}
+.btn.main{background:var(--primary);color:#fff;font-size:20px;padding:13px 24px}
+.btn:focus-visible,.role:focus-visible,.item:focus-visible{outline:3px solid #F5B94A;outline-offset:2px}
+.sums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+@media(max-width:600px){.sums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sum{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.sum .k{font-size:16px;font-weight:700;color:var(--ink-soft)}
+.sum .v{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}.sum .v small{font-size:16px;margin-left:2px}
+.sum.alert{border:3px solid #e0322c}
+.item{position:relative;display:grid;grid-template-columns:200px minmax(0,1fr) auto;gap:2px 14px;align-items:center;width:100%;text-align:left;font-family:var(--font);color:inherit;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:8px;cursor:pointer}
+.item:hover{background:var(--primary-tint)}
+.item .st{grid-row:1/span 2}.item .no{display:block;font-size:15px;color:var(--ink-soft);margin-top:3px}
+.item .ttl{font-size:19px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .meta{font-size:16px;color:var(--ink-soft);grid-column:2}
+.item .amt{grid-column:3;grid-row:1/span 2;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+.item .amt small{display:block;font-size:14px;font-weight:700;color:var(--ink-soft)}
+.item .dot{position:absolute;top:-8px;right:-6px;background:#e0322c;color:#fff;font-size:14px;font-weight:800;border-radius:999px;padding:2px 10px}
+@media(max-width:620px){.item{grid-template-columns:minmax(0,1fr) auto}.item .st{grid-row:auto;grid-column:1/-1}.item .meta{grid-column:1}.item .amt{grid-column:2;grid-row:auto}}
+.badge{display:inline-block;font-size:16px;font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap;border:1px solid currentColor}
+.b-wait{background:#E3EAFB;color:#1E3C9A}.b-done{background:#DDF3E7;color:#0E5A36}.b-back{background:#FBE3E1;color:#8E1A13}.b-rej{background:#FFF1D6;color:#7A4A00}
+.empty{text-align:center;color:var(--ink-soft);padding:32px 0;background:#fff;border-radius:12px;border:1px solid var(--line)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+.fields{display:flex;flex-direction:column;gap:16px}
+.lbl{display:block;font-size:19px;font-weight:800;margin-bottom:6px}
+.req{color:var(--danger);font-size:15px;margin-left:6px}.opt{color:var(--ink-soft);font-size:15px;margin-left:6px;font-weight:700}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:560px){.row2{grid-template-columns:minmax(0,1fr)}}
+input[type=text],select,textarea{font-family:var(--font);font-size:19px;color:var(--ink);width:100%;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:#fff;height:54px}
+textarea{height:96px;padding:10px 12px;resize:vertical;line-height:1.6}
+input::placeholder,textarea::placeholder{color:var(--hint);opacity:1}
+select:invalid{color:var(--hint)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(65,105,225,.25)}
+.yen{position:relative}.yen span{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-weight:800}
+.yen input{padding-left:32px;text-align:right;font-weight:800;font-size:21px}
+.amountbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:end}
+@media(max-width:560px){.amountbox{grid-template-columns:minmax(0,1fr)}}
+.kind{border:2px solid var(--line);border-radius:10px;padding:10px 14px;font-size:17px;font-weight:700;background:#F6F8FA;min-height:54px;display:flex;align-items:center}
+.kind.s{background:#EAF7EF;border-color:#0E5A36;color:#0E5A36}
+.kind.b{background:#EAEFFB;border-color:#1E3C9A;color:#1E3C9A}
+.kind.n{background:#FFF7E8;border-color:#7A4A00;color:#7A4A00}
+.radios{display:flex;gap:10px;flex-wrap:wrap}
+.radios label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:0 18px;height:54px;font-size:19px;font-weight:700;cursor:pointer;background:#fff}
+.radios input{width:22px;height:22px}
+.radios label:has(input:checked){background:var(--primary-tint);border:2px solid var(--primary-dark)}
+.aimitsu{background:#FFF7E8;border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.aimitsu p{margin:0;font-size:17px;font-weight:700}
+.vrow{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:8px}
+.chk{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;cursor:pointer}.chk input{width:22px;height:22px}
+.attach{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:17px;font-weight:700}
+.flist{list-style:none;margin:6px 0 0;padding:0;font-size:17px}.flist li{background:var(--primary-tint);border:1px solid var(--line);border-radius:8px;padding:5px 10px;margin-bottom:4px;word-break:break-all}
+.err{background:#FBEDEC;border:1px solid var(--danger);color:var(--danger);border-radius:10px;padding:12px 14px;font-weight:700;font-size:17px;margin-bottom:12px}
+.backnote{background:#F3EDFB;border:1px solid var(--line);color:#2A1450;border-radius:10px;padding:12px 14px;font-size:17px;margin-bottom:12px}
+.backnote .c{white-space:pre-wrap;background:#fff;border-radius:8px;padding:8px 10px;margin-top:6px;color:var(--ink)}
+.submit{width:100%;margin-top:14px;height:62px;font-family:var(--font);font-size:22px;font-weight:800;color:#fff;background:var(--primary);border:none;border-radius:12px;cursor:pointer}
+.submit:disabled{background:#8A94A6;cursor:default}
+.overlay{position:fixed;inset:0;background:rgba(18,26,34,.62);z-index:20;display:flex;justify-content:center;padding:16px}
+.detail{background:#EEF1F3;border-radius:16px;width:100%;max-width:1180px;display:grid;grid-template-columns:minmax(0,1fr) 380px;overflow:hidden}
+.doc-area{overflow:auto;padding:16px;display:flex;justify-content:center;align-items:flex-start;background:#DDE2E8;min-width:0}
+.side{overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px;background:#fff}
+.side-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.side-top .btn{margin-left:auto;padding:7px 14px;font-size:17px}
+.box{border:1px solid var(--line);border-radius:12px;padding:14px}.box h3{margin:0 0 8px;font-size:17px;color:var(--ink-soft)}
+.next{border-width:2px}.next.done{border-color:#0E5A36;background:#F0FAF4}.next.back{border-color:#8E1A13;background:#FFF3F2}.next.rej{border-color:#7A4A00;background:#FFF8EA}.next.wait{border-color:#1E3C9A;background:#F4F7FE}
+.next b{display:block;font-size:20px;margin-bottom:4px}.next p{margin:0 0 8px;font-size:18px}
+.next .c{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 10px;font-size:18px}
+.approve{width:100%;padding:16px;font-size:22px;background:#d23b3b;border-color:#000;color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.steps{list-style:none;margin:0;padding:0}.steps li{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:18px;font-weight:700}
+.steps .m{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;border:2px solid #000;color:#000;flex:0 0 auto}
+.steps li.on .m{background:#2E7D57;border-color:#2E7D57;color:#fff}.steps li.ng .m{background:#B4231B;border-color:#B4231B;color:#fff}
+.steps .d{margin-left:auto;font-size:16px;font-weight:500;color:var(--ink-soft);white-space:nowrap}
+.hist{list-style:none;margin:0;padding:0;font-size:17px}.hist li{padding:6px 0;border-bottom:1px dashed var(--line)}.hist li:last-child{border:none}
+.hist .w{font-size:15px;color:var(--ink-soft)}.hist .c{white-space:pre-wrap;background:#F4F5F7;border-radius:6px;padding:4px 8px;margin-top:3px}
+@media(max-width:900px){.detail{grid-template-columns:minmax(0,1fr);overflow:auto}.doc-area,.side{overflow:visible}.overlay{padding:0}.detail{border-radius:0}.side{order:-1}}
+/* ---- A4書類（申請フォームの確認画面と同じ体裁。紙なので常に白） ---- */
+  .doc-scaler { flex: 0 0 auto; }
+  .doc-page {
+    --d-ink: #26303A; --d-soft: #5A6773; --d-line: #D7E0E2; --d-hint: #9AA6AD;
+    --d-primary: #4169E1; --d-primary-dark: #2F4FB8; --d-tint: #EAEFFB; --d-red: #C8352B;
+    width: 794px; height: 1123px; background: #fff; color: var(--d-ink);
+    box-shadow: 0 2px 14px rgba(20,30,40,.25); padding: 40px 46px 30px;
+    display: flex; flex-direction: column; font-size: 13px; line-height: 1.5; transform-origin: top left;
+    font-family: var(--font);
   }
-  .masthead .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-  .mast-title{display:flex;flex-direction:column;gap:2px}
-  .mast-eyebrow{font-size:12px;letter-spacing:.28em;opacity:.82;font-weight:600}
-  .mast-title h1{margin:0;font-size:30px;font-weight:800;letter-spacing:.14em}
+  .doc-gen { font-size: 10px; color: var(--d-hint); display: flex; justify-content: space-between; margin-bottom: 2px; }
+  .doc-title { text-align: center; font-size: 26px; font-weight: 800; letter-spacing: .5em; text-indent: .5em; padding: 6px 0 12px; border-bottom: 2.5px solid var(--d-ink); margin-bottom: 12px; }
+  .doc-meta { display: grid; grid-template-columns: 100px 1fr 100px 1fr; border: 1px solid var(--d-ink); margin-bottom: 10px; }
+  .doc-meta > div { border-bottom: 1px solid var(--d-soft); border-right: 1px solid var(--d-soft); padding: 6px 9px; display: flex; align-items: center; }
+  .doc-meta > div:nth-child(4n) { border-right: none; }
+  .doc-meta > div:nth-last-child(-n+2) { border-bottom: none; }
+  .doc-meta .mk { background: var(--d-tint); color: var(--d-primary-dark); font-weight: 700; font-size: 12px; }
+  .doc-meta .mv { font-size: 13px; }
+  .doc-meta .mv.span3 { grid-column: span 3; border-right: none; }
+  .doc-block { border: 1px solid var(--d-soft); margin-bottom: 9px; overflow: hidden; }
+  .doc-block.grow { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+  .doc-block .bh { background: var(--d-tint); color: var(--d-primary-dark); font-weight: 800; font-size: 12.5px; padding: 5px 10px; border-bottom: 1px solid var(--d-soft); }
+  .doc-block .bh .bsub { font-weight: 600; color: var(--d-soft); font-size: 11px; margin-left: 6px; }
+  .doc-block .bb { padding: 8px 11px; white-space: pre-wrap; line-height: 1.62; font-size: 12.5px; overflow: hidden; }
+  .doc-block.grow .bb { flex: 1 1 auto; }
+  .doc-block .bb.empty { color: var(--d-hint); font-style: italic; }
+  .doc-vendors { width: 100%; border-collapse: collapse; }
+  .doc-vendors th { background: #F5F7F8; font-size: 11px; color: var(--d-soft); font-weight: 700; padding: 4px 9px; text-align: left; border-bottom: 1px solid var(--d-soft); }
+  .doc-vendors td { padding: 5px 9px; border-bottom: 1px solid var(--d-line); font-size: 12px; line-height: 1.3; }
+  .doc-vendors tr:last-child td { border-bottom: none; }
+  .doc-vendors td.amt { text-align: right; font-variant-numeric: tabular-nums; }
+  .doc-vendors td.adopt { text-align: center; width: 40px; }
+  .doc-vendors tr.adopted td { background: var(--d-tint); font-weight: 700; }
+  .adopt-mark { display: inline-block; width: 18px; height: 18px; line-height: 15px; border-radius: 50%; border: 2px solid var(--d-primary); color: var(--d-primary); font-size: 10.5px; font-weight: 800; text-align: center; }
+  .doc-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 9px; }
+  .doc-amount { display: flex; align-items: center; justify-content: space-between; padding: 7px 11px; }
+  .doc-amount .yen-total { font-size: 17px; font-weight: 800; color: var(--d-primary-dark); }
+  .doc-budget-tag { font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--d-tint); color: var(--d-primary-dark); }
+  .doc-files-line { padding: 7px 11px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .doc-files-line.empty { color: var(--d-hint); font-style: italic; }
+  .doc-stamps-wrap { margin-top: auto; padding-top: 6px; }
+  .doc-stamps-title { font-size: 12px; font-weight: 800; color: var(--d-soft); margin-bottom: 5px; }
+  .doc-stamps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+  .stamp-box { border: 1px solid var(--d-soft); text-align: center; display: flex; flex-direction: column; }
+  .stamp-box .sb-label { background: #F5F7F8; font-size: 12px; font-weight: 700; color: var(--d-soft); padding: 5px 4px; border-bottom: 1px solid var(--d-soft); }
+  .stamp-box .sb-seal { flex: 1; min-height: 76px; display: flex; align-items: center; justify-content: center; padding: 6px; }
+  .stamp-box .sb-date { font-size: 11px; color: var(--d-soft); border-top: 1px dashed var(--d-line); padding: 3px; min-height: 22px; }
+  .seal { width: 60px; height: 60px; border-radius: 50%; border: 2.5px solid var(--d-red); color: var(--d-red); display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; transform: rotate(-6deg); line-height: 1.15; }
+  .seal .s1 { font-size: 10px; }
+  .seal .s2 { font-size: 13px; letter-spacing: .02em; max-width: 52px; overflow: hidden; white-space: nowrap; }
+  .seal.gray { border-color: #7b8394; color: #5b6478; border-style: double; border-width: 4px; }
+  /* 押した瞬間のハンコ（ポンと押される動き） */
+  .seal.pon { animation: pon .35s ease-out both; }
+  @keyframes pon {
+    0%   { transform: rotate(-6deg) scale(1.9); opacity: 0; }
+    60%  { transform: rotate(-6deg) scale(.92); opacity: 1; }
+    100% { transform: rotate(-6deg) scale(1); opacity: 1; }
+  }
+  .act-saving { font-size: 14px; font-weight: 700; color: var(--ink-soft); margin-top: 10px; }
+  .seal-empty { width: 60px; height: 60px; border-radius: 50%; border: 1.5px dashed #B7C4C6; color: var(--d-hint); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+  .doc-footer { font-size: 10px; color: var(--d-hint); text-align: right; margin-top: 6px; }
 
-  /* ---- 進行インジケータ（背後を1本の線が貫通するステッパー） ---- */
-  .flow{
-    position:relative;flex:0 0 auto;
-    display:grid;grid-template-columns:repeat(3,1fr);column-gap:20px;
-    margin:0;
-  }
-  .flow::before{
-    content:"";position:absolute;top:13px;left:calc(50%/3);right:calc(50%/3);height:2px;
-    background:rgba(255,255,255,.45);z-index:0;
-  }
-  .flow-step{
-    position:relative;z-index:1;
-    display:flex;flex-direction:column;align-items:center;gap:7px;
-  }
-  .flow-step .dot{
-    width:24px;height:24px;border-radius:50%;background:var(--primary-dark);
-    border:2px solid rgba(255,255,255,.6);
-    color:#fff;display:grid;place-items:center;font-size:11px;font-weight:800;flex:0 0 auto;
-  }
-  .flow-step.current .dot{background:#fff;border-color:#fff;color:var(--primary-dark)}
-  .flow-step .lbl{
-    font-size:11px;font-weight:700;color:rgba(255,255,255,.75);
-    white-space:nowrap;letter-spacing:.02em;
-  }
-  .flow-step.current .lbl{color:#fff}
-  @media(max-width:680px){
-    .masthead .wrap{justify-content:flex-start}
-    .flow{width:100%;column-gap:14px}
-    .flow-step .lbl{font-size:10px}
-  }
 
-  /* ---- フォームカード ---- */
-  form{display:flex;flex-direction:column;gap:18px}
-  .card{
-    background:var(--surface);border-radius:var(--radius);
-    box-shadow:var(--shadow);border:1px solid var(--line);
-    padding:20px 22px 22px;
-  }
-  .sec-head{display:flex;align-items:center;gap:10px;margin:0 0 14px}
-  .sec-no{
-    width:26px;height:26px;border-radius:8px;background:var(--primary-tint);
-    color:var(--primary-dark);font-weight:800;font-size:14px;display:grid;place-items:center;flex:0 0 auto;
-  }
-  .sec-head h2{margin:0;font-size:16px;font-weight:800;letter-spacing:.03em}
-  .sec-head .sub{font-size:12px;color:var(--ink-soft);font-weight:600}
+.doc-page{flex-shrink:0;--d-ink:#000;--d-soft:#000;--d-line:#000;--d-hint:#444;color:#000;font-size:14.5px}
+.doc-scaler{overflow:hidden}
+.doc-meta>div{border-color:#000}
+.doc-block .bb{font-size:14.5px}
+.doc-block .bh{font-size:14px}
+.doc-vendors td{font-size:14px}.doc-vendors th{font-size:13px;color:#000}
+.stamp-box .sb-date{border-top:1px solid #000;font-size:13px}
+.stamp-box .sb-label{font-size:14px;color:#000}
+.seal-empty{border-color:#000;color:#444}
+.doc-stamps.c2{grid-template-columns:repeat(2,1fr);max-width:66%;margin-left:auto}
+.doc-budget{font-size:13px;font-weight:800;padding:3px 10px;border:1px solid #000;border-radius:999px}
+@media(prefers-reduced-motion:reduce){.seal.pon{animation:none}}
 
-  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
-  .field:last-child{margin-bottom:0}
-  .field label{font-size:13px;font-weight:700;color:var(--ink)}
-  .field .req{color:var(--danger);font-size:12px;margin-left:4px}
-  .field .opt{color:var(--ink-soft);font-size:11px;margin-left:4px;font-weight:600}
-  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  @media(max-width:560px){.row2{grid-template-columns:1fr}}
+.doc-vendors th:last-child,.doc-vendors td.adopt{width:56px;white-space:nowrap}
+html.law-y{--primary:#43a047;--primary-dark:#2e7d32;--primary-tint:#e8f5e9}
+.block{background:#fff;border:1px solid #000;border-radius:12px;padding:30px;text-align:center;font-size:19px;font-weight:700}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#111;color:#fff;font-weight:700;font-size:17px;padding:10px 18px;border-radius:10px;z-index:40}
+.saving{font-size:17px;font-weight:700;margin-top:8px}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff;padding:0}
+  .band,.page,.side,.demobar,.toast{display:none!important}
+  .overlay{position:static;padding:0;background:none;display:block}
+  .detail{display:block;background:none}
+  .doc-area{padding:0;background:none;display:block;overflow:visible}
+  .doc-scaler{width:auto!important;height:auto!important}
+  .doc-page{transform:none!important;box-shadow:none}
+}
 
-  input[type=text],input[type=email],input[type=date],input[type=number],textarea,select{
-    font-family:var(--font);font-size:15px;color:var(--ink);
-    border:1px solid var(--line-strong);border-radius:10px;
-    padding:11px 12px;background:#fff;width:100%;transition:border-color .15s,box-shadow .15s;
-  }
-  input::placeholder,textarea::placeholder{color:var(--hint)}
-  input:focus,textarea:focus,select:focus{
-    outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(28,93,99,.14);
-  }
-  textarea{resize:vertical;min-height:96px;line-height:1.7}
-
-  /* ---- 相見積もりテーブル ---- */
-  .quote-note{font-size:12.5px;color:var(--ink-soft);margin:-4px 0 12px}
-  .quote{display:flex;flex-direction:column;gap:10px}
-  .qrow{
-    display:grid;grid-template-columns:26px 1fr 150px 64px;gap:10px;align-items:center;
-  }
-  .qrow.qhead{font-size:12px;font-weight:700;color:var(--ink-soft)}
-  .qrow.qhead .qh{padding-left:2px}
-  .qrow .qidx{
-    width:26px;height:26px;border-radius:50%;background:var(--primary-tint);
-    color:var(--primary-dark);font-weight:800;font-size:13px;display:grid;place-items:center;
-  }
-  .qamt{position:relative}
-  .qamt input{padding-left:24px;text-align:right}
-  .qamt .yen{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--ink-soft);font-size:14px}
-  .qadopt{display:grid;place-items:center}
-  .qadopt input{width:20px;height:20px;accent-color:var(--primary)}
-  @media(max-width:560px){
-    .qrow{grid-template-columns:26px 1fr;grid-auto-rows:auto;row-gap:8px}
-    .qrow .qamt{grid-column:2}
-    .qrow{padding-bottom:12px;border-bottom:1px solid var(--line);}
-    .qrow:last-child{border-bottom:none;padding-bottom:0}
-    .qrow .qadopt{grid-column:1 / span 2;justify-items:start;justify-content:start}
-    .qadopt label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink-soft)}
-    .qadopt label::after{content:"この業者を採用する"}
-    .qrow.qhead{display:none}
-  }
-
-  /* ---- 金額・予算 ---- */
-  .amount-line{display:grid;grid-template-columns:1fr 200px;gap:14px;align-items:end}
-  @media(max-width:560px){.amount-line{grid-template-columns:1fr}}
-  .budget{display:flex;gap:10px}
-  .budget label{
-    flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
-    border:1px solid var(--line-strong);border-radius:10px;padding:10px;cursor:pointer;
-    font-size:14px;font-weight:700;color:var(--ink-soft);transition:.15s;
-  }
-  .budget input{display:none}
-  .budget input:checked + span{color:var(--primary-dark)}
-  .budget label:has(input:checked){border-color:var(--primary);background:var(--primary-tint);color:var(--primary-dark)}
-
-  /* ---- 添付 ---- */
-  .drop{
-    border:2px dashed var(--line-strong);border-radius:12px;padding:22px;text-align:center;
-    color:var(--ink-soft);cursor:pointer;transition:.15s;background:#fff;
-  }
-  .drop:hover,.drop.drag{border-color:var(--primary);background:var(--primary-tint)}
-  .drop strong{color:var(--primary-dark)}
-  .drop .ic{font-size:26px;display:block;margin-bottom:6px}
-  .filelist{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
-  .filelist li{
-    display:flex;align-items:center;gap:10px;background:var(--primary-tint);
-    border-radius:9px;padding:9px 12px;font-size:13px;
-  }
-  .filelist .fname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
-  .filelist .fsize{color:var(--ink-soft);font-size:12px}
-  .filelist .fdel{
-    border:none;background:none;color:var(--danger);cursor:pointer;font-size:16px;
-    width:24px;height:24px;border-radius:6px;
-  }
-  .filelist .fdel:hover{background:rgba(180,69,59,.12)}
-
-  /* ---- 送信 ---- */
-  .submit-bar{display:flex;gap:12px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
-  .note{font-size:12.5px;color:var(--ink-soft);margin-right:auto}
-  button.primary{
-    font-family:var(--font);font-size:16px;font-weight:800;letter-spacing:.04em;
-    color:#fff;background:var(--primary);border:none;border-radius:11px;
-    padding:14px 30px;cursor:pointer;transition:.15s;box-shadow:0 4px 14px rgba(28,93,99,.28);
-  }
-  button.primary:hover{background:var(--primary-dark)}
-  button.primary:disabled{opacity:.55;cursor:default;box-shadow:none}
-
-  /* ---- 完了パネル ---- */
-  .done{
-    background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);
-    border:1px solid var(--line);padding:34px 26px;text-align:center;display:none;
-  }
-  .done.show{display:block}
-  .done .check{
-    width:64px;height:64px;border-radius:50%;background:var(--ok);color:#fff;
-    display:grid;place-items:center;font-size:32px;margin:0 auto 14px;
-  }
-  .done h2{margin:0 0 6px;font-size:20px}
-  .done .appno{
-    display:inline-block;margin:10px 0 4px;font-size:22px;font-weight:800;
-    letter-spacing:.08em;color:var(--primary-dark);background:var(--primary-tint);
-    padding:8px 18px;border-radius:10px;
-  }
-  .done p{color:var(--ink-soft);font-size:14px;margin:8px 0 0}
-  .done button{
-    margin-top:20px;font-family:var(--font);font-size:14px;font-weight:700;
-    color:var(--primary-dark);background:#fff;border:1px solid var(--primary);
-    border-radius:10px;padding:11px 22px;cursor:pointer;
-  }
-
-  .err{
-    background:#FBEDEC;border:1px solid #E6BCB7;color:var(--danger);
-    border-radius:10px;padding:12px 14px;font-size:13.5px;font-weight:600;
-    display:none;margin-bottom:4px;
-  }
-  .err.show{display:block}
-  /* 差戻し後の再申請モード */
-  .resubmit-note{
-    display:none;background:#F3EDFB;border:1px solid #CDB8EC;color:#4B2A80;
-    border-radius:10px;padding:14px 16px;font-size:15px;margin-bottom:12px;line-height:1.7;
-  }
-  .resubmit-note.show{display:block}
-  .resubmit-note b{font-size:16px}
-  .resubmit-note .cmt{white-space:pre-wrap;background:#fff;border-radius:8px;padding:8px 12px;margin-top:6px;color:#26303A}
-  .keep-chk{width:18px;height:18px;flex:0 0 auto}
-  .spin{
-    width:16px;height:16px;border:2px solid rgba(255,255,255,.5);border-top-color:#fff;
-    border-radius:50%;display:inline-block;vertical-align:-3px;margin-right:8px;
-    animation:sp .7s linear infinite;
-  }
-  @keyframes sp{to{transform:rotate(360deg)}}
-  @media(prefers-reduced-motion:reduce){.spin{animation:none}}
-
-  /* ======== 確認プレビュー（A4 1枚の書類として表示） ======== */
-  .preview-overlay{
-    display:none;position:fixed;inset:0;background:rgba(18,26,34,.62);
-    z-index:1000;align-items:center;justify-content:center;padding:16px;
-  }
-  .preview-overlay.show{display:flex}
-  .preview-modal{
-    background:#EEF1F3;border-radius:16px;width:100%;max-width:900px;max-height:94vh;
-    display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(10,20,30,.35);overflow:hidden;
-  }
-  .preview-scroll{
-    overflow:auto;padding:26px 26px 14px;display:flex;flex-direction:column;
-    align-items:center;flex:1 1 auto;min-height:0;
-  }
-  .preview-actions{
-    border-top:1px solid var(--line);padding:14px 22px;display:flex;
-    align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;
-  }
-  .preview-hint{font-size:12.5px;color:var(--ink-soft)}
-  .preview-btns{display:flex;gap:10px;margin-left:auto}
-  .preview-btns .ghost{
-    font-family:var(--font);font-size:14px;font-weight:700;color:var(--ink-soft);
-    background:#fff;border:1px solid var(--line-strong);border-radius:10px;
-    padding:11px 18px;cursor:pointer;
-  }
-  .preview-btns .ghost:hover{background:#f2f4f5}
-  .preview-btns .primary{padding:11px 22px;font-size:14.5px}
-
-  /* ---- A4ページ（794×1123px＝96dpi相当。JSでビューポート幅に合わせ縮小表示） ---- */
-  .doc-scaler{flex:0 0 auto;overflow:hidden}
-  .doc-page{
-    width:794px;height:1123px;background:#fff;color:var(--ink);
-    box-shadow:0 2px 14px rgba(20,30,40,.18);border:1px solid var(--line);
-    padding:40px 46px 30px;box-sizing:border-box;
-    display:flex;flex-direction:column;font-size:12.5px;line-height:1.5;
-    transform-origin:top left;
-  }
-
-  .doc-gen{font-size:9px;color:var(--hint);display:flex;justify-content:space-between;margin-bottom:2px}
-  .doc-title{
-    text-align:center;font-size:26px;font-weight:800;letter-spacing:.5em;text-indent:.5em;
-    padding:6px 0 12px;border-bottom:2.5px solid var(--ink);margin-bottom:12px;flex:0 0 auto;
-  }
-
-  .doc-meta{
-    display:grid;grid-template-columns:100px 1fr 100px 1fr;border:1px solid var(--ink);
-    margin-bottom:10px;flex:0 0 auto;
-  }
-  .doc-meta > div{border-bottom:1px solid var(--ink-soft);border-right:1px solid var(--ink-soft);padding:6px 9px;display:flex;align-items:center}
-  .doc-meta > div:nth-child(4n){border-right:none}
-  .doc-meta .mk{background:var(--primary-tint);color:var(--primary-dark);font-weight:700;font-size:11.5px}
-  .doc-meta .mv{font-size:12.5px}
-  .doc-meta .mv.span3{grid-column:span 3;border-right:none}
-
-  .doc-block{border:1px solid var(--ink-soft);margin-bottom:9px;flex:0 0 auto;overflow:hidden}
-  .doc-block.grow{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
-  .doc-block .bh{
-    background:var(--primary-tint);color:var(--primary-dark);font-weight:800;font-size:12px;
-    padding:5px 10px;border-bottom:1px solid var(--ink-soft);flex:0 0 auto;
-  }
-  .doc-block .bh .bsub{font-weight:600;color:var(--ink-soft);font-size:10.5px;margin-left:6px}
-  .doc-block .bb{
-    padding:8px 11px;white-space:pre-wrap;line-height:1.62;font-size:12px;
-    display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;
-  }
-  .doc-block.grow .bb{flex:1 1 auto;-webkit-line-clamp:8}
-  .doc-block .bb.oneline{-webkit-line-clamp:1;white-space:nowrap;text-overflow:ellipsis}
-  .doc-block .bb.empty{color:var(--hint);font-style:italic}
-
-  .doc-vendors{width:100%;border-collapse:collapse;font-size:11.5px}
-  .doc-vendors th{
-    background:#F5F7F8;font-size:10.5px;color:var(--ink-soft);font-weight:700;
-    padding:4px 9px;text-align:left;border-bottom:1px solid var(--ink-soft);
-  }
-  .doc-vendors td{padding:5px 9px;border-bottom:1px solid var(--line);font-size:11.5px;line-height:1.3}
-  .doc-vendors tr:last-child td{border-bottom:none}
-  .doc-vendors td.amt{text-align:right;font-variant-numeric:tabular-nums}
-  .doc-vendors td.adopt{text-align:center;width:36px}
-  .doc-vendors tr.adopted td{background:var(--primary-tint);font-weight:700}
-  .adopt-mark{
-    display:inline-block;width:17px;height:17px;line-height:15px;border-radius:50%;
-    border:2px solid var(--primary);color:var(--primary);font-size:10px;font-weight:800;
-  }
-
-  .doc-row2{display:grid;grid-template-columns:1fr 1fr;gap:9px;flex:0 0 auto;margin-bottom:9px}
-  .doc-amount{display:flex;align-items:center;justify-content:space-between;padding:7px 11px}
-  .doc-amount .yen-total{font-size:16px;font-weight:800;color:var(--primary-dark)}
-  .doc-budget-tag{
-    font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;
-    background:var(--primary-tint);color:var(--primary-dark);white-space:nowrap;
-  }
-  .doc-files-line{padding:7px 11px;font-size:11.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .doc-files-line.empty{color:var(--hint);font-style:italic}
-
-  /* ---- 決裁欄（承認印の枠）：常にページ最下部に固定 ---- */
-  .doc-stamps-wrap{margin-top:auto;flex:0 0 auto;padding-top:6px}
-  .doc-stamps-title{font-size:11px;font-weight:800;color:var(--ink-soft);margin-bottom:5px}
-  .doc-stamps{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-  .stamp-box{
-    border:1px solid var(--ink-soft);overflow:hidden;text-align:center;
-    display:flex;flex-direction:column;
-  }
-  .stamp-box .sb-label{
-    background:#F5F7F8;font-size:11px;font-weight:700;color:var(--ink-soft);
-    padding:5px 4px;border-bottom:1px solid var(--ink-soft);
-  }
-  .stamp-box .sb-seal{
-    flex:1;min-height:58px;display:flex;align-items:center;justify-content:center;padding:6px;
-  }
-  .seal-ring{
-    width:46px;height:46px;border-radius:50%;border:2.5px solid var(--danger);
-    color:var(--danger);display:flex;align-items:center;justify-content:center;
-    font-size:10.5px;font-weight:800;letter-spacing:.04em;line-height:1.25;
-    transform:rotate(-6deg);
-  }
-  .seal-empty{
-    width:46px;height:46px;border-radius:50%;border:1.5px dashed var(--line-strong);
-    color:var(--hint);display:flex;align-items:center;justify-content:center;
-    font-size:9.5px;font-weight:700;
-  }
-  .doc-footer{font-size:9px;color:var(--hint);text-align:right;margin-top:6px}
-</style>
-<style>
-/* ★ 社会福祉法人雄雅会（園コード Y〜）は緑テーマ（2026-09） */
-html.law-y{ --primary:#43a047; --primary-dark:#2e7d32; --primary-tint:#e8f5e9; }
-html.law-y input:focus, html.law-y select:focus, html.law-y textarea:focus{box-shadow:0 0 0 3px rgba(67,160,71,.16);}
-html.law-y button.primary{box-shadow:0 4px 14px rgba(67,160,71,.28);}
 </style>
 </head>
 <body>
 <script src="https://kimkat01.github.io/staff-dashboard/gardens.js"></script>
 <script src="https://kimkat01.github.io/staff-dashboard/access-log.js"></script>
 <script>
-// 社会福祉法人雄雅会（園コード Y〜）から開かれたときは緑テーマ（html.law-y）。?garden が無いときは今までどおりの色
 (function(){ try{ var g=(typeof gardenFromUrl==='function')?gardenFromUrl():null;
   if(g && /^Y/.test(g.code||'')) document.documentElement.classList.add('law-y'); }catch(e){} })();
 </script>
-
-<header class="masthead">
-  <div class="wrap">
-    <div class="mast-title">
-      <span class="mast-eyebrow">申請承認</span>
-      <h1>決裁申請書</h1>
-    </div>
-    <div class="flow">
-      <div class="flow-step current">
-        <span class="dot">1</span><span class="lbl">園長申請</span>
-      </div>
-      <div class="flow-step">
-        <span class="dot">2</span><span class="lbl">本部承認</span>
-      </div>
-      <div class="flow-step">
-        <span class="dot">3</span><span class="lbl">理事長承認</span>
-      </div>
-    </div>
-  </div>
-</header>
-
-<div class="wrap">
-  <div class="err" id="err"></div>
-  <!-- 差戻し後の再申請モードで表示 -->
-  <div class="resubmit-note" id="resubmitNote"></div>
-
-  <form id="ringiForm" autocomplete="off">
-
-    <!-- 申請者情報 -->
-    <section class="card">
-      <div class="sec-head">
-        <span class="sec-no">申</span>
-        <h2>申請者情報</h2>
-      </div>
-      <div class="row2">
-        <div class="field">
-          <label for="kian_date">起案日<span class="req">必須</span></label>
-          <input type="date" id="kian_date" name="kian_date" required>
-        </div>
-        <div class="field">
-          <label for="shozoku">起案所属名<span class="req">必須</span></label>
-          <input type="text" id="shozoku" name="shozoku" placeholder="例）しおどめ保育園○○" required>
-        </div>
-      </div>
-      <div class="row2">
-        <div class="field">
-          <label for="kianja">起案者名（園長）<span class="req">必須</span></label>
-          <input type="text" id="kianja" name="kianja" placeholder="例）園長氏名" required>
-        </div>
-        <div class="field">
-          <label for="email">連絡用メールアドレス<span class="req">必須</span></label>
-          <input type="email" id="email" name="email" placeholder="例）encho@example.com" required>
-        </div>
-      </div>
-      <p class="quote-note" style="margin-top:-4px">承認・差戻し・要相談の結果は、このメールアドレスにお知らせします。</p>
+<!--
+  決裁申請（園長用）2026-11-29 再改訂
+  ・金額を最初に入力 → 10万円未満は申請不要／100万円未満は簡易な様式（園長→理事長補佐）／100万円以上は通常の様式（園長→理事長補佐→理事長）
+  ・10万円以上は見積書の添付が必須。50万円以上は相見積もり3社と契約書も必要。予算計上 有／無 を選ぶ
+  ・園名・氏名・起案日は自動（ポータルのログインから）。結果はポータルの左メニューに赤い数字で知らせる
+-->
+<div class="band"><div class="in"><div><h1>決裁申請</h1><div class="sub" id="who"></div></div><span class="route">10万円以上は申請</span></div></div>
+<div class="page solo">
+  <main style="min-width:0">
+    <div class="err" id="err" hidden></div>
+    <div class="block" id="blocked" hidden>ポータルサイトの左メニュー「決裁申請」から開いてください。</div>
+    <section id="listV" hidden>
+      <div style="margin-bottom:12px"><button type="button" class="btn main" id="newBtn">＋ 新しく申請する</button></div>
+      <div class="sums" id="sums"></div>
+      <div id="list"><div class="empty">読み込み中…</div></div>
     </section>
-
-    <!-- 件名・理由 -->
-    <section class="card">
-      <div class="sec-head">
-        <span class="sec-no">件</span>
-        <h2>件名・詳細理由</h2>
-      </div>
-      <div class="field">
-        <label for="kenmei">件名<span class="req">必須</span></label>
-        <input type="text" id="kenmei" name="kenmei" placeholder="例）業務用エアコンの入替について" required>
-      </div>
-      <div class="field">
-        <label for="riyu">件名の説明・詳細理由<span class="req">必須</span></label>
-        <textarea id="riyu" name="riyu" placeholder="例）職員室のエアコンが故障し修理不能のため、新規に購入したい。夏季の保育環境を確保するため、早急な対応が必要。" required></textarea>
-      </div>
-      <div class="field">
-        <label for="kouka">想定される効果</label>
-        <textarea id="kouka" name="kouka" placeholder="例）夏季も適温での保育環境が確保でき、職員・園児の熱中症リスクを低減できる。"></textarea>
-      </div>
-    </section>
-
-    <!-- ①時期 -->
-    <section class="card">
-      <div class="sec-head">
-        <span class="sec-no">①</span>
-        <h2>時期</h2>
-        <span class="sub">購入希望時期・採用時期など</span>
-      </div>
-      <div class="field">
-        <input type="text" id="jiki" name="jiki" placeholder="例）令和〇年〇月末までに設置希望">
-      </div>
-    </section>
-
-    <!-- ②業者（相見積もり） -->
-    <section class="card">
-      <div class="sec-head">
-        <span class="sec-no">②</span>
-        <h2>業者</h2>
-        <span class="sub">購入先・外注先・委託先など</span>
-      </div>
-      <p class="quote-note">相見積もりのため、原則3社ご記入ください。採用する1社に印を付けます。</p>
-      <div class="quote">
-        <div class="qrow qhead">
-          <div></div>
-          <div class="qh">業者名</div>
-          <div class="qh">見積金額（税込）</div>
-          <div class="qh" style="text-align:center">採用</div>
-        </div>
-        <div class="qrow">
-          <div class="qidx">1</div>
-          <input type="text" name="v1_name" placeholder="例）〇〇電機（株）">
-          <div class="qamt"><span class="yen">¥</span><input type="text" inputmode="numeric" name="v1_amt" data-amt placeholder="220,000"></div>
-          <div class="qadopt"><label><input type="radio" name="adopt" value="1"><span></span></label></div>
-        </div>
-        <div class="qrow">
-          <div class="qidx">2</div>
-          <input type="text" name="v2_name" placeholder="例）△△空調サービス">
-          <div class="qamt"><span class="yen">¥</span><input type="text" inputmode="numeric" name="v2_amt" data-amt placeholder="245,000"></div>
-          <div class="qadopt"><label><input type="radio" name="adopt" value="2"><span></span></label></div>
-        </div>
-        <div class="qrow">
-          <div class="qidx">3</div>
-          <input type="text" name="v3_name" placeholder="例）□□電器商会">
-          <div class="qamt"><span class="yen">¥</span><input type="text" inputmode="numeric" name="v3_amt" data-amt placeholder="268,000"></div>
-          <div class="qadopt"><label><input type="radio" name="adopt" value="3"><span></span></label></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ③金額 -->
-    <section class="card">
-      <div class="sec-head">
-        <span class="sec-no">③</span>
-        <h2>金額</h2>
-        <span class="sub">採用業者の金額</span>
-      </div>
-      <div class="amount-line">
-        <div class="field" style="margin-bottom:0">
-          <label for="kingaku">申請金額（税込）<span class="req">必須</span></label>
-          <div class="qamt"><span class="yen" style="font-size:15px">¥</span>
-            <input type="text" inputmode="numeric" id="kingaku" name="kingaku" data-amt required
-                   placeholder="220,000" style="padding-left:26px;text-align:right;font-size:16px;font-weight:700">
+    <section id="formV" hidden>
+      <div class="backnote" id="backNote" hidden></div>
+      <form id="f" autocomplete="off" novalidate>
+        <div class="card fields">
+          <div class="amountbox">
+            <div><label class="lbl" for="kingaku">金額（税込）<span class="req">必須・最初に入力</span></label><div class="yen"><span>¥</span><input type="text" inputmode="numeric" id="kingaku" data-amt placeholder="220,000"></div></div>
+            <div class="kind" id="kind">金額を入れると、使う様式と決裁の流れが決まります</div>
+          </div>
+          <div id="body" class="fields" hidden>
+            <div class="row2">
+              <div><label class="lbl" for="kubun">区分<span class="req">必須</span></label><select id="kubun" required><option value="">選択してください</option><option>修繕・工事</option><option>備品・物品の購入</option><option>委託・サービス</option><option>研修・行事</option><option>その他</option></select></div>
+              <div><label class="lbl" for="jiki">いつまでに<span class="req">必須</span></label><select id="jiki" required><option value="">選択してください</option><option>至急</option><option>今月中</option><option>来月中</option><option>3か月以内</option><option>今年度中</option></select></div>
+            </div>
+            <div><label class="lbl" for="kenmei" id="kenLbl">何をしますか<span class="req">必須</span></label><input type="text" id="kenmei" placeholder="例）職員室のエアコン入替"></div>
+            <div data-s><label class="lbl" for="riyu_kbn">理由<span class="req">必須</span></label><select id="riyu_kbn" required><option value="">選択してください</option><option>故障・破損</option><option>老朽化</option><option>安全対策</option><option>園児数の増加</option><option>法令・行政の指導</option><option>保育環境の改善</option><option>業務の効率化</option><option>その他</option></select></div>
+            <div data-b><label class="lbl" for="shosai">詳細理由<span class="req">必須</span></label><textarea id="shosai" placeholder="例）築15年が経過し、外壁にひび割れと剥がれが出ている。雨漏りの恐れがあると業者から指摘を受けた。"></textarea></div>
+            <div data-b><label class="lbl" for="kouka">想定される効果<span class="opt">任意</span></label><textarea id="kouka" placeholder="例）雨漏りを防ぎ、園舎を長く安全に使える。"></textarea></div>
+            <div><span class="lbl">予算計上<span class="req">必須</span></span><div class="radios"><label><input type="radio" name="yosan" value="有">有</label><label><input type="radio" name="yosan" value="無">無</label></div></div>
+            <div><label class="lbl" for="v1">採用する業者<span class="req">必須</span></label><input type="text" id="v1" placeholder="例）〇〇電機"></div>
+            <div class="aimitsu" id="aimitsu" hidden>
+              <p>500,000円以上のため、相見積もりを入れてください（上の業者を含めて3社）。契約書の添付も必要です。</p>
+              <div class="vrow"><input type="text" id="v2" placeholder="2社目の業者名" aria-label="2社目の業者名"><div class="yen"><span>¥</span><input type="text" inputmode="numeric" id="a2" data-amt placeholder="金額" aria-label="2社目の金額"></div></div>
+              <div class="vrow"><input type="text" id="v3" placeholder="3社目の業者名" aria-label="3社目の業者名"><div class="yen"><span>¥</span><input type="text" inputmode="numeric" id="a3" data-amt placeholder="金額" aria-label="3社目の金額"></div></div>
+              <label class="chk"><input type="checkbox" id="noA">相見積もりを取れない（理由を下の補足に記入）</label>
+            </div>
+            <div><label class="lbl" for="riyu">補足<span class="opt" id="riyuTag">任意・ひとことで</span></label><input type="text" id="riyu" placeholder="例）修理不能と業者判断"></div>
+            <div><div class="attach"><label class="btn" for="files" id="pick">📎 見積書を添付</label><span class="req" style="margin:0">必須・写真でも可（8MBまで）</span><input type="file" id="files" multiple accept="application/pdf,image/*" hidden></div><ul class="flist" id="keepList"></ul><ul class="flist" id="flist"></ul></div>
           </div>
         </div>
-        <div class="field" style="margin-bottom:0">
-          <label>予算区分<span class="req">必須</span></label>
-          <div class="budget">
-            <label><input type="radio" name="budget" value="予算内" required><span>予算内</span></label>
-            <label><input type="radio" name="budget" value="予算外"><span>予算外</span></label>
-          </div>
-        </div>
-      </div>
+        <button type="submit" class="submit" id="send" disabled>申請する</button>
+        <button type="button" class="btn" id="cancel" style="width:100%;margin-top:10px">これまでの申請を見る<span class="nb" id="cnt" style="margin-left:8px"></span></button>
+      </form>
     </section>
-
-    <!-- 見積添付 -->
-    <section class="card">
-      <div class="sec-head">
-        <span class="sec-no">添</span>
-        <h2>見積書の添付</h2>
-        <span class="sub">PDF・画像（複数可）</span>
-      </div>
-      <div class="drop" id="drop">
-        <span class="ic">📎</span>
-        <div><strong>ファイルを選ぶ</strong>　またはここにドラッグ＆ドロップ</div>
-        <div style="font-size:12px;margin-top:4px">相見積もりの見積書（PDF / JPG / PNG）を添付できます</div>
-        <input type="file" id="files" multiple accept="application/pdf,image/*" hidden>
-      </div>
-      <ul class="filelist" id="filelist"></ul>
-      <div id="keepWrap" style="display:none;margin-top:12px">
-        <div style="font-weight:700;font-size:14px;margin-bottom:4px">前回添付したファイル（チェックを外すと削除されます）</div>
-        <ul class="filelist" id="keeplist"></ul>
-      </div>
-    </section>
-
-    <div class="submit-bar">
-      <span class="note">申請前に、決裁書類の形式で内容を確認できます。</span>
-      <button type="button" class="primary" id="reviewBtn">内容を確認する</button>
-    </div>
-  </form>
-
-  <!-- 完了 -->
-  <div class="done" id="done">
-    <div class="check">✓</div>
-    <h2>申請を受け付けました</h2>
-    <div class="appno" id="doneNo">申請No. —</div>
-    <p>法人本部へ承認依頼を送信しました。<br>承認・差戻しの結果はメールでお知らせします。</p>
-    <button type="button" onclick="location.reload()">続けて申請する</button>
-  </div>
+  </main>
 </div>
-
-<!-- ===== 確認プレビュー（A4 1枚の書類として表示） ===== -->
-<div class="preview-overlay" id="previewOverlay">
-  <div class="preview-modal">
-    <div class="preview-scroll" id="previewScroll">
-      <div class="doc-scaler" id="docScaler">
-        <div class="doc-page" id="docPreview">
-          <!-- JSで組み立てる -->
-        </div>
-      </div>
-    </div>
-    <div class="preview-actions">
-      <span class="preview-hint">A4サイズ1枚の書類イメージです。内容をご確認のうえ申請してください</span>
-      <div class="preview-btns">
-        <button type="button" class="ghost" id="backBtn">修正する</button>
-        <button type="button" class="primary" id="confirmSubmitBtn">この内容で申請する</button>
-      </div>
-    </div>
+<div class="overlay" id="ov" hidden><div class="detail">
+  <div class="doc-area" id="docArea"><div class="doc-scaler" id="sc"><div class="doc-page" id="doc"></div></div></div>
+  <div class="side">
+    <div class="side-top"><span class="badge" id="dSt"></span><span id="dNo" style="font-size:16px;color:var(--ink-soft)"></span><button type="button" class="btn" id="printBtn">印刷</button><button type="button" class="btn" id="close" style="margin-left:0">閉じる</button></div>
+    <div class="box next" id="next"></div>
+    <div class="box"><h3>承認の状況</h3><ul class="steps" id="steps"></ul></div>
+    <div class="box"><h3>添付</h3><div id="dFiles"></div></div>
+    <div class="box"><h3>経過</h3><ul class="hist" id="hist"></ul></div>
   </div>
-</div>
-
+</div></div>
 <script>
 /* ======== 設定 ======== */
-// 決裁承認GAS（cryk0289「決裁申請 管理」）のウェブアプリURL。空のときは送信せずデモ動作
-const GAS_URL = "https://script.google.com/macros/s/AKfycbzMv_JWR14C--u-RAGDeNaz-Kfj321QJBwdj7bDzSKDCz7Sa06w0jyXzKkS3gQEZG6I/exec"; // 例: "https://script.google.com/macros/s/xxxxx/exec"
+const GAS_URL = "https://script.google.com/macros/s/AKfycbzMv_JWR14C--u-RAGDeNaz-Kfj321QJBwdj7bDzSKDCz7Sa06w0jyXzKkS3gQEZG6I/exec";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const z2h=v=>String(v==null?'':v).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
+const num=v=>Number(z2h(v).replace(/[^\d]/g,''))||0, yen=v=>{const d=z2h(v).replace(/[^\d]/g,'');return d?Number(d).toLocaleString('ja-JP'):''};
+const post=b=>fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}).then(r=>r.json());
+/* 金額の区切り（税込）。GASの MIN_AMOUNT・BIG_AMOUNT と同じにする */
+const MIN=100000, AIMITSU=500000, BIG=1000000;
+const WH='理事長補佐確認待ち',WH_OLD='本部確認待ち',WR='理事長確認待ち',D='決裁済',B='差戻し',X='却下';
+const stLabel=s=>s===X?'要相談':s===WH_OLD?WH:(s||'');
+const actLabel=a=>a===X?'要相談':a;
+const isWaitH=s=>s===WH||s===WH_OLD;
+const isBig=i=>num(i.kingaku)>=BIG;
+const cls=s=>isWaitH(s)||s===WR?'b-wait':s===D?'b-done':s===B?'b-back':'b-rej';
+function parseD(s){if(!s)return null;const d=new Date(String(s).length<=10?s+'T00:00:00':s);return isNaN(d)?null:d}
+function fmtDate(s){const d=parseD(s);return d?d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate():''}
+function fmtDT(s){const d=parseD(s);return d?fmtDate(s)+' '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2):''}
+function surname(n){n=String(n||'').trim();return n.split(/[\s　]+/)[0].slice(0,4)}
+function vendorRows(i){const vs=(i.vendors||[]).map((v,k)=>({name:v.name,amt:v.amt,ad:String(i.adopt)===String(k+1)})).filter(v=>v.name||v.amt);vs.sort((a,b)=>b.ad-a.ad);return vs}
+function stamp(l,s,cl){s=s||{};let seal,d='';
+ if(s.decision==='承認'||s.decision==='申請'){seal='<div class="seal'+(cl?' pon':'')+'"><span class="s1">'+s.decision+'</span><span class="s2">'+esc(surname(s.name))+'</span></div>';d=fmtDate(s.at)}
+ else if(s.decision){seal='<div class="seal gray'+(cl?' pon':'')+'"><span class="s1">'+esc(actLabel(s.decision))+'</span><span class="s2">'+esc(surname(s.name))+'</span></div>';d=fmtDate(s.at)}
+ else seal='<div class="seal-empty">未承認</div>';
+ return '<div class="stamp-box"><div class="sb-label">'+l+'</div><div class="sb-seal">'+seal+'</div><div class="sb-date">'+esc(d)+'</div></div>'}
+function docHtml(i,pon){const big=isBig(i),bl=(t,x,g)=>'<div class="doc-block'+(g?' grow':'')+'"><div class="bh">'+t+'</div><div class="bb">'+esc(x)+'</div></div>';
+ const files=i.files||[];
+ const reason=i.riyu_kbn?bl('理由',[i.riyu_kbn,i.hosoku].filter(Boolean).join('\n'),1):bl('詳細理由',i.riyu||'',1);
+ return '<div class="doc-gen"><span>申請承認｜しおどめグループ</span><span>申請No. '+esc(i.appNo)+'</span></div><div class="doc-title">決裁申請書</div>'
+ +'<div class="doc-meta"><div class="mk">起案日</div><div class="mv">'+esc(fmtDate(i.kian_date||i.receivedAt))+'</div><div class="mk">起案所属名</div><div class="mv">'+esc(i.shozoku)+'</div><div class="mk">起案者名</div><div class="mv">'+esc(i.kianja)+'</div><div class="mk">様式</div><div class="mv">'+(big?'100万円以上（通常）':'100万円未満（簡易）')+'</div></div>'
+ +bl('件名',(i.kubun?'【'+i.kubun+'】':'')+i.kenmei)+reason
+ +(i.riyu_kbn?'':(String(i.kouka||'').trim()?bl('想定される効果',i.kouka):'')+(i.hosoku?bl('補足',i.hosoku):''))
+ +bl('いつまでに',i.jiki||'（記入なし）')
+ +'<div class="doc-block"><div class="bh">業者<span class="bsub">採用業者に「採」の印</span></div><table class="doc-vendors"><thead><tr><th>業者名</th><th style="text-align:right">見積金額（税込）</th><th style="text-align:center">採用</th></tr></thead><tbody>'
+ +vendorRows(i).map(v=>'<tr class="'+(v.ad?'adopted':'')+'"><td>'+esc(v.name||'（未入力）')+'</td><td class="amt">'+(v.amt?'¥ '+yen(v.amt):'—')+'</td><td class="adopt">'+(v.ad?'<span class="adopt-mark">採</span>':'')+'</td></tr>').join('')+'</tbody></table></div>'
+ +'<div class="doc-row2"><div class="doc-block" style="margin-bottom:0"><div class="bh">金額・予算計上</div><div class="doc-amount"><span class="yen-total">¥ '+yen(i.kingaku)+'</span>'+(i.budget?'<span class="doc-budget">予算計上　'+esc(i.budget)+'</span>':'')+'</div></div>'
+ +'<div class="doc-block" style="margin-bottom:0"><div class="bh">添付</div><div class="doc-files-line">'+esc(files.length?'📎 '+files.map(f=>f.name).join('　/　'):'添付ファイルなし')+'</div></div></div>'
+ +'<div class="doc-stamps-wrap"><div class="doc-stamps-title">決裁欄</div><div class="doc-stamps'+(big?'':' c2')+'">'
+ +stamp('園長（申請）',{decision:'申請',name:i.kianja,at:i.receivedAt})+stamp('理事長補佐',i.honbu,pon==='honbu')+(big?stamp('理事長',i.rijicho,pon==='rijicho'):'')
+ +'</div><div class="doc-footer">決裁承認システムにより電子的に承認されたものです。</div></div>'}
+function lastH(i,a){return (i.history||[]).filter(x=>x.action===a).pop()}
+function cm(h){return h&&h.comment?'<div class="c">'+esc(h.role)+'より：'+esc(h.comment)+'</div>':''}
+function stepsHtml(i){
+ const st=(l,s)=>{s=s||{};const on=s.decision==='承認',ng=s.decision&&!on;return '<li class="'+(on?'on':ng?'ng':'')+'"><span class="m">'+(on?'✓':ng?'!':'')+'</span>'+l+(ng?'（'+esc(actLabel(s.decision))+'）':'')+'<span class="d">'+esc(s.at?fmtDate(s.at):'未')+'</span></li>'};
+ return st('園長の申請',{decision:'承認',at:i.receivedAt})+st('理事長補佐の承認',i.honbu)+(isBig(i)?st('理事長の承認',i.rijicho):'<li><span class="m">－</span>理事長（閲覧のみ）</li>')}
+function histHtml(i){return (i.history||[]).slice().reverse().map(h=>'<li><b>'+esc(h.role)+'</b>　'+esc(h.name||'')+'　<b>'+esc(actLabel(h.action))+'</b><div class="w">'+esc(fmtDT(h.at))+'</div>'+(h.comment?'<div class="c">'+esc(h.comment)+'</div>':'')+'</li>').join('')}
+function filesHtml(i){return (i.files&&i.files.length)?i.files.map(f=>'<a href="'+esc(f.url)+'" target="_blank" rel="noopener" style="display:block;font-weight:700;word-break:break-all;color:var(--primary-dark);padding:3px 0">📎 '+esc(f.name)+'</a>').join(''):'<span style="color:var(--ink-soft)">添付はありません</span>'}
+function fit(){const a=$('docArea'),wide=innerWidth>900,s=Math.min((a.clientWidth-32)/794,wide?(a.clientHeight-32)/1123:Infinity,1);$('doc').style.transform='scale('+s+')';$('sc').style.width=794*s+'px';$('sc').style.height=1123*s+'px'}
+function toast(m){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2600)}
+function itemHtml(i,dot,meta){return '<button type="button" class="item" data-no="'+esc(i.appNo)+'">'+(dot?'<span class="dot">'+dot+'</span>':'')+'<div class="st"><span class="badge '+cls(i.status)+'">'+esc(stLabel(i.status))+'</span><span class="no">'+esc(i.appNo)+'</span></div><div class="ttl">'+(i.kubun?'【'+esc(i.kubun)+'】':'')+esc(i.kenmei)+'</div><div class="amt">¥'+yen(i.kingaku)+'<small>'+(isBig(i)?'理事長まで':'補佐まで')+'</small></div><div class="meta">'+esc(fmtDate(i.receivedAt))+' 申請　'+esc(meta)+'</div></button>'}
 
-// 差戻し後の再申請モード（メールのリンク ?resubmit=申請No&ek=編集キー で開いたとき）
-const RESUBMIT = (function(){
-  const q = new URLSearchParams(location.search);
-  return q.get('resubmit') ? { appNo: q.get('resubmit'), editKey: q.get('ek') || '' } : null;
+/* ======== 園名・氏名はポータルのログインから自動 ======== */
+const GARDEN=(function(){try{return gardenFromUrl()}catch(e){return null}})();
+const USER=(function(){
+ if(!GARDEN)return null;
+ const k=GARDEN.key,read=(st,key)=>{try{return JSON.parse(st.getItem(key)||'null')}catch(e){return null}};
+ const hk='kessai_handoff__'+k,own='kessai_user__'+k;
+ const h=read(localStorage,hk);try{localStorage.removeItem(hk)}catch(e){}
+ if(h&&h.name&&h.exp>Date.now()){try{sessionStorage.setItem(own,JSON.stringify(h))}catch(e){}return h}
+ return read(sessionStorage,own)||read(localStorage,'kb_encho_login__'+k)||read(sessionStorage,'kb_encho_login__'+k);
 })();
-let keptFiles = []; // 再申請時：前回の添付 {id,name,url,keep}
-
-/* ======== 金額のカンマ整形 ======== */
-document.querySelectorAll('[data-amt]').forEach(function(inp){
-  inp.addEventListener('input', function(){
-    const digits = this.value.replace(/[^\d]/g,'');
-    this.value = digits ? Number(digits).toLocaleString('ja-JP') : '';
-  });
-});
-
-/* ======== 採用業者を選ぶと③金額へ反映 ======== */
-document.querySelectorAll('input[name=adopt]').forEach(function(r){
-  r.addEventListener('change', function(){
-    const amt = document.querySelector('[name=v'+this.value+'_amt]');
-    if(amt && amt.value){ document.getElementById('kingaku').value = amt.value; }
-  });
-});
-
-/* ======== 添付ファイル ======== */
-let picked = []; // {name,size,type,dataB64}
-const drop = document.getElementById('drop');
-const fileInput = document.getElementById('files');
-const filelist = document.getElementById('filelist');
-
-drop.addEventListener('click', ()=>fileInput.click());
-drop.addEventListener('dragover', e=>{e.preventDefault();drop.classList.add('drag')});
-drop.addEventListener('dragleave', ()=>drop.classList.remove('drag'));
-drop.addEventListener('drop', e=>{
-  e.preventDefault();drop.classList.remove('drag');
-  addFiles(e.dataTransfer.files);
-});
-fileInput.addEventListener('change', e=>addFiles(e.target.files));
-
-function addFiles(fileObjs){
-  Array.from(fileObjs).forEach(file=>{
-    if(file.size > 8*1024*1024){ showErr(file.name+' は8MBを超えています。圧縮してから添付してください。'); return; }
-    const reader = new FileReader();
-    reader.onload = ()=>{
-      picked.push({name:file.name,size:file.size,type:file.type,dataB64:reader.result.split(',')[1]});
-      renderFiles();
-    };
-    reader.readAsDataURL(file);
-  });
-  fileInput.value='';
+let items=[],cur=null,editing=null,picked=[],kept=[];
+const seenKey=()=>'kessai_seen__'+GARDEN.key;
+function getSeen(){try{return JSON.parse(localStorage.getItem(seenKey())||'{}')||{}}catch(e){return{}}}
+function markSeen(i){if(i.status!==D&&i.status!==X)return;const s=getSeen();s[i.appNo]=i.status;try{localStorage.setItem(seenKey(),JSON.stringify(s))}catch(e){}}
+function isNew(i){if(i.status===B)return true;return (i.status===D||i.status===X)&&getSeen()[i.appNo]!==i.status}
+function show(v){$('listV').hidden=v!=='list';$('formV').hidden=v!=='form';$('err').hidden=true;scrollTo(0,0)}
+function load(){return post({action:'mine',garden:GARDEN.name}).then(res=>{if(!res.ok)throw new Error(res.error);items=res.items||[];render();return items}).catch(e=>{$('list').innerHTML='<div class="empty">読み込めませんでした。画面を更新してください。</div>';throw e})}
+function render(){
+ const c=f=>items.filter(f).length,back=c(i=>i.status===B);
+ $('cnt').textContent=c(isNew)||'';
+ $('sums').innerHTML=[['確認待ち',c(i=>isWaitH(i.status)||i.status===WR),0],['差戻し（要修正）',back,back>0],[D,c(i=>i.status===D),0],['要相談',c(i=>i.status===X),0]]
+  .map(x=>'<div class="sum'+(x[2]?' alert':'')+'"><div class="k">'+x[0]+'</div><div class="v">'+x[1]+'<small>件</small></div></div>').join('');
+ $('list').innerHTML=items.length?items.map(i=>itemHtml(i,isNew(i)?(i.status===B?'要修正':'NEW'):'',i.kianja)).join(''):'<div class="empty">これまでの申請はありません</div>';
+ $('list').querySelectorAll('.item').forEach(b=>b.onclick=()=>openD(items.find(i=>String(i.appNo)===b.dataset.no)));
 }
+function nextHtml(i){
+ if(isWaitH(i.status)||i.status===WR)return['wait','<b>'+stLabel(i.status)+'です</b><p>結果が出ると、ポータルの左メニュー「決裁申請」に赤い数字が付きます。まだ発注しないでください。</p>'];
+ if(i.status===D)return['done','<b>決裁されました</b><p>'+(num(i.kingaku)>=AIMITSU?'契約書を取り交わしてから発注してください。':'発注に進んでください。')+'</p>'+(i.history||[]).filter(h=>h.action==='承認'&&h.comment).map(cm).join('')];
+ if(i.status===B)return['back','<b>差戻しになりました</b><p>理由を確認し、修正して再申請してください。</p>'+cm(lastH(i,B))+'<button type="button" class="btn main" id="redo" style="width:100%">修正して再申請する</button>'];
+ const h=lastH(i,X);return['rej','<b>要相談となりました</b><p>発注せず、'+esc(h?h.role:'決裁者')+'に相談してください。</p>'+cm(h)];
+}
+function openD(i){cur=i;
+ $('dSt').className='badge '+cls(i.status);$('dSt').textContent=stLabel(i.status);$('dNo').textContent=i.appNo;$('doc').innerHTML=docHtml(i);
+ const n=nextHtml(i);$('next').className='box next '+n[0];$('next').innerHTML=n[1];
+ $('steps').innerHTML=stepsHtml(i);$('dFiles').innerHTML=filesHtml(i);$('hist').innerHTML=histHtml(i);
+ $('ov').hidden=false;document.body.style.overflow='hidden';fit();
+ const rd=$('redo');if(rd)rd.onclick=()=>{const x=cur;closeD();startForm(x)};
+ markSeen(i);render();
+}
+function closeD(){$('ov').hidden=true;document.body.style.overflow='';cur=null}
+addEventListener('resize',()=>{if(cur)fit()});
+$('close').onclick=closeD;$('printBtn').onclick=()=>print();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)closeD()});
+/* ======== 申請フォーム ======== */
+const big=()=>num($('kingaku').value)>=BIG, needA=()=>num($('kingaku').value)>=AIMITSU;
+const noteReq=()=>(needA()&&$('noA').checked)||$('kubun').value==='その他'||(!big()&&$('riyu_kbn').value==='その他');
+function mode(){
+ const a=num($('kingaku').value),k=$('kind');
+ if(!a){k.className='kind';k.textContent='金額を入れると、使う様式と決裁の流れが決まります';$('body').hidden=true;$('send').disabled=true;return}
+ if(a<MIN){k.className='kind n';k.textContent='10万円未満は決裁申請は不要です。園長の判断で進めてください。';$('body').hidden=true;$('send').disabled=true;return}
+ const b=a>=BIG;k.className='kind '+(b?'b':'s');
+ k.innerHTML=b?'<span><b>通常の様式</b>（100万円以上）<br>園長 → 理事長補佐 → 理事長</span>':'<span><b>簡易な様式</b>（100万円未満）<br>園長 → 理事長補佐</span>';
+ $('body').hidden=false;$('send').disabled=false;
+ document.querySelectorAll('[data-s]').forEach(e=>e.hidden=b);document.querySelectorAll('[data-b]').forEach(e=>e.hidden=!b);
+ $('kenLbl').firstChild.textContent=b?'件名':'何をしますか';$('kenmei').placeholder=b?'例）園舎外壁の塗装工事':'例）職員室のエアコン入替';
+ $('aimitsu').hidden=!needA();$('pick').textContent=needA()?'📎 見積書・契約書を添付':'📎 見積書を添付';
+ const t=$('riyuTag');t.textContent=noteReq()?'必須':'任意・ひとことで';t.className=noteReq()?'req':'opt';
+}
+document.querySelectorAll('[data-amt]').forEach(i=>{const f=function(e){if(e&&e.isComposing)return;this.value=yen(this.value);if(this.id==='kingaku')this.dispatchEvent(new Event('change'))};i.addEventListener('input',f);i.addEventListener('compositionend',f);i.addEventListener('blur',f)});
+['kingaku','kubun','riyu_kbn','noA'].forEach(id=>{$(id).addEventListener('input',mode);$(id).addEventListener('change',mode)});
+$('files').addEventListener('change',e=>{
+ Array.from(e.target.files).forEach(file=>{
+  if(file.size>8*1024*1024){err(file.name+' は8MBを超えています。');return}
+  const r=new FileReader();r.onload=()=>{picked.push({name:file.name,type:file.type,dataB64:r.result.split(',')[1]});renderFiles()};r.readAsDataURL(file);
+ });e.target.value='';
+});
 function renderFiles(){
-  filelist.innerHTML='';
-  picked.forEach((f,i)=>{
-    const li=document.createElement('li');
-    li.innerHTML='<span>📄</span><span class="fname">'+escapeHtml(f.name)+'</span>'+
-      '<span class="fsize">'+fmtSize(f.size)+'</span>'+
-      '<button type="button" class="fdel" title="削除" data-i="'+i+'">✕</button>';
-    filelist.appendChild(li);
-  });
-  filelist.querySelectorAll('.fdel').forEach(b=>{
-    b.addEventListener('click',()=>{picked.splice(+b.dataset.i,1);renderFiles();});
-  });
+ $('flist').innerHTML=picked.map((f,i)=>'<li>📄 '+esc(f.name)+' <button type="button" data-i="'+i+'" style="border:none;background:none;color:var(--danger);font-size:19px;cursor:pointer" aria-label="削除">✕</button></li>').join('');
+ $('flist').querySelectorAll('button').forEach(b=>b.onclick=()=>{picked.splice(+b.dataset.i,1);renderFiles()});
 }
-function fmtSize(b){return b<1024?b+'B':b<1048576?(b/1024).toFixed(0)+'KB':(b/1048576).toFixed(1)+'MB';}
-function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-
-/* ======== エラー表示 ======== */
-function showErr(msg){
-  const e=document.getElementById('err');
-  e.textContent=msg;e.classList.add('show');
-  window.scrollTo({top:0,behavior:'smooth'});
+function setSel(id,v){const s=$(id);if(v&&!Array.from(s.options).some(o=>o.value===v)){const o=document.createElement('option');o.textContent=v;s.appendChild(o)}s.value=v||''}
+function startForm(x){
+ $('f').reset();picked=[];kept=[];editing=x||null;renderFiles();$('keepList').innerHTML='';$('backNote').hidden=!x;
+ $('send').textContent=x?'再申請する':'申請する';
+ if(x){
+  $('kingaku').value=yen(x.kingaku);setSel('kubun',x.kubun);setSel('jiki',x.jiki);$('kenmei').value=x.kenmei||'';setSel('riyu_kbn',x.riyu_kbn);
+  $('shosai').value=x.riyu_kbn?'':(x.riyu||'');$('kouka').value=x.kouka||'';$('riyu').value=x.hosoku||((!x.riyu_kbn&&!isBig(x))?(x.riyu||''):'');
+  document.querySelectorAll('[name=yosan]').forEach(r=>r.checked=r.value===x.budget);
+  const vs=vendorRows(x);$('v1').value=(vs[0]||{}).name||'';[1,2].forEach(k=>{const v=vs[k]||{};$('v'+(k+1)).value=v.name||'';$('a'+(k+1)).value=yen(v.amt)});
+  if(num(x.kingaku)>=AIMITSU&&!vs[1])$('noA').checked=true;
+  kept=(x.files||[]).map(f=>({id:f.id,name:f.name,keep:true}));
+  $('keepList').innerHTML=kept.map((k,i)=>'<li><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" data-k="'+i+'" checked style="width:20px;height:20px">前回の添付：'+esc(k.name)+'</label></li>').join('');
+  $('keepList').querySelectorAll('input').forEach(c=>c.onchange=function(){kept[+this.dataset.k].keep=this.checked});
+  $('backNote').innerHTML='<b>差戻しの修正（'+esc(x.appNo)+'）</b>'+cm(lastH(x,B));
+ }
+ mode();show('form');
 }
-function clearErr(){document.getElementById('err').classList.remove('show');}
-
-/* ======== 内容確認（プレビューを開く） ======== */
-document.getElementById('ringiForm').addEventListener('submit', function(e){
-  e.preventDefault(); // Enterキー等でのフォーム素送信を防止
-  document.getElementById('reviewBtn').click();
+function err(m){const e=$('err');e.textContent=m;e.hidden=false;scrollTo({top:0,behavior:'smooth'})}
+$('f').addEventListener('submit',async e=>{e.preventDefault();$('err').hidden=true;
+ const b=big(),ys=document.querySelector('[name=yosan]:checked');
+ const need=[['kubun','区分'],['jiki','いつまでに'],['kenmei',b?'件名':'何をしますか']].concat(b?[['shosai','詳細理由']]:[['riyu_kbn','理由']]).concat([['v1','採用する業者']]);
+ for(const [id,l] of need)if(!$(id).value.trim()){$(id).focus();return err(l+'を入力してください')}
+ if(!ys)return err('予算計上の「有」か「無」を選んでください');
+ const three=needA()&&!$('noA').checked;
+ if(three)for(const id of ['v2','a2','v3','a3'])if(!$(id).value.trim()){$(id).focus();return err('相見積もり3社分を入力するか、「相見積もりを取れない」にチェックしてください')}
+ if(noteReq()&&!$('riyu').value.trim()){$('riyu').focus();return err('補足に内容または理由を入力してください')}
+ if(!picked.length&&!kept.some(k=>k.keep))return err(needA()?'見積書と契約書を添付してください（必須）':'見積書を添付してください（10万円以上は必須）');
+ const p={kian_date:new Date(Date.now()+9*3600000).toISOString().slice(0,10),shozoku:GARDEN.name,kianja:USER.name,
+  kubun:$('kubun').value,kenmei:$('kenmei').value.trim(),riyu_kbn:b?'':$('riyu_kbn').value,riyu:b?$('shosai').value.trim():'',kouka:b?$('kouka').value.trim():'',hosoku:$('riyu').value.trim(),
+  jiki:$('jiki').value,budget:ys.value,
+  vendors:[{name:$('v1').value.trim(),amt:$('kingaku').value},{name:three?$('v2').value.trim():'',amt:three?$('a2').value:''},{name:three?$('v3').value.trim():'',amt:three?$('a3').value:''}],
+  adopt:'1',kingaku:$('kingaku').value,files:picked};
+ if(editing){p.action='resubmit';p.appNo=editing.appNo;p.keepFiles=kept.filter(k=>k.keep).map(k=>k.id)}
+ const btn=$('send'),label=btn.textContent;btn.disabled=true;btn.textContent='送信中…';
+ try{
+  const data=await post(p);if(!data.ok)throw new Error(data.error||'送信に失敗しました');
+  try{if(window.ShiodomeLog)ShiodomeLog.post('園長','決裁申請')}catch(e){}
+  await load().catch(()=>{});show('list');const it=items.find(i=>String(i.appNo)===String(data.appNo));if(it)openD(it);
+  toast(editing?'再申請しました。理事長補佐に通知しました':'申請しました。理事長補佐に通知しました');
+ }catch(ex){btn.disabled=false;btn.textContent=label;err('送信できませんでした：'+ex.message+'　時間をおいて再度お試しください。')}
 });
-
-document.getElementById('reviewBtn').addEventListener('click', function(){
-  clearErr();
-  const f = document.getElementById('ringiForm');
-  if(!f.reportValidity()) return; // 必須未入力があればブラウザ標準の案内で止める
-
-  const payload = buildPayload(f);
-  renderDoc(payload);
-  document.getElementById('previewOverlay').classList.add('show');
-  fitDocPage();
-});
-
-document.getElementById('backBtn').addEventListener('click', function(){
-  document.getElementById('previewOverlay').classList.remove('show');
-});
-
-/* A4ページ（794×1123px）をモーダル幅に合わせて縮小表示 */
-function fitDocPage(){
-  const scroll = document.getElementById('previewScroll');
-  const scaler = document.getElementById('docScaler');
-  const page = document.getElementById('docPreview');
-  const PAGE_W = 794, PAGE_H = 1123;
-  const availW = scroll.clientWidth - 4;
-  const availH = scroll.clientHeight - 4;
-  const scale = Math.min(availW / PAGE_W, availH / PAGE_H, 1);
-  page.style.transform = 'scale(' + scale + ')';
-  scaler.style.width  = (PAGE_W * scale) + 'px';
-  scaler.style.height = (PAGE_H * scale) + 'px';
-}
-window.addEventListener('resize', function(){
-  if(document.getElementById('previewOverlay').classList.contains('show')) fitDocPage();
-});
-
-function buildPayload(f){
-  const adopt = document.querySelector('input[name=adopt]:checked');
-  return {
-    kian_date: f.kian_date.value,
-    shozoku:   f.shozoku.value.trim(),
-    kianja:    f.kianja.value.trim(),
-    email:     f.email.value.trim(),
-    kenmei:    f.kenmei.value.trim(),
-    riyu:      f.riyu.value.trim(),
-    kouka:     f.kouka.value.trim(),
-    jiki:      f.jiki.value.trim(),
-    vendors: [
-      {name:f.v1_name.value.trim(), amt:f.v1_amt.value.trim()},
-      {name:f.v2_name.value.trim(), amt:f.v2_amt.value.trim()},
-      {name:f.v3_name.value.trim(), amt:f.v3_amt.value.trim()}
-    ],
-    adopt:  adopt ? adopt.value : "",
-    kingaku:f.kingaku.value.trim(),
-    budget: (f.budget.value || ""),
-    files:  picked.map(p=>({name:p.name,type:p.type,dataB64:p.dataB64}))
-  };
-}
-
-/* ======== 書類プレビューを組み立てる（A4 1枚・承認印の枠付き） ======== */
-function renderDoc(p){
-  const dateStr = p.kian_date
-    ? (function(){const d=new Date(p.kian_date);return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日';})()
-    : '未入力';
-
-  const vendorRows = p.vendors.map((v,i)=>{
-    const idx = String(i+1);
-    const isAdopted = p.adopt === idx;
-    if(!v.name && !v.amt) return '';
-    return '<tr class="'+(isAdopted?'adopted':'')+'">'
-      +'<td>'+escapeHtml(v.name||'（未入力）')+'</td>'
-      +'<td class="amt">'+(v.amt?('¥ '+v.amt):'—')+'</td>'
-      +'<td class="adopt">'+(isAdopted?'<span class="adopt-mark">採</span>':'')+'</td>'
-      +'</tr>';
-  }).join('');
-  const vendorFillRows = 3 - p.vendors.filter(v=>v.name||v.amt).length;
-  const emptyRow = '<tr><td>&nbsp;</td><td></td><td></td></tr>';
-
-  const allNames = keptFiles.filter(k=>k.keep).map(k=>k.name).concat(p.files.map(fl=>fl.name));
-  const filesText = allNames.length
-    ? '📎 ' + allNames.join('　/　')
-    : '添付ファイルなし';
-
-  document.getElementById('docPreview').innerHTML =
-    '<div class="doc-gen"><span>申請承認｜しおどめ保育園</span><span>A4・1枚</span></div>'
-    + '<div class="doc-title">決裁申請書</div>'
-
-    + '<div class="doc-meta">'
-    +   '<div class="mk">起案日</div><div class="mv">'+escapeHtml(dateStr)+'</div>'
-    +   '<div class="mk">起案所属名</div><div class="mv">'+escapeHtml(p.shozoku||'—')+'</div>'
-    +   '<div class="mk">起案者名</div><div class="mv span3">'+escapeHtml(p.kianja||'（未入力）')+'　（園長）</div>'
-    + '</div>'
-
-    + '<div class="doc-block">'
-    +   '<div class="bh">件名</div>'
-    +   '<div class="bb oneline'+(p.kenmei?'':' empty')+'">'+escapeHtml(p.kenmei||'未入力')+'</div>'
-    + '</div>'
-
-    + '<div class="doc-block grow">'
-    +   '<div class="bh">件名の説明・詳細理由</div>'
-    +   '<div class="bb'+(p.riyu?'':' empty')+'">'+escapeHtml(p.riyu||'未入力')+'</div>'
-    + '</div>'
-
-    + '<div class="doc-block">'
-    +   '<div class="bh">想定される効果</div>'
-    +   '<div class="bb'+(p.kouka?'':' empty')+'">'+escapeHtml(p.kouka||'（記入なし）')+'</div>'
-    + '</div>'
-
-    + '<div class="doc-block">'
-    +   '<div class="bh">①　時期<span class="bsub">購入希望時期・採用時期など</span></div>'
-    +   '<div class="bb oneline'+(p.jiki?'':' empty')+'">'+escapeHtml(p.jiki||'（記入なし）')+'</div>'
-    + '</div>'
-
-    + '<div class="doc-block">'
-    +   '<div class="bh">②　業者<span class="bsub">相見積もり・採用業者に「採」の印</span></div>'
-    +   '<table class="doc-vendors"><thead><tr><th>業者名</th><th style="text-align:right">見積金額（税込）</th><th style="text-align:center">採用</th></tr></thead>'
-    +   '<tbody>'+vendorRows+ (emptyRow.repeat(Math.max(0,vendorFillRows))) +'</tbody></table>'
-    + '</div>'
-
-    + '<div class="doc-row2">'
-    +   '<div class="doc-block" style="margin-bottom:0">'
-    +     '<div class="bh">③　金額</div>'
-    +     '<div class="doc-amount"><span class="yen-total">¥ '+(p.kingaku||'0')+'</span><span class="doc-budget-tag">'+(p.budget||'未選択')+'</span></div>'
-    +   '</div>'
-    +   '<div class="doc-block" style="margin-bottom:0">'
-    +     '<div class="bh">見積書の添付</div>'
-    +     '<div class="doc-files-line'+(allNames.length?'':' empty')+'">'+escapeHtml(filesText)+'</div>'
-    +   '</div>'
-    + '</div>'
-
-    + '<div class="doc-stamps-wrap">'
-    +   '<div class="doc-stamps-title">決裁欄</div>'
-    +   '<div class="doc-stamps">'
-    +     stampBox('園長（申請）', true)
-    +     stampBox('法人本部', false)
-    +     stampBox('理事長', false)
-    +   '</div>'
-    +   '<div class="doc-footer">※この画面はA4サイズ1枚の書類イメージです。承認印は実際の承認操作により押印されます。</div>'
-    + '</div>';
-}
-
-function stampBox(label, filled){
-  const seal = filled
-    ? '<div class="seal-ring">申請<br>済</div>'
-    : '<div class="seal-empty">未承認</div>';
-  return '<div class="stamp-box"><div class="sb-label">'+escapeHtml(label)+'</div><div class="sb-seal">'+seal+'</div></div>';
-}
-
-/* ======== 実際の送信（プレビューの「この内容で申請する」） ======== */
-document.getElementById('confirmSubmitBtn').addEventListener('click', async function(){
-  const f = document.getElementById('ringiForm');
-  const payload = buildPayload(f);
-  if(RESUBMIT){
-    payload.action = 'resubmit';
-    payload.appNo = RESUBMIT.appNo;
-    payload.editKey = RESUBMIT.editKey;
-    payload.keepFiles = keptFiles.filter(k=>k.keep).map(k=>k.id);
-  }
-  try{ localStorage.setItem('kessai_email', payload.email); localStorage.setItem('kessai_kianja', payload.kianja); }catch(e){}
-  const btn = this;
-  btn.disabled = true;
-  btn.innerHTML = '<span class="spin"></span>送信中…';
-
-  // GAS未設定時はデモ動作（画面確認用）
-  if(!GAS_URL){
-    setTimeout(()=>{ showDone(RESUBMIT ? RESUBMIT.appNo : '（デモ）K-XXXX-XXX'); }, 700);
-    return;
-  }
-
-  try{
-    const res = await fetch(GAS_URL, {
-      method:'POST',
-      headers:{'Content-Type':'text/plain;charset=utf-8'}, // GASのCORS回避
-      body: JSON.stringify(payload)
-    });
-    const data = await res.json();
-    if(data.ok){
-      // 利用状況：決裁申請を送った（2026-10-21）
-      try{ if(window.ShiodomeLog) ShiodomeLog.post('園長', '決裁申請'); }catch(e){}
-      showDone(data.appNo);
-    }
-    else { throw new Error(data.error || '送信に失敗しました'); }
-  }catch(err){
-    btn.disabled=false; btn.textContent='この内容で申請する';
-    document.getElementById('previewOverlay').classList.remove('show');
-    showErr('送信できませんでした：'+err.message+'　時間をおいて再度お試しください。');
-  }
-});
-
-function showDone(appNo){
-  document.getElementById('previewOverlay').classList.remove('show');
-  document.getElementById('ringiForm').style.display='none';
-  const d=document.getElementById('done');
-  document.getElementById('doneNo').textContent='申請No. '+appNo;
-  if(RESUBMIT){
-    d.querySelector('h2').textContent='再申請を受け付けました';
-    d.querySelector('button').style.display='none';
-    document.getElementById('resubmitNote').classList.remove('show');
-  }
-  d.classList.add('show');
-  window.scrollTo({top:0,behavior:'smooth'});
-}
-
-/* 起案日の初期値＝今日。氏名・メールは前回の入力を自動で入れる */
-document.getElementById('kian_date').valueAsDate = new Date();
-try{
-  const em = localStorage.getItem('kessai_email'), nm = localStorage.getItem('kessai_kianja');
-  if(em) document.getElementById('email').value = em;
-  if(nm) document.getElementById('kianja').value = nm;
-}catch(e){}
-
-/* ======== 差戻し後の再申請：前回の内容を読み込む ======== */
-if(RESUBMIT) loadResubmit();
-
-function loadResubmit(){
-  const form = document.getElementById('ringiForm');
-  const note = document.getElementById('resubmitNote');
-  document.querySelector('.mast-eyebrow').textContent = '申請承認｜差戻し後の再申請';
-  document.getElementById('confirmSubmitBtn').textContent = 'この内容で再申請する';
-  if(!GAS_URL){
-    note.innerHTML = '<b>再申請（デモ表示）</b><br>GASのURLが未設定のため、前回の内容は読み込めません。';
-    note.classList.add('show');
-    return;
-  }
-  form.style.opacity = '.4'; form.style.pointerEvents = 'none';
-  fetch(GAS_URL, {
-    method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body: JSON.stringify({action:'load', appNo:RESUBMIT.appNo, editKey:RESUBMIT.editKey})
-  }).then(r=>r.json()).then(function(res){
-    form.style.opacity = ''; form.style.pointerEvents = '';
-    if(!res.ok) throw new Error(res.error || '読み込めませんでした');
-    const it = res.item;
-    const set = (n,v)=>{ if(form[n]) form[n].value = v || ''; };
-    const yen = v => { const d=String(v||'').replace(/[^\d]/g,''); return d ? Number(d).toLocaleString('ja-JP') : ''; };
-    set('kian_date', new Date().toISOString().slice(0,10));
-    set('shozoku', it.shozoku); set('kianja', it.kianja); set('email', it.email);
-    set('kenmei', it.kenmei); set('riyu', it.riyu); set('kouka', it.kouka); set('jiki', it.jiki);
-    (it.vendors||[]).forEach(function(v,i){ set('v'+(i+1)+'_name', v.name); set('v'+(i+1)+'_amt', yen(v.amt)); });
-    const ad = document.querySelector('input[name=adopt][value="'+it.adopt+'"]'); if(ad) ad.checked = true;
-    set('kingaku', yen(it.kingaku));
-    const bd = document.querySelector('input[name=budget][value="'+it.budget+'"]'); if(bd) bd.checked = true;
-
-    // 前回の添付ファイル（残すかどうかを選べる）
-    keptFiles = (it.files||[]).map(f=>({id:f.id,name:f.name,url:f.url,keep:true}));
-    if(keptFiles.length){
-      document.getElementById('keepWrap').style.display = 'block';
-      document.getElementById('keeplist').innerHTML = keptFiles.map(function(k,i){
-        return '<li><input type="checkbox" class="keep-chk" data-k="'+i+'" checked>'
-          + '<a class="fname" href="'+escapeHtml(k.url||'#')+'" target="_blank" rel="noopener">'+escapeHtml(k.name)+'</a></li>';
-      }).join('');
-      document.querySelectorAll('.keep-chk').forEach(function(c){
-        c.addEventListener('change', function(){ keptFiles[+this.dataset.k].keep = this.checked; });
-      });
-    }
-
-    // 差し戻した人とコメント
-    const back = (it.history||[]).filter(h=>h.action==='差戻し').pop();
-    note.innerHTML = '<b>差戻しされた申請の修正（申請No. '+escapeHtml(it.appNo)+'）</b><br>'
-      + '内容を修正し、「内容を確認する」→「この内容で再申請する」で、もう一度法人本部へ送ってください。'
-      + (back ? '<div class="cmt"><b>'+escapeHtml(back.role)+'</b>（'+escapeHtml(back.name||'')+'）からのコメント：<br>'+escapeHtml(back.comment||'')+'</div>' : '');
-    note.classList.add('show');
-  }).catch(function(err){
-    form.style.display = 'none';
-    note.innerHTML = '<b>この再申請リンクは使えません</b><br>'+escapeHtml(err.message)+'<br>新しく申請する場合は、しおどめポータルの「決裁申請」から開き直してください。';
-    note.classList.add('show');
-  });
-}
+$('newBtn').onclick=()=>startForm();$('cancel').onclick=()=>{render();show('list')};
+/* ======== 起動 ======== */
+if(!GARDEN||!USER||!USER.name){$('blocked').hidden=false}
+else{$('who').textContent=GARDEN.name+'　'+USER.name;startForm();load().catch(()=>{})}
 </script>
 <!-- しおどめポータルサイトから開いたときだけ、左下に「ログアウト」（ポータルへ戻る）ボタンを出す -->
 <script src="https://kimkat01.github.io/shiodome-knowledge/portal-back.js"></script>
