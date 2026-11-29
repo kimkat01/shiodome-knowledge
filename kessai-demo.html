@@ -251,9 +251,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary)
   </div>
 </div></div>
 <script>
+const z2h=v=>String(v==null?'':v).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const num=v=>Number(String(v||'').replace(/[^\d]/g,''))||0, yen=v=>{const d=String(v==null?'':v).replace(/[^\d]/g,'');return d?Number(d).toLocaleString('ja-JP'):''};
+const num=v=>Number(z2h(v).replace(/[^\d]/g,''))||0, yen=v=>{const d=z2h(v).replace(/[^\d]/g,'');return d?Number(d).toLocaleString('ja-JP'):''};
 /* 金額の区切り（税込） */
 const MIN=100000, AIMITSU=500000, BIG=1000000;
 const GARDEN='しおどめ保育園○○（見本）',ENCHO='山田 花子',NAMES={hosa:'柴 理沙子',rijicho:'柴 明彦'},LABEL={hosa:'理事長補佐',rijicho:'理事長'};
@@ -355,7 +356,7 @@ function mode(){
  $('aimitsu').hidden=!needA();$('pick').textContent=needA()?'📎 見積書・契約書を添付':'📎 見積書を添付';
  const t=$('riyuTag');t.textContent=noteReq()?'必須':'任意・ひとことで';t.className=noteReq()?'req':'opt';
 }
-document.querySelectorAll('[data-amt]').forEach(e=>e.addEventListener('input',function(){this.value=yen(this.value)}));
+document.querySelectorAll('[data-amt]').forEach(i=>{const f=function(e){ if(e&&e.isComposing) return; this.value=yen(this.value); if(this.id==='kingaku') this.dispatchEvent(new Event('change')); }; i.addEventListener('input',f); i.addEventListener('compositionend',f); i.addEventListener('blur',f); });
 ['kingaku','kubun','riyu_kbn','noA'].forEach(id=>{$(id).addEventListener('input',mode);$(id).addEventListener('change',mode)});
 $('files').onchange=e=>{Array.from(e.target.files).forEach(f=>picked.push(f.name));renderFiles();e.target.value=''};
 function renderFiles(){$('flist').innerHTML=picked.map(n=>'<li>📄 '+esc(n)+'</li>').join('')}
