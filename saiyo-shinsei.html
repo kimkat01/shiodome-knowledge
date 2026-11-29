@@ -353,16 +353,20 @@ td{white-space:pre-wrap;word-break:break-word}
             <input type="hidden" id="kahai-note" value="">
           </div>
         </div>
+        <!-- 常勤換算がプラスでもやむを得ない理由（2026-11-29）：常勤換算が目安の上限より多いときは必須 -->
+        <div class="field">
+          <label for="plus-reason">常勤換算がプラスでもやむを得ない理由<span class="opt" id="plus-note">常勤換算が目安より多いときは必ず書いてください</span></label>
+          <div class="unei-src" style="line-height:1.7">例）7:00〜8:30の早番と18:00〜19:00の延長保育の時間帯に、0・1歳児クラスへ保育士を各2名ずつ置く必要があるため。また、9:00〜16:00は医療的ケア児1名に保育士1名が付いているため。</div>
+          <textarea id="plus-reason" placeholder="時間帯・クラス・人数がわかるように書いてください"></textarea>
+        </div>
         <div class="field">
           <label for="fte">現在の常勤換算数（保育士）<span class="opt" id="fte-note">職員マスタから自動で入ります</span></label>
           <input type="number" min="0" step="0.1" id="fte" value="">
         </div>
         <div id="res"></div>
         <div class="field" id="over-wrap">
-          <!-- 募集する理由（2026-11-29：2つの欄を1つに）。常勤換算が目安より多いときは見出しが「常勤換算がプラスでも募集が必要な理由」に変わる -->
-          <label for="over-reason"><span id="over-label">配置基準を満たしているのに募集する理由</span><span class="req">必須</span></label>
-          <div class="unei-src" style="line-height:1.7">例）7:00〜8:30の早番と18:00〜19:00の延長保育の時間帯に、0・1歳児クラスへ保育士を各2名ずつ置く必要があるため。また、来年3月に正規保育士1名が退職予定のため、引継ぎ期間を含めて早めに採用したい。</div>
-          <textarea id="over-reason" placeholder="時間帯・クラス・人数がわかるように書いてください"></textarea>
+          <label for="over-reason">配置基準を満たしているのに募集する理由<span class="req">必須</span></label>
+          <textarea id="over-reason" placeholder="例）来年3月に正規職員1名が退職予定のため、引継ぎ期間を含めて早めに採用したい"></textarea>
         </div>
       </div>
     </div>
@@ -804,11 +808,10 @@ function renderHaichi(){
   const u=(UNEI&&UNEI.ok)?UNEI:null;
   const ovs=u&&u.up!=null?[['常勤換算',u.fte]].filter(([,v])=>v!=null&&v>u.up):[];   // 2026-11-28 本部指示：適正範囲の判定は常勤換算だけ（月次収支レポートと同じ）
   const over=!h.short&&ovs.length>0;
-  window.PLUS_OVER=over; window.PLUS_N=over?Math.round((Math.max(...ovs.map(x=>x[1]))-u.up)*10)/10:0;
-  $('over-label').textContent=over?'常勤換算がプラスでも募集が必要な理由':'配置基準を満たしているのに募集する理由';
+  window.PLUS_OVER=over;   // 「常勤換算がプラスでもやむを得ない理由」を必須にするかどうか
   $('res').innerHTML=`<div class="res ${h.short?'short':over?'over':''}">
     <div class="big"><span>${h.short?'不足しています':over?'国の配置基準は満たしています（常勤換算は目安より多めです）':'配置基準を満たしています'}</span><b>${h.short?h.diff+' 人不足':over?'常勤換算 '+Math.round((Math.max(...ovs.map(x=>x[1]))-u.up)*10)/10+' 名プラス':'余裕 '+Math.abs(h.diff)+' 人'}</b></div>
-    ${over?`<div class="warnline">月次収支レポート（${String(u.month).replace(/[<>&]/g,'')}）では、${ovs.map(([k,v])=>`${k}が ${v}名`).join('・')}で、目安の上限（${u.up}名）より多めになっています。下の「常勤換算がプラスでも募集が必要な理由」に、その事情を書いてください。</div>`:''}
+    ${over?`<div class="warnline">月次収支レポート（${String(u.month).replace(/[<>&]/g,'')}）では、${ovs.map(([k,v])=>`${k}が ${v}名`).join('・')}で、目安の上限（${u.up}名）より多めになっています。下の「常勤換算がプラスでもやむを得ない理由」に、その事情を書いてください。</div>`:''}
     <div class="bd">必要数 <b>${h.need}人</b> ／ 現在の常勤換算 <b>${h.fte}人</b>${over?`（国の配置基準より ${Math.abs(h.diff)}人多い）`:''}<br>${h.parts.join('、')||'園児数未入力'}${h.ad.length?'<br>'+h.ad.join('、'):''}</div></div>`;
   $('over-wrap').hidden=h.short;
 }
@@ -931,7 +934,8 @@ function preValidate(step){
   const e=[];
   if(step===1){
     if(!$('pre-writer').value.trim()) e.push('記入者名を入力してください');
-    if(!$('pre-skip').checked && !haichi().short && !$('over-reason').value.trim()) e.push(window.PLUS_OVER?'常勤換算が目安より多めのため、「常勤換算がプラスでも募集が必要な理由」を書いてください':'配置基準を満たしているため、募集する理由を入力してください');
+    if(!$('pre-skip').checked && !haichi().short && !$('over-reason').value.trim()) e.push('配置基準を満たしているため、募集する理由を入力してください');
+    if(!$('pre-skip').checked && window.PLUS_OVER && !$('plus-reason').value.trim()) e.push('常勤換算が目安より多めのため、「常勤換算がプラスでもやむを得ない理由」を書いてください');
   }
   if(step===2) e.push(...uneiErrors());
   if(step===3){
@@ -953,7 +957,8 @@ function preRows(){
    ['園名',GARDEN],['記入者名',$('pre-writer').value],
    ['配置基準',$('pre-skip').checked?'保育士以外のためスキップ':`必要 ${h.need}人${+$('kahai').value>0?'（加配'+(+$('kahai').value)+'人'+($('kahai-note').value.trim()?'：'+$('kahai-note').value.trim():'')+'を含む）':''} ／ 現在 ${h.fte}人（${h.short?h.diff+'人不足':'充足'}）`],
   ];
-  if(!$('pre-skip').checked && !h.short) rows.push([window.PLUS_OVER?`常勤換算がプラスでも募集が必要な理由（常勤換算 ${window.PLUS_N}名プラス）`:'充足しているのに募集する理由',$('over-reason').value]);
+  if(!$('pre-skip').checked && !h.short) rows.push(['充足しているのに募集する理由',$('over-reason').value]);
+  if(!$('pre-skip').checked && $('plus-reason').value.trim()) rows.push(['常勤換算がプラスでもやむを得ない理由',$('plus-reason').value.trim()]);
   uneiRows(uneiData()).forEach(r=>rows.push(r));
   rows.push(['入職希望日',fmtYM(p.start)],['職種',info.name+`（${p.hc}名）`],['業務内容',$('duty').value],
    info.part?['時給',`${yen(p.wage)}（処遇改善(その他)手当 月${yen(p.pallow)}）`]
@@ -1126,7 +1131,7 @@ function submitPre(){
     agencies:preCalc.fees.map(f=>`${f.name}：${yen(f.fee)}`).join('\n'),
     useAgency:preCalc.fees.some(f=>f.type!=='free')?'紹介会社等を使う':'使わない（HP／ハローワーク）',
     maxFee:Math.round(preCalc.maxFee),
-    calc:{v:1,p:p,job:info,fees:preCalc.fees.map(f=>({id:f.id,fee:Math.round(f.fee)})),unei:uneiData(),kahai:skip?null:{n:+$('kahai').value||0,note:$('kahai-note').value.trim()},overReason:(skip||h.short)?null:{text:$('over-reason').value.trim(),plus:!!window.PLUS_OVER,plusN:window.PLUS_N||0}}
+    calc:{v:1,p:p,job:info,fees:preCalc.fees.map(f=>({id:f.id,fee:Math.round(f.fee)})),unei:uneiData(),kahai:skip?null:{n:+$('kahai').value||0,note:$('kahai-note').value.trim()},plusReason:skip?'':$('plus-reason').value.trim()}
   };
   btn.disabled=true; btn.textContent='送信しています…'; $('pre-err').hidden=true;
   gasPost('submitStage1',data).then(res=>{
@@ -1160,8 +1165,7 @@ function appFromRow(r){
     ['利用予定の紹介会社等',r['利用予定の紹介会社等']||r['紹介会社_派遣を使うか']],['本部コメント',r['本部コメント']]]
     .filter(([k,v])=>v!==undefined&&v!==null&&String(v).trim()!=='');
   if(calc&&calc.unei){ const u=uneiRows(calc.unei); view.splice(4,0,...u); }
-  if(calc&&calc.overReason&&calc.overReason.plus) view.splice(4,0,['常勤換算がプラスでも募集が必要な理由',`（常勤換算 ${calc.overReason.plusN}名プラス）\n${calc.overReason.text}`]);
-  else if(calc&&calc.plusReason) view.splice(4,0,['常勤換算がプラスでもやむを得ない理由',calc.plusReason]);
+  if(calc&&calc.plusReason) view.splice(4,0,['常勤換算がプラスでもやむを得ない理由',calc.plusReason]);
   return {id:r['申請ID'],title,status:r['ステータス'],job,p,fees,rows:view,hasCalc:!!calc};
 }
 function loadApproved(){
