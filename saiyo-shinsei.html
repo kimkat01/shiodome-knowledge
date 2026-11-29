@@ -8,7 +8,7 @@
 /* Layout: 園長が上から順に進む1カラムのウィザード。現行の採用申請と同じ青を踏襲し、文字は大きく濃く */
 :root{
   --accent:#3d5fd9; --accent-dark:#2a46ad; --accent-pale:#edf0fc; --accent-line:#d4dbf7;
-  --ink:#111318; --sub:#4a5060; --line:#dfe2ea; --bg:#f3f4f8; --card:#ffffff;
+  --ink:#111318; --sub:#4a5060; --line:#dfe2ea; --bg:#f3f4f8; --card:#ffffff; --box:#000000;
   --danger:#c8392e; --danger-pale:#fdecea; --ok:#1f8a5b; --ok-pale:#e5f5ec;
   --warn:#9a6a00; --warn-pale:#fff6dc;
   --font:"Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif;
@@ -16,12 +16,12 @@
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --accent:#8ea4ff; --accent-dark:#b4c3ff; --accent-pale:#1f2640; --accent-line:#33406b;
-  --ink:#eef0f6; --sub:#b3b9c8; --line:#323849; --bg:#14161d; --card:#1c1f29;
+  --ink:#eef0f6; --sub:#b3b9c8; --line:#323849; --bg:#14161d; --card:#1c1f29; --box:#323849;
   --danger:#ff8a80; --danger-pale:#3a1f1d; --ok:#6fd3a0; --ok-pale:#173025;
   --warn:#f0c560; --warn-pale:#33290f; color-scheme:dark;}}
 :root[data-theme="dark"]{
   --accent:#8ea4ff; --accent-dark:#b4c3ff; --accent-pale:#1f2640; --accent-line:#33406b;
-  --ink:#eef0f6; --sub:#b3b9c8; --line:#323849; --bg:#14161d; --card:#1c1f29;
+  --ink:#eef0f6; --sub:#b3b9c8; --line:#323849; --bg:#14161d; --card:#1c1f29; --box:#323849;
   --danger:#ff8a80; --danger-pale:#3a1f1d; --ok:#6fd3a0; --ok-pale:#173025;
   --warn:#f0c560; --warn-pale:#33290f; color-scheme:dark;}
 /* 社会福祉法人雄雅会（園コード Y〜）は緑テーマ */
@@ -153,6 +153,13 @@ html body{background:#dbdcdf}
 .age{border:1.5px solid var(--line);border-radius:9px;padding:8px;text-align:center}
 .age label{font-size:14px;color:var(--sub);font-weight:700}
 .age input{border:none;text-align:center;font-size:20px;font-weight:800;padding:4px}
+.tg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+@media (max-width:640px){.tg-grid{grid-template-columns:1fr}}
+.ap-item .ap-sel{font:inherit;font-size:15px;font-weight:700;padding:2px 6px;border:1.5px solid var(--box);border-radius:6px;background:var(--card);color:var(--ink);width:auto}
+/* 囲み罫は黒100%（2026-11-29、ライト表示のみ）：入力欄・カード・判定の枠 */
+input[type=text],input[type=number],input[type=month],input[type=date],input[type=time],select,textarea,.card,.res,.chip span,.age,.skipbox,.mbox,.unei-gap{border-color:var(--box)!important}
+.age,.skipbox{border-style:solid;border-width:1.5px}
+.ap-item input{border-color:transparent!important}.ap-item .ap-edit{border-bottom-color:var(--box)!important}
 .tg{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .tg:last-child{border-bottom:none}
 .tg small{display:block;color:var(--sub);font-size:13.5px}
@@ -288,6 +295,11 @@ td{white-space:pre-wrap;word-break:break-word}
     <div class="card applicant">
       <div class="ap-line">
         <span class="ap-item"><label for="pre-garden">園名：</label><input type="text" id="pre-garden" readonly tabindex="-1"></span>
+        <span class="ap-item"><label for="ftype">施設種別：</label><select id="ftype" class="ap-sel" title="違うときは選び直してください">
+          <option value="ninka">認可保育所</option>
+          <option value="kodomoen">幼保連携型認定こども園</option>
+          <option value="shokibo_a">小規模保育A型</option>
+        </select></span>
         <span class="ap-item"><label for="pre-writer">記入者名：</label><input type="text" id="pre-writer" class="ap-edit" size="10" title="代理で書くときは書き換えてください"></span>
       </div>
       <div class="ap-line">
@@ -313,13 +325,8 @@ td{white-space:pre-wrap;word-break:break-word}
           </div>
         </div>
         <div class="field">
-          <label for="ftype">施設種別・基準の条件</label>
-          <select id="ftype">
-            <option value="ninka">認可保育所</option>
-            <option value="kodomoen">幼保連携型認定こども園</option>
-            <option value="shokibo_a">小規模保育A型</option>
-          </select>
-          <div>
+          <span class="lbl">基準の条件</span>
+          <div class="tg-grid">
             <div class="tg"><div>3歳児 経過措置（20:1）を適用<small>未チェックは新基準15:1</small></div><label class="sw"><input type="checkbox" id="k3" aria-label="3歳児 経過措置"><i></i></label></div>
             <div class="tg"><div>4・5歳児 経過措置（30:1）を適用<small>未チェックは新基準25:1</small></div><label class="sw"><input type="checkbox" id="k45" aria-label="4・5歳児 経過措置"><i></i></label></div>
             <div class="tg"><div>1歳児配置改善加算（5:1）を適用<small>処遇改善等加算・ICT要件等を満たす園のみ</small></div><label class="sw"><input type="checkbox" id="k1" aria-label="1歳児配置改善加算"><i></i></label></div>
@@ -343,6 +350,12 @@ td{white-space:pre-wrap;word-break:break-word}
             <input type="text" id="kahai-other" placeholder="加配の内容を入力" style="flex:1;min-width:12em" hidden>
             <input type="hidden" id="kahai-note" value="">
           </div>
+        </div>
+        <!-- 常勤換算がプラスでもやむを得ない理由（2026-11-29）：常勤換算が目安の上限より多いときは必須 -->
+        <div class="field">
+          <label for="plus-reason">常勤換算がプラスでもやむを得ない理由<span class="opt" id="plus-note">常勤換算が目安より多いときは必ず書いてください</span></label>
+          <div class="unei-src" style="line-height:1.7">例）7:00〜8:30の早番と18:00〜19:00の延長保育の時間帯に、0・1歳児クラスへ保育士を各2名ずつ置く必要があるため。また、9:00〜16:00は医療的ケア児1名に保育士1名が付いているため。</div>
+          <textarea id="plus-reason" placeholder="時間帯・クラス・人数がわかるように書いてください"></textarea>
         </div>
         <div class="field">
           <label for="fte">現在の常勤換算数（保育士）<span class="opt" id="fte-note">職員マスタから自動で入ります</span></label>
@@ -793,9 +806,10 @@ function renderHaichi(){
   const u=(UNEI&&UNEI.ok)?UNEI:null;
   const ovs=u&&u.up!=null?[['常勤換算',u.fte]].filter(([,v])=>v!=null&&v>u.up):[];   // 2026-11-28 本部指示：適正範囲の判定は常勤換算だけ（月次収支レポートと同じ）
   const over=!h.short&&ovs.length>0;
+  window.PLUS_OVER=over;   // 「常勤換算がプラスでもやむを得ない理由」を必須にするかどうか
   $('res').innerHTML=`<div class="res ${h.short?'short':over?'over':''}">
-    <div class="big"><span>${h.short?'不足しています':over?'国の配置基準は満たしていますが、適正範囲を超えています':'配置基準を満たしています'}</span><b>${h.short?h.diff+' 人不足':over?'常勤換算 '+Math.round((Math.max(...ovs.map(x=>x[1]))-u.up)*10)/10+' 名プラス':'余裕 '+Math.abs(h.diff)+' 人'}</b></div>
-    ${over?`<div class="warnline">⚠ 月次収支レポート（${String(u.month).replace(/[<>&]/g,'')}）では、${ovs.map(([k,v])=>`${k} ${v}名`).join('・')}が、適正範囲の上限（${u.up}名）を超えています。次の「運営状況の確認」で確かめてください。</div>`:''}
+    <div class="big"><span>${h.short?'不足しています':over?'国の配置基準は満たしています（常勤換算は目安より多めです）':'配置基準を満たしています'}</span><b>${h.short?h.diff+' 人不足':over?'常勤換算 '+Math.round((Math.max(...ovs.map(x=>x[1]))-u.up)*10)/10+' 名プラス':'余裕 '+Math.abs(h.diff)+' 人'}</b></div>
+    ${over?`<div class="warnline">月次収支レポート（${String(u.month).replace(/[<>&]/g,'')}）では、${ovs.map(([k,v])=>`${k}が ${v}名`).join('・')}で、目安の上限（${u.up}名）より多めになっています。下の「常勤換算がプラスでもやむを得ない理由」に、その事情を書いてください。</div>`:''}
     <div class="bd">必要数 <b>${h.need}人</b> ／ 現在の常勤換算 <b>${h.fte}人</b>${over?`（国の配置基準より ${Math.abs(h.diff)}人多い）`:''}<br>${h.parts.join('、')||'園児数未入力'}${h.ad.length?'<br>'+h.ad.join('、'):''}</div></div>`;
   $('over-wrap').hidden=h.short;
 }
@@ -809,7 +823,9 @@ function syncKahaiNote(){
 /* 施設種別・条件はこの園の前回の選択を覚えておく（このパソコンだけ） */
 const OPT_KEY='saiyo_haichi__'+G.key;
 try{ const o=JSON.parse(localStorage.getItem(OPT_KEY)||'null');
-  if(o){ if(o.ftype) $('ftype').value=o.ftype; ['k3','k45','k1','t90','h11'].forEach(k=>$(k).checked=!!o[k]); } }catch(e){}
+  if(o){ ['k3','k45','k1','t90','h11'].forEach(k=>$(k).checked=!!o[k]); } }catch(e){}
+/* 施設種別は園から自動で決める（2026-11-29）：こども園→幼保連携型認定こども園、小規模→小規模保育A型、ほかは認可保育所。違えば選び直せる */
+$('ftype').value=/こども園/.test(GARDEN)?'kodomoen':/小規模/.test(GARDEN)?'shokibo_a':'ninka';
 ['ftype','k3','k45','k1','t90','h11'].forEach(id=>$(id).addEventListener('change',()=>{
   try{ localStorage.setItem(OPT_KEY,JSON.stringify({ftype:$('ftype').value,k3:$('k3').checked,k45:$('k45').checked,k1:$('k1').checked,t90:$('t90').checked,h11:$('h11').checked})); }catch(e){}
 }));
@@ -823,8 +839,9 @@ gasGet('action=init&facility='+encodeURIComponent(FCODE)).then(it=>{
     ['a0','a1','a2','a3','a4','a5'].forEach((k,i)=>{ if($(k).value==='') $(k).value=c['age'+i]; });
     $('ages-note').textContent='園児マスタ'+(c.asOf?'（コドモン '+c.asOf+' 取り込み）':'')+'から入れました。来月の入園予定などがあれば直してください';
   } else $('ages-note').textContent='この園の園児数はまだ園児マスタにありません。年齢別の人数を入力してください';
-  if($('fte').dataset.src==='report') return;   // 月次収支レポートの常勤換算が入っていれば、そちらを使う（2026-11-29）
-  if(it.fte!==null && it.fte!==undefined){ if($('fte').value===''){ $('fte').value=it.fte; $('fte').dataset.src='master'; renderHaichi(); } $('fte-note').textContent='職員マスタから入れました（保育士資格あり・保育業務専従の在職者の合計）'; }
+  // 月次収支レポートの常勤換算が入っていれば、そちらを使う（2026-11-29）。ここで抜けると下の園長名（記入者名）が入らなくなるので、常勤換算の部分だけ飛ばす
+  if($('fte').dataset.src==='report'){}
+  else if(it.fte!==null && it.fte!==undefined){ if($('fte').value===''){ $('fte').value=it.fte; $('fte').dataset.src='master'; renderHaichi(); } $('fte-note').textContent='職員マスタから入れました（保育士資格あり・保育業務専従の在職者の合計）'; }
   else $('fte-note').textContent='この園の常勤換算はまだ職員マスタにありません。保育士の常勤換算の合計を入力してください';
   setWriter(it.director);
   renderHaichi();
@@ -916,6 +933,7 @@ function preValidate(step){
   if(step===1){
     if(!$('pre-writer').value.trim()) e.push('記入者名を入力してください');
     if(!$('pre-skip').checked && !haichi().short && !$('over-reason').value.trim()) e.push('配置基準を満たしているため、募集する理由を入力してください');
+    if(!$('pre-skip').checked && window.PLUS_OVER && !$('plus-reason').value.trim()) e.push('常勤換算が目安より多めのため、「常勤換算がプラスでもやむを得ない理由」を書いてください');
   }
   if(step===2) e.push(...uneiErrors());
   if(step===3){
@@ -938,6 +956,7 @@ function preRows(){
    ['配置基準',$('pre-skip').checked?'保育士以外のためスキップ':`必要 ${h.need}人${+$('kahai').value>0?'（加配'+(+$('kahai').value)+'人'+($('kahai-note').value.trim()?'：'+$('kahai-note').value.trim():'')+'を含む）':''} ／ 現在 ${h.fte}人（${h.short?h.diff+'人不足':'充足'}）`],
   ];
   if(!$('pre-skip').checked && !h.short) rows.push(['充足しているのに募集する理由',$('over-reason').value]);
+  if(!$('pre-skip').checked && $('plus-reason').value.trim()) rows.push(['常勤換算がプラスでもやむを得ない理由',$('plus-reason').value.trim()]);
   uneiRows(uneiData()).forEach(r=>rows.push(r));
   rows.push(['入職希望日',fmtYM(p.start)],['職種',info.name+`（${p.hc}名）`],['業務内容',$('duty').value],
    info.part?['時給',`${yen(p.wage)}（処遇改善(その他)手当 月${yen(p.pallow)}）`]
@@ -1110,7 +1129,7 @@ function submitPre(){
     agencies:preCalc.fees.map(f=>`${f.name}：${yen(f.fee)}`).join('\n'),
     useAgency:preCalc.fees.some(f=>f.type!=='free')?'紹介会社等を使う':'使わない（HP／ハローワーク）',
     maxFee:Math.round(preCalc.maxFee),
-    calc:{v:1,p:p,job:info,fees:preCalc.fees.map(f=>({id:f.id,fee:Math.round(f.fee)})),unei:uneiData(),kahai:skip?null:{n:+$('kahai').value||0,note:$('kahai-note').value.trim()}}
+    calc:{v:1,p:p,job:info,fees:preCalc.fees.map(f=>({id:f.id,fee:Math.round(f.fee)})),unei:uneiData(),kahai:skip?null:{n:+$('kahai').value||0,note:$('kahai-note').value.trim()},plusReason:skip?'':$('plus-reason').value.trim()}
   };
   btn.disabled=true; btn.textContent='送信しています…'; $('pre-err').hidden=true;
   gasPost('submitStage1',data).then(res=>{
@@ -1144,6 +1163,7 @@ function appFromRow(r){
     ['利用予定の紹介会社等',r['利用予定の紹介会社等']||r['紹介会社_派遣を使うか']],['本部コメント',r['本部コメント']]]
     .filter(([k,v])=>v!==undefined&&v!==null&&String(v).trim()!=='');
   if(calc&&calc.unei){ const u=uneiRows(calc.unei); view.splice(4,0,...u); }
+  if(calc&&calc.plusReason) view.splice(4,0,['常勤換算がプラスでもやむを得ない理由',calc.plusReason]);
   return {id:r['申請ID'],title,status:r['ステータス'],job,p,fees,rows:view,hasCalc:!!calc};
 }
 function loadApproved(){
