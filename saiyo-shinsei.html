@@ -66,6 +66,10 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17p
   body.printing th,body.printing td{border-color:#999;color:#000;background:#fff}
   body.printing .doc h3{background:#fff;color:#000;border-bottom:1px solid #999}
 }
+.hreply{border:3px solid var(--accent);background:#f3f6ff;border-radius:10px;padding:10px 14px;margin:10px 0 12px}
+.hreply .hh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:800;font-size:17px;margin-bottom:6px}
+.hreply .hm{font-size:13px;color:var(--sub);font-weight:600;margin-left:auto}
+.hreply .hc{font-size:16px;line-height:1.7;white-space:pre-wrap}
 .newtag{display:inline-block;background:var(--danger);color:#fff;font-size:12px;font-weight:800;padding:1px 8px;border-radius:999px;margin-right:8px;vertical-align:2px}
 header{background:var(--accent);color:#fff;padding:18px 16px}
 :root[data-theme="dark"] header{color:#10131c}
@@ -640,6 +644,7 @@ td{white-space:pre-wrap;word-break:break-word}
     </div>
     <div class="doc">
       <h3><span id="mdl-title"></span><span class="st" id="mdl-st"></span></h3>
+      <div class="hreply" id="mdl-reply" hidden></div>
       <div class="tblwrap"><table id="mdl-tbl"></table></div>
     </div>
   </div>
@@ -1358,6 +1363,14 @@ function openDetail(i){
   $('mdl-kind').textContent=i.kind;
   $('mdl-title').textContent=title;
   $('mdl-st').className='st '+stClass(i.st); $('mdl-st').textContent=i.st;
+  /* 本部からの返信を、申請書のいちばん上に枠で目立たせる（2026-11-30）。表の「本部コメント」の行は外す */
+  const cmt=i.kind==='採用前申請'?r['本部コメント']:r['決裁コメント'], rp=$('mdl-reply'), done=/可決|相談|採用決定|不採用|承認|却下/.test(String(i.st));
+  if(rp){ if(done||(cmt&&String(cmt).trim())){
+      const who=i.kind==='採用前申請'?r['本部確認者']:r['決裁者'], when=i.kind==='採用前申請'?r['本部確認日時']:r['決裁日時'];
+      rp.innerHTML=`<div class="hh">本部からの返信<span class="st ${stClass(i.st)}">${esc(i.st)}</span><span class="hm">${who?esc(who):''}${who&&when?'・':''}${when?esc(when):''}</span></div>`
+        +`<div class="hc">${cmt&&String(cmt).trim()?esc(cmt):'（コメントはありません）'}</div>`;
+      rp.hidden=false; } else { rp.hidden=true; rp.innerHTML=''; } }
+  rows=rows.filter(([k])=>k!=='本部コメント');
   $('mdl-tbl').innerHTML=tbl(rows)+(i.kind==='応募者決裁'?`<tr><th scope="row">添付書類</th><td>${linkify(r['履歴書URL'])}</td></tr>`:'');
   $('mdl').hidden=false; document.body.style.overflow='hidden'; $('mdl-close').focus();
 }
