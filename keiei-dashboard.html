@@ -57,6 +57,11 @@ body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--text
 #btn-prev{left:12px}
 #btn-next{right:12px}
 .cards-viewport{overflow:hidden;border-radius:12px}
+.card-range-wrap{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+#card-range{width:100%;height:8px;border-radius:4px;cursor:pointer;background:linear-gradient(to right,var(--accent) var(--pct,0%),var(--border) var(--pct,0%))}
+#card-range::-webkit-slider-thumb{width:22px;height:22px;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+#card-range::-moz-range-thumb{width:18px;height:18px;background:var(--accent);border:3px solid #fff;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer}
+.card-range-lbl{font-size:12px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cards-track{display:flex;transition:transform .35s ease;will-change:transform}
 
 /* 3歳児基準 */
@@ -160,7 +165,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;heigh
 /* ===== 新カード（v3）2026-10：収入・支出・収支残＋運営の指標4つ（つくば園から適用） ===== */
 /* 2026-12-01 本部指示：まだ10月に更新していない園（稲城以降）は薄いグレーをかぶせる。更新したら V3_UPDATED に園のidを足す */
 .park-card.pending{position:relative}
-.park-card.pending::after{content:'';position:absolute;inset:0;background:rgba(120,124,135,.16);border-radius:inherit;pointer-events:none;z-index:2}
+.park-card.pending::after{content:'';position:absolute;inset:0;background:rgba(90,94,105,.34);border-radius:inherit;pointer-events:none;z-index:2}
 .park-card.v3{--ink:#000;--line:#80869a;--s2:#eef0f7;--c-labor:#4169e1;--c-nonreg:#9db1f0;--c-admin:#a9adbb;--c-int:#c28a1e;
   --c-profit:#3f9a4b;--c-base:#80869a;--c-ok:#9fe1cb;--c-over:#ef9f27;--c-ng:#e24b4a;--c-mark:#000;
   --v-warn:#9a6a08;--v-warn-soft:#fbf2dc;--v-good:#2f7a3a;--v-good-soft:#e5f2e7;border-color:var(--line);color:var(--ink)}
@@ -278,7 +283,12 @@ html.law-y .header{box-shadow:0 2px 8px rgba(67,160,71,.3);}
 
 <div class="slider-outer">
   <div class="slider-nav">
-    <div class="progress-track" id="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <!-- 2026-12-01：左右スライダー（つまみをドラッグして園を移動。進捗バーの代わり） -->
+    <div class="card-range-wrap">
+      <input type="range" id="card-range" min="0" max="0" step="1" value="0" aria-label="園の位置" oninput="goTo(+this.value)">
+      <div class="card-range-lbl" id="card-range-lbl"></div>
+    </div>
+    <div class="progress-track" id="progress-track" style="display:none"><div class="progress-fill" id="progress-fill"></div></div>
     <div class="slide-btn-group">
       <button class="slide-btn-circle" id="btn-prev" onclick="slide(-1)">&#8249;</button>
       <button class="slide-btn-circle" id="btn-next" onclick="slide(1)">&#8250;</button>
@@ -323,6 +333,8 @@ function backToPortalTop(){
   try{ window.close(); }catch(e){}
   setTimeout(function(){ location.href=url; },300);
 }
+// 2026-12-01 本部指示：本部ダッシュボードから開いたとき（?portal なし）は、初めの注意ポップアップを出さない
+if(!PORTAL_BLOCK){ closeNotice(); }
 if(PORTAL_BLOCK){
   (function(){
     const ov=document.getElementById('notice-ov');
@@ -1865,6 +1877,12 @@ function goTo(i, animate=true){
   // 進捗バー更新
   const pct=max>0?(curIdx/max*100):0;
   document.getElementById('progress-fill').style.width=pct+'%';
+  // 左右スライダーを今の位置に合わせる（表示中の園名も出す）
+  const rg=document.getElementById('card-range');
+  if(rg){ rg.max=max; rg.value=curIdx; rg.style.setProperty('--pct',pct+'%'); }
+  const lb=document.getElementById('card-range-lbl');
+  if(lb){ const names=[...track.children].slice(curIdx,curIdx+VISIBLE_COUNT).map(c=>{const n=c.querySelector('.park-card-name,.v3-name,h3');return n?n.textContent.trim():'';}).filter(Boolean);
+    lb.textContent=(curIdx+1)+'〜'+Math.min(curIdx+VISIBLE_COUNT,track.children.length)+'枚目／全'+track.children.length+'園'+(names.length?'　'+names.join('・'):''); }
   document.getElementById('btn-prev').disabled=curIdx===0;
   document.getElementById('btn-next').disabled=curIdx===max;
 }
