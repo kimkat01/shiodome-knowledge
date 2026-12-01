@@ -445,7 +445,7 @@ const PARKS=[
          byAge:[3,8,12,12,12,12], enrolled:59, base:7, staff:18, fte:13.8, fteNote:'常勤10名×1.0＋短時間8名の645.25h÷168（10月度（9/16〜10/15）勤務実績。祝日が4日あり平日18日のため、常勤は「正規で120時間以上」か「6時間以上が18日以上」で判定）',
          staffNote:'統括・調理・事務・育休・休職を除く',
          staffAll:'全職員 24名（保育18・調理2・事務1・統括1・育休1・休職1）',
-         note:'10月は人件費と管理経費が収入を上回り、約28万円の赤字です。補助活動収入には9月分も入っているとみられます',
+         note:'4〜10月の累計は、資金収支計算書（4月〜最新）と一致します。補助活動収入の10月分には9月分も入っているとみられます',
          expRows:[['人件費'],['人件費支出',6520089],['管理経費'],['賃借料',1343674],['報酬委託手数料',657511],['給食費',384010],['光熱水費',182043],['消耗品費',119054],['修繕費',86240],
                   ['その他の管理経費',17651]],
          incRows:[['保育給付費',8364780],['補助活動収入（9月分を含む見込み）',455100],['受取利息',0],['雑収入',213200]] },
@@ -538,7 +538,10 @@ const PARKS=[
      //   （保育給付費 7月以降3,798万円＝約950万円×4か月、家賃・人件費も約4か月分）。月別の推移表がないため7〜10月の単月の収支は出せない。
      //   人件費率＝資金収支の人件費支出50,617,706÷教育活動収入計78,245,846＝64.7%（4〜10月累計）。4〜10月の収支：収入78,246,815−（人件費50,617,706＋管理経費14,279,085）＝＋13,350,024
      //   職員：10月度（9/16〜10/15）勤務実績。平日18日のため常勤は「正規で120時間以上」か「6時間以上が18日以上」。森田さん・北澤さんは10月度の勤務なし
-     m10:{ label:'令和8年10月', kind:'w', tag:'収支は経理待ち',
+     m10:{ label:'令和8年10月', kind:'w', tag:'月別の表は経理待ち', mi:6,
+         cum:{ income:78246815, labor:50617706, admin:14279085, interest:0, src:'資金収支計算書',   // 4〜10月の累計（LeySer、12/1受領）
+           expRows:[['人件費'],['本俸',23404454],['期末手当',5488801],['その他の手当',7591426],['所定福利費',5049583],['兼務職員（非常勤）',8806442],['退職金',277000],['管理経費'],['賃借料',6674020],['給食費',2912660],['消耗品費',1519476],['報酬委託手数料',1193154],['光熱水費',1056264],['福利費',200470],['通信運搬費',184344],['修繕費',163130],['損害保険料',154790],['その他の管理経費',220777]],
+           incRows:[['保育給付費',63701475],['市町村補助金',10971813],['補助活動収入',2475490],['受取利息',969],['雑収入',1097068]] },
          rateCum:64.7, rateCumLabel:'4〜10月の累計（資金収支計算書）', rNote:'月ごとの表（資金収支推移表）がまだないため、7〜10月の1か月ずつの収支は出せません。4〜10月の合計は、収入7,825万円・支出6,490万円・収支残＋1,335万円です',
          byAge:[4, 6, 12, 16, 17, 15], enrolled:70, base:9, staff:17, fte:14.7, fteNote:'常勤13名×1.0＋短時間4名の284.5h÷168（10月度（9/16〜10/15）勤務実績。祝日が4日あり平日18日のため、常勤は「正規で120時間以上」か「6時間以上が18日以上」で判定）',
          staffNote:'クラス担任・主任・保育パート（保育士資格あり、派遣を含む）。園長・栄養士・調理・事務を除く',
@@ -600,7 +603,10 @@ const PARKS=[
    //   配置人数グラフ：10月度（9/16〜10/15）勤務実績（打刻）＋9・10月登降園。10/1（木）在園16人
    rMonthly:{L:[1526386,2870547,3022825],I:[4311538,4060074,4710458]},
    v3:{ order:['m10','m9','m8','m7','k','m5','m4'], def:'m10', months:{
-     m10:{ label:'令和8年10月', kind:'w', tag:'収支は経理待ち',
+     m10:{ label:'令和8年10月', kind:'w', tag:'月別の表は経理待ち', mi:6,
+         cum:{ income:32384624, labor:22748601, admin:5711659, interest:0, src:'資金収支計算書',   // 4〜10月の累計（LeySer、12/1受領）
+           expRows:[['人件費'],['本俸',8827479],['期末手当',2381840],['その他の手当',3151472],['所定福利費',1991477],['兼務職員（非常勤）',6396333],['管理経費'],['賃借料',3575810],['給食費',627194],['報酬委託手数料',419492],['消耗品費',364249],['光熱水費',196459],['通信運搬費',191025],['その他の管理経費',337430]],
+           incRows:[['保育給付費',25102360],['地方公共団体補助金',2152100],['補助活動収入',4655300],['受取利息',23713],['雑収入',451151]] },
          rateCum:70.3, rateCumLabel:'4〜10月の累計（資金収支計算書）', rNote:'月ごとの表（資金収支推移表）がまだないため、7〜10月の1か月ずつの収支は出せません。4〜10月の合計は、収入3,238万円・支出2,846万円・収支残＋392万円です',
          byAge:[0, 9, 10, 0, 0, 0], byAgeNote:'定員は合わせて19名（年齢別の定員は未確認）', enrolled:19, base:5, staff:8, fte:6.3, fteNote:'常勤5名×1.0＋短時間3名の211.0h÷168（10月度（9/16〜10/15）勤務実績。祝日が4日あり平日18日のため、常勤は「正規で120時間以上」か「6時間以上が18日以上」で判定）',
          staffNote:'クラス担任・パート（保育士資格あり）。園長・調理・事務を除く（国基準は小規模A型の＋1名を含む）',
@@ -664,7 +670,10 @@ const PARKS=[
      //   職員：10月度（9/16〜10/15）勤務実績。平日18日のため常勤は「正規で120時間以上」か「6時間以上が18日以上」。児玉さん（正規）は97時間で短時間扱い
      //   在籍：10月登降園（りすぐみ11・うさぎぐみ8＝19名。10/1入園の大竹さんを含む）。国基準 1・2歳19名→4、小規模A型＋1＝5名
      //   配置人数グラフ：10月度勤務実績（打刻）＋9・10月登降園。10/13（火）在園17人
-     m10:{ label:'令和8年10月', kind:'w', tag:'収支は経理待ち',
+     m10:{ label:'令和8年10月', kind:'w', tag:'月別の表は経理待ち', mi:6,
+         cum:{ income:36132079, labor:22094872, admin:5101144, interest:0, src:'資金収支計算書',   // 4〜10月の累計（LeySer、12/1受領）
+           expRows:[['人件費'],['本俸',11280330],['期末手当',2861355],['その他の手当',1835574],['所定福利費',2225935],['兼務職員（非常勤）',3891678],['管理経費'],['賃借料',3086920],['給食費',643731],['報酬委託手数料',415517],['消耗品費',275528],['光熱水費',247065],['通信運搬費',148656],['修繕費',122100],['その他の管理経費',161627]],
+           incRows:[['保育給付費',30836390],['補助活動収入',5090810],['受取利息',525],['雑収入',204354]] },
          rateCum:61.2, rateCumLabel:'4〜10月の累計（資金収支計算書）', rNote:'月ごとの表（資金収支推移表）がまだないため、7〜10月の1か月ずつの収支は出せません。4〜10月の合計は、収入3,613万円・支出2,720万円・収支残＋894万円です',
          byAge:[0, 11, 8, 0, 0, 0], byAgeNote:'定員は1・2歳合わせて19名', enrolled:19, base:5, staff:9, fte:6.5, fteNote:'常勤4名×1.0＋短時間5名の412.0h÷168（10月度（9/16〜10/15）勤務実績。祝日が4日あり平日18日のため、常勤は「正規で120時間以上」か「6時間以上が18日以上」で判定）',
          staffNote:'クラス担任・リーダー保育士・パート（保育士資格あり）。園長・調理を除く（国基準は小規模A型の＋1名を含む）',
@@ -1095,7 +1104,14 @@ const YUGA_PARKS=[
          staffNote:'園長・調理・栄養士・保育補助を除く', extraNote:'ほかに保育補助 1名（0.4名）',
          staffAll:'全職員 25名（保育19・保育補助1・調理2・栄養士2・園長1）',
          expRows:[['人件費支出',8270476],['事業費支出',737599],['事務費支出',913996],['支払利息等（サービス活動外費用）',179826]],
-         incRows:[['委託費収入',9577402],['利用者等利用料収入',247640],['その他（補助金・雑収入等）',254700]] } } }},
+         incRows:[['委託費収入',9577402],['利用者等利用料収入',247640],['補助金事業収入',15000],['その他（受取利息・雑収入等）',239700]] },
+     // 4・5月（2026-12-01追加）：月次推移部門別資金収支計算書R08-09の4月・5月欄。4月からの累計を出すための月（order には入れない）
+     m4:{ label:'令和8年4月', kind:'k', adminLabel:'事業費・事務費', intLabel:'利息等', mi:0, income:10456218, labor:5097275, admin:3674196, interest:109753,   // 累計の足し算用（表示する月には入れない）
+         expRows:[['人件費支出',5097275],['事業費支出',786385],['事務費支出',2887811],['支払利息等（サービス活動外費用）',109753]],
+         incRows:[['委託費収入',9519461],['利用者等利用料収入',780790],['補助金事業収入',0],['その他（受取利息・雑収入等）',155967]] },
+     m5:{ label:'令和8年5月', kind:'k', adminLabel:'事業費・事務費', intLabel:'利息等', mi:1, income:10129937, labor:9049708, admin:1849668, interest:173161,   // 累計の足し算用（表示する月には入れない）
+         expRows:[['人件費支出',9049708],['事業費支出',837222],['事務費支出',1012446],['支払利息等（サービス活動外費用）',173161]],
+         incRows:[['委託費収入',9560814],['利用者等利用料収入',246100],['補助金事業収入',18000],['その他（受取利息・雑収入等）',305023]] } } }},
   // 守谷：園児＝6/30時点（コドモン園児一覧）。国基準（新基準）：0歳4名→2、1・2歳29名→5、3歳13名→1、4・5歳35名→2＝10名
   //   保育職員＝職員マスタより6月在籍者（10/1入職・9/16入職の2名を除く）から園長・調理3名を除いた14名（看護師1名を含む）＋6月在籍の退職者1名（浅川）＝15名
 //   常勤換算＝コドモン6月度勤務実績（5/16〜6/15）：正規8名×1.0＋非正規7名（退職者含む）の実働786.75h÷168h＝12.7
@@ -1135,7 +1151,14 @@ const YUGA_PARKS=[
          staffNote:'園長・調理を除く（看護師1名・6月在籍の退職者1名を含む）',
          staffAll:'全職員 19名（保育15・調理3・園長1）',
          expRows:[['人件費支出',5814215],['事業費支出',1126421],['事務費支出',628913],['支払利息等（サービス活動外費用）',133173]],
-         incRows:[['委託費収入',10339480],['利用者等利用料収入',277110],['その他（補助金・雑収入等）',221774]] } } }},
+         incRows:[['委託費収入',10339480],['利用者等利用料収入',277110],['補助金事業収入',40250],['その他（受取利息・雑収入等）',181524]] },
+     // 4・5月（2026-12-01追加）：月次推移部門別資金収支計算書R08-09の4月・5月欄。4月からの累計を出すための月（order には入れない）
+     m4:{ label:'令和8年4月', kind:'k', adminLabel:'事業費・事務費', intLabel:'利息等', mi:0, income:10361999, labor:3352714, admin:6773592, interest:84666,   // 累計の足し算用（表示する月には入れない）
+         expRows:[['人件費支出',3352714],['事業費支出',1056903],['事務費支出',5716689],['支払利息等（サービス活動外費用）',84666]],
+         incRows:[['委託費収入',9795080],['利用者等利用料収入',479610],['補助金事業収入',0],['その他（受取利息・雑収入等）',87309]] },
+     m5:{ label:'令和8年5月', kind:'k', adminLabel:'事業費・事務費', intLabel:'利息等', mi:1, income:10352538, labor:6514322, admin:2265339, interest:138800,   // 累計の足し算用（表示する月には入れない）
+         expRows:[['人件費支出',6514322],['事業費支出',1164448],['事務費支出',1100891],['支払利息等（サービス活動外費用）',138800]],
+         incRows:[['委託費収入',9795080],['利用者等利用料収入',299650],['補助金事業収入',45250],['その他（受取利息・雑収入等）',212558]] } } }},
   // なかよし：園児＝6/30時点（コドモン園児一覧。7/1・9/1入園の2名は含まない）。国基準（新基準）：0歳3名→1、1・2歳9名→2、3歳19名→2、4・5歳12名→1＝6名
   //   保育職員＝コドモン職員一覧より6月在籍者（10/1入職の1名を除く）から園長・栄養士・調理を除いた12名（主任を含む）＋6月在籍の退職者1名（延）＝13名
 //   常勤換算＝コドモン6月度勤務実績（5/16〜6/15）：正規9名×1.0＋非正規・退職者4名の実働462.25h÷168h＝11.8
@@ -1179,7 +1202,14 @@ const YUGA_PARKS=[
          staffNote:'園長・調理・栄養士を除く（6月在籍の退職者1名を含む）',
          staffAll:'全職員 16名（保育13・調理1・栄養士1・園長1）',
          expRows:[['人件費支出',5265604],['事業費支出',559368],['事務費支出',2630423],['支払利息等（サービス活動外費用）',104635]],
-         incRows:[['委託費収入',5588138],['利用者等利用料収入',177350],['その他（補助金・雑収入等）',141202]] } } }},
+         incRows:[['委託費収入',5588138],['利用者等利用料収入',177350],['補助金事業収入',13500],['その他（受取利息・雑収入等）',127702]] },
+     // 4・5月（2026-12-01追加）：月次推移部門別資金収支計算書R08-09の4月・5月欄。4月からの累計を出すための月（order には入れない）
+     m4:{ label:'令和8年4月', kind:'k', adminLabel:'事業費・事務費', intLabel:'利息等', mi:0, income:5864587, labor:4018213, admin:11402361, interest:49449,   // 累計の足し算用（表示する月には入れない）
+         expRows:[['人件費支出',4018213],['事業費支出',4845267],['事務費支出',6557094],['支払利息等（サービス活動外費用）',49449]],
+         incRows:[['委託費収入',5258336],['利用者等利用料収入',544840],['補助金事業収入',0],['その他（受取利息・雑収入等）',61411]] },
+     m5:{ label:'令和8年5月', kind:'k', adminLabel:'事業費・事務費', intLabel:'利息等', mi:1, income:6086517, labor:6098434, admin:3813788, interest:96001,   // 累計の足し算用（表示する月には入れない）
+         expRows:[['人件費支出',6098434],['事業費支出',800583],['事務費支出',3013205],['支払利息等（サービス活動外費用）',96001]],
+         incRows:[['委託費収入',5789227],['利用者等利用料収入',178840],['補助金事業収入',9000],['その他（受取利息・雑収入等）',109450]] } } }},
 ];
 // hidden:true の園は一覧から外す（データは残したまま）
 for(let i=PARKS.length-1;i>=0;i--){ if(PARKS[i].hidden) PARKS.splice(i,1); }
@@ -1381,29 +1411,60 @@ function v3BaseBreak(p,m){
   const bf=v3BaseFte(p,m);
   return parts.map(([l,n,r])=>`${l} ${n}名→${r}名`).join('　')+(bf!=null?`<br>国基準の常勤換算 ${bf.toFixed(1)}名 ×${V3_COEF}＝${Math.round(bf*V3_COEF*10)/10}名`:'')+'<br>'+tail.replace('適正上限（国基準×'+V3_COEF+'）','適正上限（常勤換算）');
 }
+// ★2026-12-01 本部指示：月次収支は単月ではなく「4月からの累計」で出す。
+//   m.cum（LeySer等の累計の表から直接）があればそれを使い、なければ 4月（mi:0）〜表示月（m.mi）の各月を足し合わせる。
+//   1か月でも欠けていれば累計は出せない（null＝経理待ち）。order に入れていない月（雄雅会の4・5月など）も足し算に使う
+function v3Cum(p,key){
+  const m=p.v3.months[key];
+  if(m.cum) return Object.assign({from:0,to:m.mi},m.cum);
+  if(m.kind!=='k'||m.mi==null) return null;
+  const all=Object.values(p.v3.months).filter(x=>x.kind==='k'&&x.mi!=null&&x.mi<=m.mi&&x.income!=null);
+  const ms=[]; for(let i=0;i<=m.mi;i++){ const x=all.find(y=>y.mi===i); if(!x) return null; ms.push(x); }
+  const sum=f=>ms.reduce((a,x)=>a+(x[f]||0),0);
+  // 支出の内訳：グループ（見出し行）ごとに、どの月も同じ科目なら科目ごとに足す。科目の分け方が月で違うグループは合計1行にまとめる
+  const grp=r=>{const g=[];let cur={h:null,rows:[]};(r||[]).forEach(x=>{if(x.length===1){if(cur.h!=null||cur.rows.length)g.push(cur);cur={h:x[0],rows:[]};}else cur.rows.push(x);});g.push(cur);return g;};
+  const gs=ms.map(x=>grp(x.expRows)), same=gs.every(g=>g.length===gs[0].length);
+  let expRows=[];
+  if(same){
+    gs[0].forEach((g0,gi)=>{
+      const key=g=>g.rows.map(r=>r[0]).join('|');
+      const uni=gs.every(g=>key(g[gi])===key(g0));
+      if(g0.h!=null) expRows.push([g0.h]);
+      if(uni) g0.rows.forEach((r,ri)=>expRows.push([r[0],gs.reduce((a,g)=>a+(g[gi].rows[ri][1]||0),0)]));
+      else expRows.push([(g0.h||'支出')+'（合計）',gs.reduce((a,g)=>a+g[gi].rows.reduce((b,r)=>b+(/^（うち/.test(r[0])?0:(r[1]||0)),0),0)]);
+    });
+  } else {
+    expRows=[['人件費'],['人件費支出',sum('labor')],[m.adminLabel||'管理経費'],[(m.adminLabel||'管理経費')+'支出',sum('admin')]];
+    if(sum('interest')) expRows.push([m.intLabel||'借入金利息',sum('interest')]);
+  }
+  // 収入の内訳：科目名ごとに足す（月によって出てこない科目もそのまま合計）
+  const inc=[]; ms.forEach(x=>(x.incRows||[]).forEach(r=>{ if(r.length<2) return; const k=r[0].replace(/（[^）]*(月|補助金収入|見込|請求書)[^）]*）$/,''); const e=inc.find(y=>y[0]===k); if(e) e[1]+=(r[1]||0); else inc.push([k,r[1]||0]); }));
+  return {from:0,to:m.mi,income:sum('income'),labor:sum('labor'),admin:sum('admin'),interest:sum('interest'),bonus:sum('bonus'),expRows,incRows:inc,src:m.src};
+}
 function v3Body(p,key){
   const m=p.v3.months[key], conf=m.kind==='k';
   const rep=conf&&m.rLabor!=null&&m.rIncome;   // 報告書と同じ人件費率の計算をする月か
   // 弾力運用（p.elastic＝弾力で受け入れてよい人数）がある園は、定員＋弾力を100%として充足度を出す（2026-10 本部指示）
   const capPct=(p.capacity&&m.enrolled!=null)?m.enrolled/(p.capacity+(p.elastic||0))*100:null;
   let money;
-  if(conf){
-    const exp=m.labor+m.admin+m.interest, bal=m.income-exp, den=Math.max(m.income,exp), w=x=>Math.max(0,x/den*100).toFixed(1)+'%';
+  const C=v3Cum(p,key)||(conf&&m.mi==null?m:null);   // 累計（4月〜表示月）。出せないときは経理待ち
+  const cm=C&&C.to!=null?`4月〜${C.to+4}月の累計`:'当月';
+  if(C){
+    const exp=C.labor+C.admin+C.interest, bal=C.income-exp, den=Math.max(C.income,exp), w=x=>Math.max(0,x/den*100).toFixed(1)+'%';
     money=`<div class="m3">
-     <div class="mb"><div class="sm">収入</div><div class="mv">${fmtM(m.income)}</div><span class="tag t-src">${m.src||'月次報告書'}</span></div>
-     <div class="mb"><div class="sm">支出</div><div class="mv">${fmtM(exp)}</div><span class="tag t-src">${m.src||'月次報告書'}</span></div>
-     <div class="mb"><div class="sm">収支残</div><div class="mv ${bal>=0?'pos':'neg'}">${bal>=0?'+':'−'}${fmtM(Math.abs(bal))}</div><span class="sm">収支残率 ${v3Pct(bal,m.income)}%</span></div>
+     <div class="mb"><div class="sm">収入</div><div class="mv">${fmtM(C.income)}</div><span class="tag t-src">${C.src||m.src||'月次報告書'}</span></div>
+     <div class="mb"><div class="sm">支出</div><div class="mv">${fmtM(exp)}</div><span class="tag t-src">${C.src||m.src||'月次報告書'}</span></div>
+     <div class="mb"><div class="sm">収支残</div><div class="mv ${bal>=0?'pos':'neg'}">${bal>=0?'+':'−'}${fmtM(Math.abs(bal))}</div><span class="sm">収支残率 ${v3Pct(bal,C.income)}%</span></div>
     </div>
-    <div class="stack"><div style="width:${w(m.labor)};background:var(--c-labor)"></div><div style="width:${w(m.admin)};background:var(--c-admin)"></div><div style="width:${w(m.interest)};background:var(--c-int)"></div><div style="width:${w(bal)};background:var(--c-profit)"></div></div>
-    <div class="lg"><span><i style="background:var(--c-labor)"></i>${rep?'人件費支出（支払額）':'人件費'} ${v3Pct(m.labor,m.income)}%${(m.bonus&&!rep)?'（賞与込み）':''}</span><span><i style="background:var(--c-admin)"></i>${m.adminLabel||'管理経費'} ${v3Pct(m.admin,m.income)}%</span><span><i style="background:var(--c-int)"></i>${m.intLabel||'利息'}</span>${bal>=0?'<span><i style="background:var(--c-profit)"></i>収支残</span>':''}</div>`;
+    <div class="stack"><div style="width:${w(C.labor)};background:var(--c-labor)"></div><div style="width:${w(C.admin)};background:var(--c-admin)"></div><div style="width:${w(C.interest)};background:var(--c-int)"></div><div style="width:${w(bal)};background:var(--c-profit)"></div></div>
+    <div class="lg"><span><i style="background:var(--c-labor)"></i>${rep?'人件費支出（支払額）':'人件費'} ${v3Pct(C.labor,C.income)}%${(C.bonus&&!rep)?'（賞与込み）':''}</span><span><i style="background:var(--c-admin)"></i>${m.adminLabel||'管理経費'} ${v3Pct(C.admin,C.income)}%</span><span><i style="background:var(--c-int)"></i>${m.intLabel||'利息'}</span>${bal>=0?'<span><i style="background:var(--c-profit)"></i>収支残</span>':''}</div>`;
   } else {
     money=`<div class="m3">
-     <div class="mb"><div class="sm">収入</div>${m.income==null?'<div class="mv wait">経理待ち</div>':`<div class="mv">${fmtM(m.income)}</div><span class="tag t-src">${m.incomeSrc}</span>`}</div>
+     <div class="mb"><div class="sm">収入</div><div class="mv wait">経理待ち</div></div>
      <div class="mb"><div class="sm">支出</div><div class="mv wait">経理待ち</div></div>
      <div class="mb"><div class="sm">収支残</div><div class="mv wait">—</div></div>
     </div>
-    <div class="note">${m.income==null?'収入・支出・収支残は、経理の資金収支計算書（月次）が届くと表示されます':'支出・収支残は、経理の月次報告書が届くと表示されます'}</div>
-    ${(isHonbuUnlocked()&&p.invoiceUrl&&m.income!=null)?`<a class="inv" href="${p.invoiceUrl}" target="_blank" rel="noopener">📄 請求書を開く</a>`:''}`;
+    <div class="note">4月からこの月までの累計は、経理の資金収支計算書（この月までの分、または月ごとの表）が届くと表示されます</div>`;
   }
   // 人件費率は賞与を除いて計算（m.bonus＝その月の職員賞与支出。2026-11-27 本部指示：賞与月だけ跳ね上がるのを避ける）
   // m.rLabor／m.rIncome がある月（社福）は月次報告書と同じ計算：人件費（事業活動計算書）÷サービス活動収益計（2026-11-27 本部指示。賞与も含む）
@@ -1426,7 +1487,7 @@ function v3Body(p,key){
      ${p.ageTable?v3AgeTable(p,m):`${v3Donut(capPct,'var(--c-profit)',capPct==null?'—':Math.round(capPct)+'%')}<div class="kf">${m.enrolled==null?'園児一覧待ち':m.enrolled+' / '+(p.capacity||'—')+'名'+(p.elastic?'（弾力'+p.elastic+'名）':'')}</div>`}</div>
    <div class="kb"><div class="kh"><span class="sm">人件費率</span></div>
      ${v3Donut(lab,(lab!=null&&lab>V3_LABOR_TARGET)?'var(--c-over)':'var(--c-labor)',lab==null?'—':lab.toFixed(1)+'%',V3_LABOR_TARGET)}
-     <div class="kf"${(lab!=null&&lab>V3_LABOR_TARGET)?' style="color:var(--c-over);font-weight:700"':''}>${lab==null?'経理待ち':(lab<=V3_LABOR_TARGET?`目安${V3_LABOR_TARGET}%（黒線）以内`:`目安${V3_LABOR_TARGET}%（黒線）超え`)}</div>${rep?`<div class="kf" style="margin-top:0;color:var(--ink);font-weight:400">${avg?`${an===0?'4月分':`4〜${an+4}月の累計`}<br>（人件費÷${p.rIncLabel||'サービス活動収益'}）`:`報告書と同じ計算（人件費÷${p.rIncLabel||'サービス活動収益'}）`}</div>${avg?`<div class="kf l" style="color:var(--ink);font-weight:400;margin-top:4px">${m.mi+4}月単月 ${(m.rLabor/m.rIncome*100).toFixed(1)}%${m.rNote?'　※'+m.rNote:''}</div>`:(m.rNote?`<div class="kf l" style="color:var(--ink);font-weight:400;margin-top:4px">※${m.rNote}</div>`:'')}`:(m.rateCum!=null?`<div class="kf" style="margin-top:0;color:var(--ink);font-weight:400">${m.rateCumLabel||'累計'}<br>（人件費÷${p.rIncLabel||'サービス活動収益'}）</div>${m.rNote?`<div class="kf l" style="color:var(--ink);font-weight:400;margin-top:4px">※${m.rNote}</div>`:''}`:(m.bonus?`<div class="kf" style="margin-top:0">賞与 ${v3Man(m.bonus)}円を除く</div>`:''))}</div>
+     <div class="kf"${(lab!=null&&lab>V3_LABOR_TARGET)?' style="color:var(--c-over);font-weight:700"':''}>${lab==null?'経理待ち':(lab<=V3_LABOR_TARGET?`目安${V3_LABOR_TARGET}%（黒線）以内`:`目安${V3_LABOR_TARGET}%（黒線）超え`)}</div>${rep?`<div class="kf" style="margin-top:0;color:var(--ink);font-weight:400">${avg?`${an===0?'4月分':`4〜${an+4}月の累計`}<br>（人件費÷${p.rIncLabel||'サービス活動収益'}）`:`報告書と同じ計算（人件費÷${p.rIncLabel||'サービス活動収益'}）`}</div>${avg?`<div class="kf l" style="color:var(--ink);font-weight:400;margin-top:4px">${m.rNote?'※'+m.rNote:''}</div>`:(m.rNote?`<div class="kf l" style="color:var(--ink);font-weight:400;margin-top:4px">※${m.rNote}</div>`:'')}`:(m.rateCum!=null?`<div class="kf" style="margin-top:0;color:var(--ink);font-weight:400">${m.rateCumLabel||'累計'}<br>（人件費÷${p.rIncLabel||'サービス活動収益'}）</div>${m.rNote?`<div class="kf l" style="color:var(--ink);font-weight:400;margin-top:4px">※${m.rNote}</div>`:''}`:(m.bonus?`<div class="kf" style="margin-top:0">賞与 ${v3Man(m.bonus)}円を除く</div>`:''))}</div>
    <div class="kpair">
    <div class="kb"><div class="kh"><span class="sm">園の配置</span></div>
      <div><div class="kr"><span>保育士の配置</span><b>${m.staff==null?'—':m.staff+'名'}</b></div>
@@ -1446,13 +1507,14 @@ function v3Body(p,key){
   </div><div class="klg">${m.staffAll}</div>`;
   const rows=r=>r.map(x=>x.length===1?`<tr class="grp"><td colspan="2">${x[0]}</td></tr>`:`<tr><td>${x[0]}</td><td>${x[1]?v3Man(x[1]):'0'}</td></tr>`).join('');
   const mon=m.label.replace(/^令和\d+年|\s.*$/g,'');
-  const bal2=conf?m.income-(m.labor+m.admin+m.interest):0;
-  const notes=conf?`${bal2<0?'<div class="note red">支出が収入を上回っています（①の帯は支出全体を100%として表示）</div>':''}${m.note?`<div class="note red">${m.note}</div>`:''}`:'';
-  const fold=conf?`<div class="fold">${notes}
-   <details><summary>支出の内訳</summary><table class="tb"><tr><th>科目</th><th>${mon}</th></tr>${rows(m.expRows)}</table></details>
-   <details><summary>収入の内訳</summary><table class="tb"><tr><th>科目</th><th>${mon}</th></tr>${rows(m.incRows)}</table></details></div>`:'';
+  const bal2=C?C.income-(C.labor+C.admin+C.interest):0;
+  const notes=C?`${bal2<0?'<div class="note red">支出が収入を上回っています（①の帯は支出全体を100%として表示）</div>':''}${m.note?`<div class="note red">${m.note}</div>`:''}`:'';
+  const cmon=C&&C.to!=null?`4〜${C.to+4}月`:mon;
+  const fold=C?`<div class="fold">${notes}
+   <details><summary>支出の内訳（${cmon}${C.to!=null?'の累計':''}）</summary><table class="tb"><tr><th>科目</th><th>${cmon}</th></tr>${rows(C.expRows||[])}</table></details>
+   <details><summary>収入の内訳（${cmon}${C.to!=null?'の累計':''}）</summary><table class="tb"><tr><th>科目</th><th>${cmon}</th></tr>${rows(C.incRows||[])}</table></details></div>`:'';
   const cau=(m.cautions&&m.cautions.length)?`<div class="cau-wrap"><div class="sec">③ 注意ポイント${m.cautionTitle?'（'+m.cautionTitle+'）':''}</div><ul class="cau">${m.cautions.map(t=>`<li>${t}</li>`).join('')}</ul></div>`:'';
-  return `<div class="sec">① 収支（当月）</div>${money}<div class="sec">② 運営の指標</div>${kpi}${fold}${cau}`;
+  return `<div class="sec">① 収支（${C?cm:'4月からの累計'}）</div>${money}<div class="sec">② 運営の指標</div>${kpi}${fold}${cau}`;
 }
 function v3Card(p){
   const d0=p.v3.def||p.v3.order[0];
