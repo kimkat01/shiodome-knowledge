@@ -1168,7 +1168,8 @@ const YUGA_PARKS=[
   //   保育職員＝各月度勤務実績から園長・栄養士・調理と、7・8月度に全日欠勤の延さんを除いた12名（主任を含む）
   //   常勤換算＝正規9名×1.0＋非正規3名の実働÷168h：7月度349.25h→11.1／8月度277.25h→10.7／9月度331.75h→11.0
   //   調理の高鹿さんは8月度まで勤務。栄養士の石岡さんはなかよし所属（2026-11-27 本部確認）
-  {id:'y03', kotei:'6/100', label:'しおどめなかよし保育園', sub:'埼玉県八潮市・6級地（+6%）', mult:1.06, capacity:70,
+  {id:'y03', cumNote:'しおどめなかよし保育園は2026年4月開園のため、4・5月に開園準備の支出（事務費 約656万円・約301万円、事業費 約485万円など）がまとめて入っています。累計の赤字はおもにこのためです',   // 2026-12-01 本部より
+   kotei:'6/100', label:'しおどめなかよし保育園', sub:'埼玉県八潮市・6級地（+6%）', mult:1.06, capacity:70,
    staffTotal:16,staffDesc:'',age0:3,age1:5,age2:4,age3:19,age4:8,age5:4,hasData:true, rMonthly:{L:[4018213, 6098434, 5265604, 6529393, 4961573, 5231693],I:[5803176, 5977067, 5778988, 5940194, 19211952, 7838131]}, peak:{url:'haichi-peak/y03-2026-09.html', day:'9/2'}, ageTable:true, capByAge:[3,5,5,19,19,19],
    v3:{ order:['m9','m8','m7','k'], def:'m9', months:{   // 7〜9月は2026-11-27追加（出典：月次推移部門別資金収支計算書R08-09の月別欄）
      m9:{ label:'令和8年9月', kind:'k', adminLabel:'事業費・事務費', intLabel:'利息等', tag:'経理入力中',
@@ -1508,7 +1509,7 @@ function v3Body(p,key){
   const rows=r=>r.map(x=>x.length===1?`<tr class="grp"><td colspan="2">${x[0]}</td></tr>`:`<tr><td>${x[0]}</td><td>${x[1]?v3Man(x[1]):'0'}</td></tr>`).join('');
   const mon=m.label.replace(/^令和\d+年|\s.*$/g,'');
   const bal2=C?C.income-(C.labor+C.admin+C.interest):0;
-  const notes=C?`${bal2<0?'<div class="note red">支出が収入を上回っています（①の帯は支出全体を100%として表示）</div>':''}${m.note?`<div class="note red">${m.note}</div>`:''}`:'';
+  const notes=C?`${bal2<0?'<div class="note red">支出が収入を上回っています（①の帯は支出全体を100%として表示）</div>':''}${p.cumNote?`<div class="note">${p.cumNote}</div>`:''}${m.note?`<div class="note red">${m.note}</div>`:''}`:'';
   const cmon=C&&C.to!=null?`4〜${C.to+4}月`:mon;
   const fold=C?`<div class="fold">${notes}
    <details><summary>支出の内訳（${cmon}${C.to!=null?'の累計':''}）</summary><table class="tb"><tr><th>科目</th><th>${cmon}</th></tr>${rows(C.expRows||[])}</table></details>
