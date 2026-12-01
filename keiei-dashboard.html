@@ -307,6 +307,39 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'||e.key==='Enter'){ e.preventDefault(); closeNotice(); }
 });
 (function(){ try{ const b=document.getElementById('notice-ok'); if(b) b.focus(); }catch(e){} })();
+
+// ===== 2026-12-01：ポータルサイトから開いたとき（?portal=1）は中に入れない =====
+// 注意画面を「現在集計中です…」に差し替え、「確認しました」でポータルのトップに戻す（Enter・Escも同じ）。
+// 背景は不透明にして、後ろのカードが見えないようにする。本部ダッシュボードからのリンク（?portal なし）は今までどおり
+const PORTAL_BLOCK=(function(){ try{ const q=new URLSearchParams(location.search); return q.get('portal')==='1' && q.get('kpi')!=='1'; }catch(e){ return false; } })();
+function backToPortalTop(){
+  let url='';
+  try{ const r=document.referrer||''; if(/kimkat01\.github\.io\/shiodome-knowledge\//.test(r) && !/keiei-dashboard\.html/.test(r)) url=r; }catch(e){}
+  if(!url){
+    let g=''; try{ g=new URLSearchParams(location.search).get('garden')||''; }catch(e){}
+    url='https://kimkat01.github.io/shiodome-knowledge/'+(g?('?garden='+encodeURIComponent(g)):'');
+  }
+  // ポータルから別タブで開いているので、まずこのタブを閉じる。閉じられないブラウザではポータルのトップへ移動
+  try{ window.close(); }catch(e){}
+  setTimeout(function(){ location.href=url; },300);
+}
+if(PORTAL_BLOCK){
+  (function(){
+    const ov=document.getElementById('notice-ov');
+    if(ov) ov.style.background='#eef0f6';
+    const t=document.getElementById('notice-title'); if(t) t.textContent='お知らせ';
+    const card=ov?ov.querySelector('.notice-card'):null;
+    if(card){
+      card.querySelectorAll('p').forEach(p=>p.remove());
+      const p=document.createElement('p'); p.className='l2';
+      p.textContent='現在集計中です。収支の資料が揃い次第のアップデートとなりますので、ご了承ください。';
+      card.insertBefore(p, document.getElementById('notice-ok'));
+    }
+    const b=document.getElementById('notice-ok'); if(b){ b.onclick=backToPortalTop; b.focus(); }
+  })();
+  // 閉じる処理を「トップへ戻る」に置きかえる（Enter・Escでも中には入れない）
+  closeNotice=backToPortalTop;
+}
 </script>
 <script src="https://kimkat01.github.io/staff-dashboard/gardens.js"></script>
 <script>
