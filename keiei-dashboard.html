@@ -865,7 +865,7 @@ const PARKS=[
          incRows:[['保育給付費',3877060],['補助活動収入',706900],['雑収入',19094]] } } } },
   {id:'g03', kotei:'6/100', label:'しおどめ保育園 八潮駅北',      sub:'埼玉県八潮市・6級地（+6%）', mult:1.06, capacity:70,
    staffTotal:24, staffDesc:'正規15・非正規8・派遣1',age0:4,age1:6,age2:12,age3:16,age4:17,age5:15,hasData:true, ageTable:true, capByAge:[3,6,12,15,17,17], rIncLabel:'教育活動収入',
-   peak:{url:'haichi-peak/g03-2026-09.html', day:'8/17'},
+   peak:{url:'haichi-peak/g03-2026-10.html', day:'9/25'},
    // ★2026-11-29 全面更新（稲城と同じ形）。定員70名（0歳3・1歳6・2歳12・3歳15・4歳17・5歳17、本部提供）
    //   収支：4月＝事業活動収支月報R08-04（施設別p.8〜9）、5月＝月次収支R08-05（施設別p.19〜23）、6月＝R08-06の当月欄。人件費は職員人件費（引当金繰入を除く）。4月の内訳はR08-05の累計−当月（R08-04と一致を確認）。7〜9月は経理待ち
    //   在籍・職員：コドモンから直接取得（統括ID、2026-11-29）。4月だけの後藤さんは園児マスタになく年齢不明のため除外
@@ -873,7 +873,16 @@ const PARKS=[
    //   職員：新ルール。テスト用アカウント（しおどめはなこ・駅北・5h）は除外。高山さん・森田さん・荒瀬さんは職員マスタになし（資格ありとして計算）
    //   配置人数グラフ：9月度勤務実績＋8・9月登降園（honbu-dashboard/haichi-ekikita.html）。8/17（月）在園53人
    rMonthly:{L:[3551925,6371746,6726175],I:[8822045,8916317,9548018]},
-   v3:{ order:['m9','m8','m7','k','m5','m4'], def:'k', months:{   // 7〜9月は収支が経理待ちのため、最初に表示する月は6月
+   v3:{ order:['m10','m9','m8','m7','k','m5','m4'], def:'m10', months:{   // 2026-12-01：10月を追加し最初に表示（収支は月ごとに分けられないため経理待ち、人件費率は4〜10月累計）
+     // 10月（2026-12-01）：LeySer資金収支計算書・事業活動収支計算書・人件費支出内訳表（4月〜最新、12/1受領）。期間は4〜6月の月次と比べて10月末までと判断
+     //   （保育給付費 7月以降3,798万円＝約950万円×4か月、家賃・人件費も約4か月分）。月別の推移表がないため7〜10月の単月の収支は出せない。
+     //   人件費率＝資金収支の人件費支出50,617,706÷教育活動収入計78,245,846＝64.7%（4〜10月累計）。4〜10月の収支：収入78,246,815−（人件費50,617,706＋管理経費14,279,085）＝＋13,350,024
+     //   職員：10月度（9/16〜10/15）勤務実績。平日18日のため常勤は「正規で120時間以上」か「6時間以上が18日以上」。森田さん・北澤さんは10月度の勤務なし
+     m10:{ label:'令和8年10月', kind:'w', tag:'収支は経理待ち',
+         rateCum:64.7, rateCumLabel:'4〜10月の累計（資金収支計算書）', rNote:'月ごとの表（資金収支推移表）がまだないため、7〜10月の1か月ずつの収支は出せません。4〜10月の合計は、収入7,825万円・支出6,490万円・収支残＋1,335万円です',
+         byAge:[4, 6, 12, 16, 17, 15], enrolled:70, base:9, staff:17, fte:14.7, fteNote:'常勤13名×1.0＋短時間4名の284.5h÷168（10月度（9/16〜10/15）勤務実績。祝日が4日あり平日18日のため、常勤は「正規で120時間以上」か「6時間以上が18日以上」で判定）',
+         staffNote:'クラス担任・主任・保育パート（保育士資格あり、派遣を含む）。園長・栄養士・調理・事務を除く',
+         staffAll:'全職員 23名（保育17・栄養士2・調理2・事務1・園長1）' },
      m9:{ label:'令和8年9月', kind:'w', tag:'収支は経理待ち',
          byAge:[4, 6, 12, 16, 17, 15], enrolled:70, base:9, staff:18, fte:15.6, fteNote:'常勤14名×1.0＋短時間4名の264.5h÷168（9月度（8/16〜9/15）勤務実績）',
          staffNote:'クラス担任・主任・保育パート（保育士資格あり、派遣を含む）。園長・栄養士・調理・事務を除く',
@@ -1326,7 +1335,7 @@ function v3Body(p,key){
   const avg=rep&&V3_RATE_MODE==='avg'&&p.rMonthly&&m.mi!=null;
   const sumTo=(a,n)=>a.slice(0,n+1).reduce((x,y)=>x+y,0);
   const an=avg?m.mi:0;   // 累計の最終月＝表示している月（2026-11-27 本部指示：4月からの累計で毎月出す）
-  const lab=conf?(avg?sumTo(p.rMonthly.L,an)/sumTo(p.rMonthly.I,an)*100:rep?m.rLabor/m.rIncome*100:(m.labor-(m.bonus||0))/m.income*100):null, mx=v3Scale(m);
+  const lab=conf?(avg?sumTo(p.rMonthly.L,an)/sumTo(p.rMonthly.I,an)*100:rep?m.rLabor/m.rIncome*100:(m.labor-(m.bonus||0))/m.income*100):(m.rateCum!=null?m.rateCum:null), mx=v3Scale(m);   // rateCum＝月ごとの収支はないが累計の人件費率だけ分かる月（2026-12-01 八潮駅北）
   // 採用申請へ渡す数字（2026-11-28）：?kpi=1 で開いたとき、この4つの指標の値を親画面へ送る
   window.V3_LAST={month:m.label,tag:m.tag||'',capPct:capPct==null?null:Math.round(capPct),enrolled:m.enrolled==null?null:m.enrolled,capacity:p.capacity||null,elastic:p.elastic||0,
     labor:lab==null?null:Math.round(lab*10)/10,laborTarget:V3_LABOR_TARGET,staff:m.staff==null?null:m.staff,fte:m.fte==null?null:m.fte,
@@ -1339,7 +1348,7 @@ function v3Body(p,key){
      ${p.ageTable?v3AgeTable(p,m):`${v3Donut(capPct,'var(--c-profit)',capPct==null?'—':Math.round(capPct)+'%')}<div class="kf">${m.enrolled==null?'園児一覧待ち':m.enrolled+' / '+(p.capacity||'—')+'名'+(p.elastic?'（弾力'+p.elastic+'名）':'')}</div>`}</div>
    <div class="kb"><div class="kh"><span class="sm">人件費率</span></div>
      ${v3Donut(lab,(lab!=null&&lab>V3_LABOR_TARGET)?'var(--c-over)':'var(--c-labor)',lab==null?'—':lab.toFixed(1)+'%',V3_LABOR_TARGET)}
-     <div class="kf"${(lab!=null&&lab>V3_LABOR_TARGET)?' style="color:var(--c-over);font-weight:700"':''}>${lab==null?'経理待ち':(lab<=V3_LABOR_TARGET?`目安${V3_LABOR_TARGET}%（黒線）以内`:`目安${V3_LABOR_TARGET}%（黒線）超え`)}</div>${rep?`<div class="kf" style="margin-top:0;color:var(--ink);font-weight:400">${avg?`${an===0?'4月分':`4〜${an+4}月の累計`}<br>（人件費÷${p.rIncLabel||'サービス活動収益'}）`:`報告書と同じ計算（人件費÷${p.rIncLabel||'サービス活動収益'}）`}</div>${avg?`<div class="kf l" style="color:var(--ink);font-weight:400;margin-top:4px">${m.mi+4}月単月 ${(m.rLabor/m.rIncome*100).toFixed(1)}%${m.rNote?'　※'+m.rNote:''}</div>`:(m.rNote?`<div class="kf l" style="color:var(--ink);font-weight:400;margin-top:4px">※${m.rNote}</div>`:'')}`:(m.bonus?`<div class="kf" style="margin-top:0">賞与 ${v3Man(m.bonus)}円を除く</div>`:'')}</div>
+     <div class="kf"${(lab!=null&&lab>V3_LABOR_TARGET)?' style="color:var(--c-over);font-weight:700"':''}>${lab==null?'経理待ち':(lab<=V3_LABOR_TARGET?`目安${V3_LABOR_TARGET}%（黒線）以内`:`目安${V3_LABOR_TARGET}%（黒線）超え`)}</div>${rep?`<div class="kf" style="margin-top:0;color:var(--ink);font-weight:400">${avg?`${an===0?'4月分':`4〜${an+4}月の累計`}<br>（人件費÷${p.rIncLabel||'サービス活動収益'}）`:`報告書と同じ計算（人件費÷${p.rIncLabel||'サービス活動収益'}）`}</div>${avg?`<div class="kf l" style="color:var(--ink);font-weight:400;margin-top:4px">${m.mi+4}月単月 ${(m.rLabor/m.rIncome*100).toFixed(1)}%${m.rNote?'　※'+m.rNote:''}</div>`:(m.rNote?`<div class="kf l" style="color:var(--ink);font-weight:400;margin-top:4px">※${m.rNote}</div>`:'')}`:(m.rateCum!=null?`<div class="kf" style="margin-top:0;color:var(--ink);font-weight:400">${m.rateCumLabel||'累計'}<br>（人件費÷${p.rIncLabel||'サービス活動収益'}）</div>${m.rNote?`<div class="kf l" style="color:var(--ink);font-weight:400;margin-top:4px">※${m.rNote}</div>`:''}`:(m.bonus?`<div class="kf" style="margin-top:0">賞与 ${v3Man(m.bonus)}円を除く</div>`:''))}</div>
    <div class="kpair">
    <div class="kb"><div class="kh"><span class="sm">園の配置</span></div>
      <div><div class="kr"><span>保育士の配置</span><b>${m.staff==null?'—':m.staff+'名'}</b></div>
