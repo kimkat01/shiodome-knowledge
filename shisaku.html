@@ -877,7 +877,7 @@ function hqChangeMember(){
       <svg viewBox="0 0 24 24"><path d="M5 3h14v18H5z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>園長ガイドライン</a>
     <a class="tool-item" href="https://kimkat01.github.io/shiodome-knowledge/corporate-book-flipbook.html" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h12v16H6a2 2 0 00-2 2z"/><path d="M4 19a2 2 0 012-2h12"/></svg>コーポレートブック</a>
-    <a class="tool-item" id="keieiLink" href="https://kimkat01.github.io/shiodome-knowledge/keiei-dashboard.html" target="_blank" rel="noopener">
+    <a class="tool-item" id="keieiLink" href="https://kimkat01.github.io/shiodome-knowledge/keiei-dashboard.html?portal=1" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M8 16v-4M12 16V8M16 16v-7"/></svg>月次収支レポート</a>
     <a class="tool-item" id="kessaiLink" href="kessai-shinsei.html" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M14 3v4h4"/><path d="M9 13l2 2 4-4"/></svg>決裁申請</a>
@@ -1977,7 +1977,7 @@ updateTime();setInterval(updateTime,30000);renderCalendar();loadCalendarDeadline
 
   // 月次収支レポート・決裁申請・採用計画申請書にも園を引き継ぐ（雄雅会の園は緑テーマ＋月次収支は雄雅会版になる）
   var gq = '?garden=' + GARDEN_INFO.key;
-  document.getElementById('keieiLink').href  = 'https://kimkat01.github.io/shiodome-knowledge/keiei-dashboard.html' + gq;
+  document.getElementById('keieiLink').href  = 'https://kimkat01.github.io/shiodome-knowledge/keiei-dashboard.html' + gq + '&portal=1';
   // 本部モードでも、園を選んでいれば決裁申請・採用計画申請書をその園として開ける（2026-10-19）
   document.getElementById('kessaiLink').href = 'kessai-shinsei.html' + gq;
   document.getElementById('saiyoLink').href  = 'saiyo-shinsei.html' + gq;

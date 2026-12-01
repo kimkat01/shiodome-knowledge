@@ -1096,6 +1096,15 @@ const YUGA_PARKS=[
 ];
 // hidden:true の園は一覧から外す（データは残したまま）
 for(let i=PARKS.length-1;i>=0;i--){ if(PARKS[i].hidden) PARKS.splice(i,1); }
+// 2026-12-01：しおどめポータルサイト（index.html / shisaku.html、?portal=1 付き）から開いたときは、
+// 柴学園のカードを「ふれあいしおどめ保育園」「ふれあいしおどめ保育園八潮」の2園だけにする。
+// 本部ダッシュボードからのリンク（?portal なし）は今までどおり全園。雄雅会版（緑）・採用申請の埋め込み（?kpi=1）は対象外
+const PORTAL_ONLY_IDS=['g10','g14'];
+const FROM_PORTAL=(function(){ try{ const q=new URLSearchParams(location.search); return q.get('portal')==='1' && q.get('kpi')!=='1'; }catch(e){ return false; } })();
+if(FROM_PORTAL && !IS_YUGA){
+  for(let i=PARKS.length-1;i>=0;i--){ if(!PORTAL_ONLY_IDS.includes(PARKS[i].id)) PARKS.splice(i,1); }
+  document.querySelector('.header-sub').textContent = '理事長向け月次概算レポート（2園）';
+}
 if(IS_YUGA){
   PARKS.length = 0;                       // 柴学園のデータは消してから
   YUGA_PARKS.forEach(p=>PARKS.push(p));   // 雄雅会の3園だけを入れる
