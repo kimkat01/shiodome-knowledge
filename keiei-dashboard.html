@@ -310,7 +310,7 @@ document.addEventListener('keydown',e=>{
 
 // ===== 2026-12-01：ポータルサイトから開いたとき（?portal=1）は中に入れない =====
 // 注意画面を「現在集計中です…」に差し替え、「確認しました」でポータルのトップに戻す（Enter・Escも同じ）。
-// 背景は不透明にして、後ろのカードが見えないようにする。本部ダッシュボードからのリンク（?portal なし）は今までどおり
+// 背景は本物のレポート画面に濃い暗幕をかけた見た目にする（2026-12-01 変更）。本部ダッシュボードからのリンク（?portal なし）は今までどおり
 const PORTAL_BLOCK=(function(){ try{ const q=new URLSearchParams(location.search); return q.get('portal')==='1' && q.get('kpi')!=='1'; }catch(e){ return false; } })();
 function backToPortalTop(){
   let url='';
@@ -326,7 +326,7 @@ function backToPortalTop(){
 if(PORTAL_BLOCK){
   (function(){
     const ov=document.getElementById('notice-ov');
-    if(ov) ov.style.background='#eef0f6';
+    if(ov) ov.style.background='rgba(10,12,24,.72)';
     const t=document.getElementById('notice-title'); if(t) t.textContent='お知らせ';
     const card=ov?ov.querySelector('.notice-card'):null;
     if(card){
