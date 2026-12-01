@@ -2648,8 +2648,10 @@ document.addEventListener('click', function(e){
       html += '<div class="hp-sec" style="margin-top:-4px">サイト全体（全ページ）の今月：' + fmt(d.site.pv) + '回／' + fmt(d.site.users) + '人</div>';
     }
     html += '<div class="hp-sec">過去30日の閲覧数</div><div class="hp-chart">' + chartSvg(d.daily || []) + '</div>';
-    html += '<div class="hp-sec">押されたボタン（今月）</div>';
-    var bs = d.buttons || [];
+    // 2026-12-01：押されたボタンは「先月1日から今日までの累計」（GASの buttonsCum）。古いGASのときは今月分（buttons）を出す
+    var cumFrom = d.buttonsCumFrom ? (Number(d.buttonsCumFrom.slice(5,7)) + '/' + Number(d.buttonsCumFrom.slice(8,10))) : '';
+    html += '<div class="hp-sec">押されたボタン（' + (d.buttonsCum ? (cumFrom ? cumFrom + '〜今日の累計' : '先月からの累計') : '今月') + '）</div>';
+    var bs = d.buttonsCum || d.buttons || [];
     if(!bs.length){
       html += '<div class="hp-empty">' + (d.clickReady === false ? 'ボタンの計測は準備中です。' : 'まだ記録がありません。') + '</div>';
     }else{
