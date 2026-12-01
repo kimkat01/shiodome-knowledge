@@ -2610,6 +2610,26 @@ document.addEventListener('click', function(e){
     return '<svg viewBox="0 0 140 50" role="img" aria-label="今月の閲覧数の積み上げ">' + out + '</svg>';
   }
 
+  // 2026-12-01：累計（先月1日〜今日）の積み上げ線。先月分（prevDaily）と今月分（monthDaily）をつないで積み上げる
+  function cumAllSvg(d, from){
+    var seen = {}, list = [];
+    (d.prevDaily || []).concat(d.monthDaily || []).forEach(function(x){
+      if(!x || !/^\d{4}-\d{2}-\d{2}$/.test(x.date) || x.date < from || seen[x.date]) return;
+      seen[x.date] = 1; list.push(x);
+    });
+    list.sort(function(a, b){ return a.date < b.date ? -1 : 1; });
+    if(!list.length) return '<div class="hp-mini">データなし</div>';
+    var s = 0, cc = list.map(function(x){ s += (x.pv || 0); return s; });
+    var max = Math.max(cc[cc.length - 1], 1), n = cc.length;
+    function X(i){ return 4 + (n > 1 ? i / (n - 1) : 0) * 132; }
+    function Y(v){ return 46 - 40 * v / max; }
+    var lx = X(n - 1), ly = Y(cc[n - 1]);
+    var out = '<polyline points="' + cc.map(function(v, i){ return X(i).toFixed(1) + ',' + Y(v).toFixed(1); }).join(' ') +
+              '" fill="none" stroke="#ff3d8b" stroke-width="2" stroke-linejoin="round"/>' +
+              '<circle cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="3" fill="#ff3d8b"><title>今日までの合計：' + cc[n - 1] + '回</title></circle>';
+    return '<svg viewBox="0 0 140 50" role="img" aria-label="閲覧数の累計の積み上げ">' + out + '</svg>';
+  }
+
   // 今月の訪問者数：はじめて来た人／また来た人の帯
   function nvrHtml(mo){
     if(mo.newUsers == null) return '<div class="hp-mini">内訳は次の集計から出ます</div>';
@@ -2660,16 +2680,24 @@ document.addEventListener('click', function(e){
               '表示例（サンプルの数字）を出しています</div>';
     }
     var hasPrev = (d.prevDaily || []).some(function(x){ return x.pv > 0; });
-    var perUser = d.month.users ? (d.month.pv / d.month.users).toFixed(1) : '—';
+    // 2026-12-01：閲覧数・訪問者数・スマホから見た人は「先月1日〜今日の累計」（GASの cum）。古いデータのときは今月分
+    var C = d.cum || null;
+    var cFrom = C && C.from ? (Number(C.from.slice(5, 7)) + '/' + Number(C.from.slice(8, 10))) : '';
+    var mo = C ? C : d.month;
+    var devD = C ? { devices: C.devices, mobileRate: C.mobileRate } : d;
+    var perUser = mo.users ? (mo.pv / mo.users).toFixed(1) : '—';
     html += '<div class="hp-kpis">' +
       '<div class="hp-kpi"><div class="k">今日の閲覧数</div><div class="v">' + fmt(d.today) + '</div>' +
         '<div class="c">' + weekSvg(d.daily || []) + '</div><div class="d">直近7日（右端が今日）</div></div>' +
-      '<div class="hp-kpi" title="' + pTxt.replace(/<[^>]+>/g, '') + '"><div class="k">今月の閲覧数</div><div class="v">' + fmt(d.month.pv) + '</div>' +
-        '<div class="c">' + cumSvg(d) + '</div><div class="d">' + (hasPrev ? '実線＝今月／点線＝先月' : '実線＝今月の積み上げ') + '</div></div>' +
-      '<div class="hp-kpi"><div class="k">今月の訪問者数</div><div class="v">' + fmt(d.month.users) + '<small>人</small></div>' +
-        '<div class="c">' + nvrHtml(d.month) + '</div><div class="d">1人あたり ' + perUser + 'ページ</div></div>' +
-      '<div class="hp-kpi"><div class="k">スマホから見た人</div><div class="v">' + (d.mobileRate == null ? '—' : d.mobileRate) + '<small>%</small></div>' +
-        '<div class="hp-dev"><div class="c">' + donutSvg(d) + '</div>' +
+      (C
+        ? '<div class="hp-kpi"><div class="k">閲覧数（' + cFrom + '〜の累計）</div><div class="v">' + fmt(C.pv) + '</div>' +
+            '<div class="c">' + cumAllSvg(d, C.from) + '</div><div class="d">' + cFrom + 'からの積み上げ</div></div>'
+        : '<div class="hp-kpi" title="' + pTxt.replace(/<[^>]+>/g, '') + '"><div class="k">今月の閲覧数</div><div class="v">' + fmt(d.month.pv) + '</div>' +
+            '<div class="c">' + cumSvg(d) + '</div><div class="d">' + (hasPrev ? '実線＝今月／点線＝先月' : '実線＝今月の積み上げ') + '</div></div>') +
+      '<div class="hp-kpi"><div class="k">' + (C ? '訪問者数（' + cFrom + '〜の累計）' : '今月の訪問者数') + '</div><div class="v">' + fmt(mo.users) + '<small>人</small></div>' +
+        '<div class="c">' + nvrHtml(mo) + '</div><div class="d">1人あたり ' + perUser + 'ページ</div></div>' +
+      '<div class="hp-kpi"><div class="k">' + (C ? 'スマホから見た人（' + cFrom + '〜の累計）' : 'スマホから見た人') + '</div><div class="v">' + (devD.mobileRate == null ? '—' : devD.mobileRate) + '<small>%</small></div>' +
+        '<div class="hp-dev"><div class="c">' + donutSvg(devD) + '</div>' +
         '<div class="d"><i class="hp-dot" style="color:' + DEV_COLORS.mobile + '">●</i>スマホ&nbsp;&nbsp;<i class="hp-dot" style="color:' + DEV_COLORS.desktop + '">●</i>PC&nbsp;&nbsp;<i class="hp-dot" style="color:' + DEV_COLORS.tablet + '">●</i>タブレット</div></div></div>' +
       '</div>';
     if(d.site){
