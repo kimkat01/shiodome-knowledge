@@ -158,6 +158,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;heigh
 </style>
 <style>
 /* ===== 新カード（v3）2026-10：収入・支出・収支残＋運営の指標4つ（つくば園から適用） ===== */
+/* 2026-12-01 本部指示：まだ10月に更新していない園（稲城以降）は薄いグレーをかぶせる。更新したら V3_UPDATED に園のidを足す */
+.park-card.pending{position:relative}
+.park-card.pending::after{content:'';position:absolute;inset:0;background:rgba(120,124,135,.16);border-radius:inherit;pointer-events:none;z-index:2}
 .park-card.v3{--ink:#000;--line:#80869a;--s2:#eef0f7;--c-labor:#4169e1;--c-nonreg:#9db1f0;--c-admin:#a9adbb;--c-int:#c28a1e;
   --c-profit:#3f9a4b;--c-base:#80869a;--c-ok:#9fe1cb;--c-over:#ef9f27;--c-ng:#e24b4a;--c-mark:#000;
   --v-warn:#9a6a08;--v-warn-soft:#fbf2dc;--v-good:#2f7a3a;--v-good-soft:#e5f2e7;border-color:var(--line);color:var(--ink)}
@@ -1474,11 +1477,13 @@ function buildCards(){
   const track=document.getElementById('cards-track');
   track.innerHTML='';
 
+  const V3_UPDATED=new Set(['g10','g14','g03','g13','g08']);   // 10月まで更新した園（2026-12-01）。ここにない柴学園の園は薄いグレー
   PARKS.forEach((p,i)=>{
     // カード
     const card=document.createElement('div');
     card.className='park-card'+(p.hasData?'':' empty');
     card.id='card-'+p.id;
+    if(!IS_YUGA&&!V3_UPDATED.has(p.id)) card.classList.add('pending');
 
     const badgeClass=p.hasData?'badge-ok':'badge-empty';
     const badgeText=p.hasData?'データあり':'データ未登録';
@@ -1486,6 +1491,7 @@ function buildCards(){
     if(p.v3){
       card.className='park-card v3';
       card.innerHTML=v3Card(p);
+      if(!IS_YUGA&&!V3_UPDATED.has(p.id)) card.classList.add('pending');
     } else if(p.hasData){
       card.innerHTML=`
       <div class="park-card-head">
