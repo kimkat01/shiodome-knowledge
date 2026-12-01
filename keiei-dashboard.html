@@ -1355,7 +1355,7 @@ function v3Body(p,key){
      <div>${m.base==null?v3Wait('職員一覧待ち'):v3BaseSvg(m.base,mx,v3BaseFte(p,m))}</div>
      <div>${m.base==null?'':`<div class="kf l">${v3BaseBreak(p,m)}</div>`}</div></div>
    </div>
-   ${p.peak?`<button type="button" class="kpeak" style="grid-column:1/-1" onclick="v3Peak('${p.peak.url}')">配置人数グラフを見る（${p.peak.day}）</button>`:''}
+   ${p.peak?`<button type="button" class="kpeak" style="grid-column:1/-1" onclick="v3Peak('${p.peak.url}?d=${encodeURIComponent(p.peak.day||'')}')">配置人数グラフを見る（${p.peak.day}）</button>`:''}
   </div><div class="klg">${m.staffAll}</div>`;
   const rows=r=>r.map(x=>x.length===1?`<tr class="grp"><td colspan="2">${x[0]}</td></tr>`:`<tr><td>${x[0]}</td><td>${x[1]?v3Man(x[1]):'0'}</td></tr>`).join('');
   const mon=m.label.replace(/^令和\d+年|\s.*$/g,'');
@@ -1695,7 +1695,7 @@ function kpiEmbed(){
     if(k4) body.appendChild(k4); if(lg) body.appendChild(lg); wrap.appendChild(body); box.appendChild(wrap);
     msg=Object.assign({type:'keiei-kpi',ok:true,garden:p.label},window.V3_LAST||{});
     // 「シフトを見る」（2026-11-28）：ボタンは採用申請の画面側に出す（ここでは隠す）ので、行き先と日付を渡す
-    if(p.peak&&p.peak.url){ try{ msg.peak={url:new URL(p.peak.url,location.href).href,day:p.peak.day||''}; }catch(e){} }
+    if(p.peak&&p.peak.url){ try{ /* ?d＝日付が変わったら古いグラフが残らないように（2026-12-01） */msg.peak={url:new URL(p.peak.url+'?d='+encodeURIComponent(p.peak.day||''),location.href).href,day:p.peak.day||''}; }catch(e){} }
   } else {
     box.innerHTML='<div style="padding:16px;text-align:center;color:var(--text-muted)">この園の月次収支レポートは準備中です</div>';
   }
