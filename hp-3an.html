@@ -25,6 +25,7 @@ main{flex:1;display:flex;flex-direction:column;padding:12px 14px 12px;gap:10px;m
 .colhead a,.colhead button{font-size:11px;text-decoration:none;color:#14618d;background:#e9f3fa;padding:4px 8px;border-radius:7px;white-space:nowrap;border:0}
 .body{flex:1;display:flex;gap:10px;min-height:0}
 .pcbox{position:relative;overflow:hidden;background:#f6f8fa;border:1px solid #cfdbe4;border-radius:6px;flex:1;min-width:0}
+.pchint{position:absolute;left:0;right:0;text-align:center;font-size:11.5px;color:#7a8c9b;line-height:1.7;padding:0 8px}
 .pcbox iframe{position:absolute;top:0;left:0;transform-origin:top left;border:0;background:#fff}
 .spwrap{display:flex;flex-direction:column;align-items:center;flex:0 0 auto}
 .phone{position:relative;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 0 0 5px #1c2733,0 0 0 6px #3a4a5a,0 8px 18px #0003;margin:6px 6px 4px}
@@ -71,7 +72,7 @@ PLANS.forEach(p=>{
   const col=document.createElement('section');col.className='col';col.dataset.id=p.id;col.style.setProperty('--c',COLORS[p.id]);
   col.innerHTML=`<div class="colhead"><div><span class="tag">${p.label}</span><span class="slug">/${p.slug}</span></div>
     <div class="btns"><button class="zoom">この案だけ大きく</button><a target="_blank" rel="noopener" href="${p.url}">別タブで開く ↗</a></div></div>
-    <div class="body"><div class="pcbox">${p.imgs.length?`<iframe title="${p.label} PC版" loading="lazy" src="${p.url}"></iframe>`:`<div class="empty" style="font-size:14px">🔒 このページはパスワード付きのため<br>この画面の中には表示できません<br><br>右上の「別タブで開く ↗」から<br>パスワードを入れて見てください</div>`}</div>
+    <div class="body"><div class="pcbox">${p.imgs.length?`<iframe title="${p.label} PC版" loading="lazy" src="${p.url}"></iframe><div class="pchint">▲ 実際のPC画面（横1366×縦900）の比率で表示しています<br>上の枠の中でスクロールすると続きが見られます<br>（大きく見るときは「この案だけ大きく」）</div>`:`<div class="empty" style="font-size:14px">🔒 このページはパスワード付きのため<br>この画面の中には表示できません<br><br>右上の「別タブで開く ↗」から<br>パスワードを入れて見てください</div>`}</div>
     <div class="spwrap"><div class="phone"><div class="scroll"><div class="imgs"></div></div><div class="empty"></div></div>
     <div class="tools"><button data-s="top">▲先頭</button><button data-s="up">↑上</button><button data-s="down">↓下</button></div></div></div>`;
   const box=col.querySelector('.imgs'),em=col.querySelector('.phone .empty');
@@ -107,7 +108,7 @@ function layout(){
   ph=Math.round(pw*812/375);
   document.querySelectorAll('.phone').forEach(p=>{p.style.width=pw+'px';p.style.height=ph+'px'});
   document.querySelectorAll('.pcbox').forEach(box=>{const fr=box.querySelector('iframe'),w=box.clientWidth,h=box.clientHeight;if(!w||!fr)return;const sc=w/1366;
-    fr.style.width='1366px';fr.style.height=Math.round(h/sc)+'px';fr.style.transform=`scale(${sc})`});
+    const vh=Math.min(Math.round(h/sc),900);fr.style.width='1366px';fr.style.height=vh+'px';fr.style.transform=`scale(${sc})`;const hn=box.querySelector('.pchint');if(hn){hn.style.top=(vh*sc+8)+'px';hn.style.display=(h-vh*sc>60)?'':'none'}});
 }
 addEventListener('resize',()=>requestAnimationFrame(layout));
 $('#csv').onclick=()=>{const esc=v=>'"'+String(v??'').replaceAll('"','""')+'"';
