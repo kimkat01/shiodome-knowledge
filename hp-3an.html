@@ -74,7 +74,7 @@ PLANS.forEach(p=>{
     <div class="body"><div class="pcbox">${p.imgs.length?`<iframe title="${p.label} PC版" loading="lazy" src="${p.url}"></iframe>`:`<div class="empty" style="font-size:14px">🔒 このページはパスワード付きのため<br>この画面の中には表示できません<br><br>右上の「別タブで開く ↗」から<br>パスワードを入れて見てください</div>`}</div>
     <div class="spwrap"><div class="phone"><div class="scroll"><div class="imgs"></div></div><div class="empty"></div></div>
     <div class="tools"><button data-s="top">▲先頭</button><button data-s="up">↑上</button><button data-s="down">↓下</button></div></div></div>`;
-  const box=col.querySelector('.imgs'),em=col.querySelector('.empty');
+  const box=col.querySelector('.imgs'),em=col.querySelector('.phone .empty');
   if(p.imgs.length){p.imgs.forEach(u=>{const im=new Image();im.src=u;im.alt=p.label+' スマホ版';box.append(im)});em.style.display='none'}
   else em.innerHTML='🔒 パスワード付きのため<br>スマホ版を撮影できませんでした';
   const sc=col.querySelector('.scroll');
