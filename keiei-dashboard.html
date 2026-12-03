@@ -1401,6 +1401,14 @@ const YUGA_PARKS=[
 ];
 // hidden:true の園は一覧から外す（データは残したまま）
 for(let i=PARKS.length-1;i>=0;i--){ if(PARKS[i].hidden) PARKS.splice(i,1); }
+// 2026-12-03 本部指示：まだ10月に更新していない園（稲城以降・グレーアウトしていた園）はカードを出さない（データは残したまま）。
+// 更新したら V3_UPDATED_IDS に園のidを足すと、またカードが出る。採用申請の埋め込み（?kpi=1）は全園のまま
+const V3_UPDATED_IDS=['g10','g14','g03','g13','g08','g07','g12','g09','g05'];   // 10月まで更新した園
+const KPI_MODE=(function(){ try{ return new URLSearchParams(location.search).get('kpi')==='1'; }catch(e){ return false; } })();
+if(!KPI_MODE){
+  for(let i=PARKS.length-1;i>=0;i--){ if(!V3_UPDATED_IDS.includes(PARKS[i].id)) PARKS.splice(i,1); }
+  document.querySelector('.header-sub').textContent = '理事長向け月次概算レポート（'+PARKS.length+'園）';
+}
 // 2026-12-01：しおどめポータルサイト（index.html / shisaku.html、?portal=1 付き）から開いたときは、
 // 柴学園のカードを「ふれあいしおどめ保育園」「ふれあいしおどめ保育園八潮」の2園だけにする。
 // 本部ダッシュボードからのリンク（?portal なし）は今までどおり全園。雄雅会版（緑）・採用申請の埋め込み（?kpi=1）は対象外
@@ -1727,7 +1735,7 @@ function buildCards(){
   const track=document.getElementById('cards-track');
   track.innerHTML='';
 
-  const V3_UPDATED=new Set(['g10','g14','g03','g13','g08','g07','g12','g09','g05']);   // 10月まで更新した園（2026-12-01）。ここにない柴学園の園は薄いグレー
+  const V3_UPDATED=new Set(V3_UPDATED_IDS);   // 10月まで更新した園。2026-12-03からは未更新の園はカード自体を出さない（上の V3_UPDATED_IDS を参照）
   PARKS.forEach((p,i)=>{
     // カード
     const card=document.createElement('div');
