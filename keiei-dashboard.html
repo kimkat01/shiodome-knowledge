@@ -25,6 +25,11 @@ body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--text
 .header-title{font-size:16px;font-weight:700;letter-spacing:.04em}
 .header-sub{font-size:11px;opacity:.75;margin-top:2px}
 .header-date{font-family:var(--mono);font-size:11px;opacity:.85;text-align:right}
+.header-right{display:flex;align-items:center;gap:28px}
+.header-tot{display:flex;gap:22px;align-items:baseline}
+.header-tot>div{display:flex;align-items:baseline;gap:8px;background:rgba(255,255,255,.14);border-radius:8px;padding:6px 14px}
+.ht-l{font-size:12px;opacity:.9}
+.ht-v{font-size:22px;font-weight:700;font-family:var(--mono);letter-spacing:.02em}
 
 /* メイン */
 .main{max-width:none;margin:0 auto;padding:.75rem 1.5rem 3rem}
@@ -271,7 +276,11 @@ html.law-y .header{box-shadow:0 2px 8px rgba(67,160,71,.3);}
     <div class="header-title">月次収支レポート</div>
     <div class="header-sub">理事長向け月次概算レポート（14園）</div>
   </div>
-  <div class="header-date" id="header-date"></div>
+  <div class="header-right">
+    <!-- 2026-12-04：表示している園の合計（各カードで選んでいる月の数字） -->
+    <div class="header-tot" id="header-tot"><div><span class="ht-l">全職員</span><span class="ht-v" id="ht-staff">—</span></div><div><span class="ht-l">全園児</span><span class="ht-v" id="ht-kids">—</span></div></div>
+    <div class="header-date" id="header-date"></div>
+  </div>
 </header>
 
 <main class="main">
@@ -1790,8 +1799,22 @@ function v3Card(p){
       <select id="${p.id}-ms" onchange="v3Show('${p.id}',this.value)">${opts}</select><div id="${p.id}-st"></div></div>
   </div><div class="park-card-body" id="${p.id}-v3b"></div>`;
 }
+// 2026-12-04：ヘッダー右の「全職員◯名」「全園児◯名」。表示中の園の、各カードで選んでいる月の数字を合計する
+function updateHeaderTotals(){
+  let st=0, kd=0, n=0;
+  PARKS.forEach(p=>{
+    if(!p.v3) return;
+    const sel=document.getElementById(p.id+'-ms'); const key=sel?sel.value:p.v3.def; const m=p.v3.months[key]; if(!m) return;
+    const mm=String(m.staffAll||'').match(/全職員\s*(\d+)名/); if(mm) st+=+mm[1];
+    if(m.enrolled!=null) kd+=+m.enrolled; n++;
+  });
+  const a=document.getElementById('ht-staff'), b=document.getElementById('ht-kids');
+  if(a) a.textContent=n?st.toLocaleString()+'名':'—';
+  if(b) b.textContent=n?kd.toLocaleString()+'名':'—';
+}
 function v3Show(id,key){
   const p=PARKS.find(x=>x.id===id); if(!p) return;
+  setTimeout(updateHeaderTotals,0);
   document.getElementById(id+'-v3b').innerHTML=v3Body(p,key);
   document.getElementById(id+'-st').innerHTML=p.v3.months[key].tag?`<span class="tag t-sok">${p.v3.months[key].tag}</span>`:p.v3.months[key].kind==='k'?(p.noKakutei?'':'<span class="tag t-kak">確定</span>'):'<span class="tag t-sok">速報・経理待ち</span>';
 }
