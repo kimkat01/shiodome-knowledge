@@ -29,6 +29,7 @@ body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--text
 .header-tot{display:flex;gap:22px;align-items:baseline}
 .header-tot>div{display:flex;align-items:baseline;gap:8px;background:rgba(255,255,255,.14);border-radius:8px;padding:6px 14px}
 .ht-l{font-size:12px;opacity:.9}
+.ht-note{font-size:11px;opacity:.8;margin-right:-14px}
 .ht-v{font-size:22px;font-weight:700;font-family:var(--mono);letter-spacing:.02em}
 
 /* メイン */
@@ -278,7 +279,7 @@ html.law-y .header{box-shadow:0 2px 8px rgba(67,160,71,.3);}
   </div>
   <div class="header-right">
     <!-- 2026-12-04：表示している園の合計（各カードで選んでいる月の数字） -->
-    <div class="header-tot" id="header-tot"><div><span class="ht-l">全職員</span><span class="ht-v" id="ht-staff">—</span></div><div><span class="ht-l">全園児</span><span class="ht-v" id="ht-kids">—</span></div></div>
+    <div class="ht-note" id="ht-note"></div><div class="header-tot" id="header-tot"><div><span class="ht-l">全職員</span><span class="ht-v" id="ht-staff">—</span></div><div><span class="ht-l">全園児</span><span class="ht-v" id="ht-kids">—</span></div></div>
     <div class="header-date" id="header-date"></div>
   </div>
 </header>
@@ -1481,10 +1482,12 @@ for(let i=PARKS.length-1;i>=0;i--){ if(PARKS[i].hidden) PARKS.splice(i,1); }
 // 更新したら V3_UPDATED_IDS に園のidを足すと、またカードが出る。採用申請の埋め込み（?kpi=1）は全園のまま
 // 2026-12-04：emp（全職員の雇用区分の内訳）＝コドモン勤務実績（その月度）に載っている人を職員一覧（12/1時点）の雇用区分で数えた。
 //   一覧にいない退職者は役職から判断（ふれあい守谷の吉田さん＝＊＊付きでパート、蒲田の江原さん＝クラス担任で正規）。江戸川8月の金子さん（調理）は不明
+// 2026-12-04：カードを出さない園も、ヘッダーの全職員・全園児の合計には入れる（その園のカードの最新月＝order[0]の数字）
+const HIDDEN_FOR_TOTAL=[];
 const V3_UPDATED_IDS=['g10','g14','g03','g13','g08','g07','g12','g09','g05','g06','g04'];   // 10月まで更新した園
 const KPI_MODE=(function(){ try{ return new URLSearchParams(location.search).get('kpi')==='1'; }catch(e){ return false; } })();
 if(!KPI_MODE){
-  for(let i=PARKS.length-1;i>=0;i--){ if(!V3_UPDATED_IDS.includes(PARKS[i].id)) PARKS.splice(i,1); }
+  for(let i=PARKS.length-1;i>=0;i--){ if(!V3_UPDATED_IDS.includes(PARKS[i].id)){ if(PARKS[i].v3) HIDDEN_FOR_TOTAL.unshift(PARKS[i]); PARKS.splice(i,1); } }
   document.querySelector('.header-sub').textContent = '理事長向け月次概算レポート（'+PARKS.length+'園）';
 }
 // 2026-12-01：しおどめポータルサイト（index.html / shisaku.html、?portal=1 付き）から開いたときは、
@@ -1808,6 +1811,13 @@ function updateHeaderTotals(){
     const mm=String(m.staffAll||'').match(/全職員\s*(\d+)名/); if(mm) st+=+mm[1];
     if(m.enrolled!=null) kd+=+m.enrolled; n++;
   });
+  // カードを出していない園（稲城・しおどめの森・つくば）も足す（2026-12-04 本部指示）
+  if(typeof HIDDEN_FOR_TOTAL!=='undefined' && !IS_YUGA && !(typeof FROM_PORTAL!=='undefined'&&FROM_PORTAL)) HIDDEN_FOR_TOTAL.forEach(p=>{
+    const m=p.v3.months[p.v3.order[0]]; if(!m) return;
+    const mm=String(m.staffAll||'').match(/全職員\s*(\d+)名/); if(mm) st+=+mm[1];
+    if(m.enrolled!=null) kd+=+m.enrolled; n++;
+  });
+  const tl=document.getElementById('ht-note'); if(tl) tl.textContent=n+'園の合計';
   const a=document.getElementById('ht-staff'), b=document.getElementById('ht-kids');
   if(a) a.textContent=n?st.toLocaleString()+'名':'—';
   if(b) b.textContent=n?kd.toLocaleString()+'名':'—';
