@@ -29,7 +29,7 @@ body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--text
 .header-tot{display:flex;gap:22px;align-items:baseline}
 .header-tot>div{display:flex;align-items:baseline;gap:8px;background:rgba(255,255,255,.14);border-radius:8px;padding:6px 14px}
 .ht-l{font-size:12px;opacity:.9}
-.ht-note{font-size:11px;opacity:.8;margin-right:-14px}
+.ht-note{font-size:12px;opacity:.9;margin-right:-14px;white-space:nowrap}
 .ht-v{font-size:22px;font-weight:700;font-family:var(--mono);letter-spacing:.02em}
 
 /* メイン */
@@ -1501,6 +1501,8 @@ for(let i=PARKS.length-1;i>=0;i--){ if(PARKS[i].hidden) PARKS.splice(i,1); }
 //   一覧にいない退職者は役職から判断（ふれあい守谷の吉田さん＝＊＊付きでパート、蒲田の江原さん＝クラス担任で正規）。江戸川8月の金子さん（調理）は不明
 // 2026-12-04：カードを出さない園も、ヘッダーの全職員・全園児の合計には入れる（その園のカードの最新月＝order[0]の数字）
 const HIDDEN_FOR_TOTAL=[];
+// ヘッダーの合計の時点（データを更新したらここを書き換える）
+const TOTALS_ASOF='2026.12.7';
 const V3_UPDATED_IDS=['g10','g14','g03','g13','g08','g07','g12','g09','g05','g06','g04','g11'];   // 10月まで更新した園
 const KPI_MODE=(function(){ try{ return new URLSearchParams(location.search).get('kpi')==='1'; }catch(e){ return false; } })();
 if(!KPI_MODE){
@@ -1834,7 +1836,7 @@ function updateHeaderTotals(){
     const mm=String(m.staffAll||'').match(/全職員\s*(\d+)名/); if(mm) st+=+mm[1];
     if(m.enrolled!=null) kd+=+m.enrolled; n++;
   });
-  const tl=document.getElementById('ht-note'); if(tl) tl.textContent=n+'園の合計';
+  const tl=document.getElementById('ht-note'); if(tl) tl.textContent=n+'園合計　'+TOTALS_ASOF+'現在';
   const a=document.getElementById('ht-staff'), b=document.getElementById('ht-kids');
   if(a) a.textContent=n?st.toLocaleString()+'名':'—';
   if(b) b.textContent=n?kd.toLocaleString()+'名':'—';
