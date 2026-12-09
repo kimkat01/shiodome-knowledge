@@ -924,7 +924,7 @@ function hqChangeMember(){
     </div>
 
     <div class="widget">
-      <div class="w-head"><b>💰 補助金情報</b><button class="refresh-btn" id="hojyokin-refresh" onclick="refreshHojyokin()" title="補助金情報を最新に更新"><span class="ic">🔄</span>更新</button></div>
+      <div class="w-head"><b>💰 補助金情報<span id="hojyokin-muni" style="font-size:12px;font-weight:700;margin-left:4px"></span></b><button class="refresh-btn" id="hojyokin-refresh" onclick="refreshHojyokin()" title="補助金情報を最新に更新"><span class="ic">🔄</span>更新</button></div>
       <div id="deadline-list"><div class="load-s">補助金情報を読み込み中…</div></div>
     </div>
 
@@ -1085,6 +1085,36 @@ function _isSpam(it){
 /* 本物の補助金通知は必ず自治体名(muni)を持つ。無いものは社内メール等として除外。 */
 function isSubsidy(it){ return !!(it && it.muni && String(it.muni).trim()) && !_isSpam(it); }
 function filterSubsidies(list){ return Array.isArray(list) ? list.filter(isSubsidy) : []; }
+
+/* ===== 補助金情報を園の自治体だけに絞る（2026-12-09） =====
+   ・各園のポータルには、その園がある市区町村の情報だけを出す（都県・国・他の市区町村の情報は出さない）
+   ・本部用（?garden=honbu）で園を選んでいないときは、これまでどおり全件を出す
+   ・本部用で園を選んでいるときは、その園と同じ表示（その園の自治体だけ）
+   ・園の自治体は下の表（園コード → 市区町村）で決める。補助金メール通知GASの「園マスタ」と同じ内容
+   ・hojyokin.json の自治体名が「年度八潮市」のようになっていても、「八潮市」を含めば対象にする */
+var HOJYOKIN_MUNI = {
+  S01:'八潮市',  S02:'八潮市',   S03:'大田区',   S04:'八潮市', S05:'江戸川区',
+  S06:'春日部市', S07:'越谷市',   S08:'八潮市',   S09:'守谷市', S10:'つくば市',
+  S11:'稲城市',  S12:'久喜市',   S13:'三郷市',   S14:'八潮市',
+  Y01:'八潮市',  Y02:'守谷市',   Y03:'八潮市'
+};
+/* 戻り値：null＝絞り込まない（本部）／'八潮市' など＝その自治体だけ／''＝園の自治体が不明（何も出さない） */
+function hojyokinMuni(){
+  if(typeof HQ_MODE !== 'undefined' && HQ_MODE && !HQ_VIEW) return null;
+  var code = (typeof GARDEN_INFO !== 'undefined' && GARDEN_INFO) ? String(GARDEN_INFO.code || '') : '';
+  return HOJYOKIN_MUNI[code] || '';
+}
+function filterByGardenMuni(list){
+  var m = hojyokinMuni();
+  if(m === null) return list;
+  if(!m) return [];
+  return list.filter(function(it){ return _stripZW(it.muni).replace(/\s/g,'').indexOf(m) >= 0; });
+}
+/* 見出しの横に「（八潮市）」のように表示する */
+function showHojyokinMuni(){
+  var m = hojyokinMuni(), el = document.getElementById('hojyokin-muni');
+  if(el) el.textContent = m ? '（' + m + '）' : (m === null ? '（全自治体）' : '');
+}
 
 /* ============================================================
    しおどめフィード（2026-09 本稼働）
@@ -1726,8 +1756,9 @@ function loadHojyokin(){
   fetch("https://raw.githubusercontent.com/kimkat01/shiodome-knowledge/main/hojyokin.json?t="+Date.now())
     .then(r=>r.json())
     .then(list=>{
-      list = filterSubsidies(list);
-      if(!list.length){ box.innerHTML='<div class="empty-s">📭 現在お知らせはありません</div>'; return; }
+      list = filterByGardenMuni(filterSubsidies(list));
+      showHojyokinMuni();
+      if(!list.length){ var mm=hojyokinMuni(); box.innerHTML='<div class="empty-s">📭 現在'+(mm?mm+'の':'')+'お知らせはありません</div>'; return; }
       box.innerHTML = list.map(it=>{
         const t=it.title||"";
         // 種類判定（優先順：公定価格 ＞ 加算 ＞ 補助金）
@@ -1864,7 +1895,7 @@ function loadCalendarDeadlines(){
     .then(function(r){return r.json();})
     .then(function(list){
       deadlineMap={};if(!Array.isArray(list)){renderCalendar();return;}
-      list=filterSubsidies(list);
+      list=filterByGardenMuni(filterSubsidies(list));
       list.forEach(function(it){
         var t=it.title||"",z=t.normalize?t.normalize("NFKC"):t;
         var dm=z.match(/(\d{1,2})\s*[\/／]\s*(\d{1,2})\s*(?:〆|締切|締め切り|期限|まで)/);
