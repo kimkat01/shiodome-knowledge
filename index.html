@@ -25,6 +25,7 @@
     --hojyokin:#6A1B9A; --hojyokin-bg:#F3E5F5;
     --koteikakaku:#2E7D32; --koteikakaku-bg:#E8F5E9;
     --kasan:#E65100; --kasan-bg:#FFF3E0;
+    --kyufuhi:#00695C; --kyufuhi-bg:#E0F2F1;   /* 2026-12-10：給付費・委託費のバッジ（青緑） */
     --muni:#0D47A1;    --muni-bg:#E3F2FD;
   }
   *{box-sizing:border-box}
@@ -323,6 +324,7 @@
   .t-hojyokin{color:var(--hojyokin); background:var(--hojyokin-bg);}
   .t-koteikakaku{color:var(--koteikakaku); background:var(--koteikakaku-bg);}
   .t-kasan{color:var(--kasan); background:var(--kasan-bg);}
+  .t-kyufuhi{color:var(--kyufuhi); background:var(--kyufuhi-bg);}
   .t-deadline-soon{color:#C62828; background:#FDECEA;}
   .t-deadline-past{color:#90A4AE; background:#ECEFF1;}
   .t-deadline-urgent{color:#C62828; background:#FFEBEE; border:1px solid #E53935; animation:deadlineBlink .9s infinite;}
@@ -485,6 +487,8 @@ html.law-y .kb-logout:hover{background:#e6f2ea;}
 .top-band .tb-left{display:flex; align-items:center; gap:10px; justify-self:start; min-width:0;}
 .top-band .tb-right{display:flex; align-items:center; gap:inherit; justify-self:end;}
 .top-band h1{margin:0 16px; text-align:center;}
+/* 2026-12-10：タイトル「しおどめポータルサイト」をもう少し太く（文字に白い縁を足して太らせる。どのパソコンのフォントでも効く） */
+.top-band h1{font-weight:900; -webkit-text-stroke:0.8px #fff; paint-order:stroke fill; letter-spacing:.07em;}
 .tb-gakuji{height:40px; width:auto; display:block; flex:none;}
 /* HP閲覧数：画像の左に透明な余白（高さの約22%）があるので、その分を詰めて他のボタンと同じ間隔にする */
 .tb-hp{margin-left:-9px;}
@@ -1021,7 +1025,7 @@ function hqChangeMember(){
       <li><b>いいね：</b>♡を押すと「いいね」でき、誰がいいねしたかが投稿の下に表示されます。</li>
       <li><b>ツールを開く：</b>左メニューから各ツール（伝達くん・有給チェッカー・規約・マニュアル・コーポレートブック）へ移動できます。</li>
       <li><b>補助金の締切を見る：</b>右のカレンダーは色で締切の近さを示します（赤＝まもなく／オレンジ＝先の予定／グレー＝終了）。日付にマウスを乗せると内容が表示されます。</li>
-      <li><b>補助金情報：</b>カレンダー下の一覧に、自治体ごとの申請・締切情報がまとまっています。</li>
+      <li><b>補助金情報：</b>カレンダー下の一覧に、自治体ごとの申請・締切情報がまとまっています（補助金のほか、加算・公定価格・給付費・委託費のお知らせも載ります）。</li>
     </ol>
     <button class="guide-close" onclick="closeGuide()">閉じる</button>
   </div>
@@ -1214,6 +1218,13 @@ function isNewPost(p){
   return diff>=0 && diff<FEED_NEW_DAYS;
 }
 function initial(name){ return (name||"?").trim().charAt(0) || "?"; }
+/* 2026-12-10：丸（アバター）の中の文字。本部の投稿・コメントは、名前の有無に関係なく常に「本」にする。
+   それ以外は従来どおり名前の1文字目（名前を出さない投稿は無地のグレー） */
+function isHonbuPost(x){ return !!x && (x.code==="本部" || x.org==="hq"); }
+function avatarHtml(x, anon){
+  if(isHonbuPost(x)) return `<div class="avatar" style="background:${orgColor(x.org||"hq")}">本</div>`;
+  return `<div class="avatar${anon?" anon":""}" style="background:${orgColor(x.org)}">${anon?"":esc(initial(x.name))}</div>`;
+}
 /* 本部アカウントは、他の人の投稿・コメントも削除できる（ダミーは除く） */
 const canModerate = p => !p.demo && FEED_LIVE && isHonbuUser();
 const isMine = p => p.demo ? false : FEED_LIVE ? (!!me().loginId && p.loginId===me().loginId) : (p.code===who.value && p.name===(myname.value.trim()||"名無し"));
@@ -1344,7 +1355,7 @@ function render(){
     const el=document.createElement("div"); el.className="post"+(mine?" mine":""); el.dataset.pid=p.id;
     el.innerHTML=`
       <div class="p-head">
-        <div class="avatar${isAnon(p)?" anon":""}" style="background:${orgColor(p.org)}">${isAnon(p)?"":esc(initial(p.name))}</div>
+        ${avatarHtml(p, isAnon(p))}
         <div><div class="p-name">${isAnon(p)?"":esc(p.name)}</div>
           <div class="p-meta"><span class="badge ${orgClass(p.org)}" title="${esc(gName)}">${esc(p.code)}</span><span class="time">${p.code!=="本部"?esc(gName)+"・":""}${ago(p.ts)}${p.updated&&p.updated-p.ts>60000?"（編集済み）":""}</span>${isNewPost(p)?'<span class="new-tag feed-new">NEW</span>':""}</div></div>
         ${p.topic?`<span class="chip">#${esc(p.topic)}</span>`:""}
@@ -1359,7 +1370,7 @@ function render(){
       ${likeByHtml(p)}
       <div class="comments${openComments.has(String(p.id))?" open":""}" id="c-${esc(p.id)}">
         ${cm.map(c=>`
-          <div class="cmt"><div class="avatar" style="background:${orgColor(c.org)}">${esc(initial(c.name))}</div>
+          <div class="cmt">${avatarHtml(c, false)}
             <div class="cmt-bubble"><div class="cmt-name">${esc(c.name)}<span class="badge ${orgClass(c.org)}">${esc(c.code)}</span>${c.ts?`<span class="cmt-time">${ago(c.ts)}</span>`:""}${FEED_LIVE&&myId&&(c.loginId===myId||isHonbuUser())?`<button class="cmt-del" data-cdel="${esc(c.id)}" title="このコメントを削除">削除</button>`:""}</div>
               <div class="cmt-text">${linkify(esc(c.text))}</div></div></div>`).join("")}
         <div class="cmt-form"><input type="text" placeholder="コメントを書く…" data-cin="${esc(p.id)}"><button data-csend="${esc(p.id)}" disabled>送信</button></div>
@@ -1761,9 +1772,11 @@ function loadHojyokin(){
       if(!list.length){ var mm=hojyokinMuni(); box.innerHTML='<div class="empty-s">📭 現在'+(mm?mm+'の':'')+'お知らせはありません</div>'; return; }
       box.innerHTML = list.map(it=>{
         const t=it.title||"";
-        // 種類判定（優先順：公定価格 ＞ 加算 ＞ 補助金）
+        // 種類判定（優先順：公定価格 ＞ 給付費 ＞ 委託費 ＞ 加算 ＞ 補助金）　※2026-12-10 給付費・委託費を追加
         let kLabel="補助金", kCls="t-hojyokin";
         if(t.indexOf("公定価格")!==-1){ kLabel="公定価格"; kCls="t-koteikakaku"; }
+        else if(t.indexOf("給付費")!==-1){ kLabel="給付費"; kCls="t-kyufuhi"; }
+        else if(t.indexOf("委託費")!==-1){ kLabel="委託費"; kCls="t-kyufuhi"; }
         else if(t.indexOf("加算")!==-1||t.indexOf("処遇改善")!==-1||t.indexOf("キャリアアップ")!==-1){ kLabel="加算"; kCls="t-kasan"; }
         // 締切判定（件名から「◯/◯〆」「◯/◯期限」等を抽出）
         let dTag="";
