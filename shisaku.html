@@ -2947,7 +2947,7 @@ function toggleMenu(open){
 function openRiyo(){
   var f = document.getElementById('riyoFrame');
   // 開くたびに最新を読み込む
-  f.src = 'https://kimkat01.github.io/honbu-dashboard/riyo-jokyo.html?t=' + Date.now();
+  f.src = 'https://kimkat01.github.io/honbu-dashboard/riyo-jokyo.html?portal=1&t=' + Date.now();
   document.getElementById('riyoPop').classList.add('open');
   try{ if(typeof kbLog === 'function') kbLog('利用状況'); }catch(e){}   // 園長が開いたことも記録
 }
