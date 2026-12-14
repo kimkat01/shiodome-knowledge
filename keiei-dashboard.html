@@ -364,6 +364,8 @@ if(PORTAL_BLOCK){
 }
 </script>
 <script src="https://kimkat01.github.io/staff-dashboard/gardens.js"></script>
+<!-- 2026-12-14 月次収支の自動データ（getsuji_build.py が作る keiei-data/auto.js）。ファイルがなければ今までどおり -->
+<script src="keiei-data/auto.js"></script>
 <script>
 // 社会福祉法人雄雅会（園コード Y〜）から開かれたときは緑テーマ（html.law-y）。?garden が無いときは今までどおりの色
 (function(){ try{ var g=(typeof gardenFromUrl==='function')?gardenFromUrl():null;
@@ -1493,6 +1495,24 @@ const YUGA_PARKS=[
          expRows:[['人件費支出',6098434],['事業費支出',800583],['事務費支出',3013205],['支払利息等（サービス活動外費用）',96001]],
          incRows:[['委託費収入',5789227],['利用者等利用料収入',178840],['補助金事業収入',9000],['その他（受取利息・雑収入等）',109450]] } } }},
 ];
+// 2026-12-14 自動化：keiei-data/auto.js（window.KEIEI_AUTO）があれば、その数字で各園の月を上書き・追加する。
+//   同じ月があれば数字だけ置き換え、新しい月なら一つ前の月の説明文（staffNoteなど）を引き継いで先頭に足す。makeDefault の月を最初に表示
+(function(){
+  const A=window.KEIEI_AUTO; if(!A||!A.parks) return;
+  Object.keys(A.parks).forEach(function(id){
+    const p=PARKS.find(function(x){return x.id===id;}); if(!p||!p.v3) return;
+    const months=A.parks[id];
+    Object.keys(months).sort(function(a,b){return (+a.slice(1))-(+b.slice(1));}).forEach(function(key){
+      const d=Object.assign({},months[key]); const mk=d.makeDefault; delete d.makeDefault; delete d._check;
+      const cur=p.v3.months[key];
+      if(cur){ Object.assign(cur,d); }
+      else{ const prev=p.v3.months[p.v3.order[0]]||{};
+        p.v3.months[key]=Object.assign({staffNote:prev.staffNote,byAgeNote:prev.byAgeNote,extraNote:prev.extraNote},d);
+        p.v3.order.unshift(key); }
+      if(mk) p.v3.def=key;
+    });
+  });
+})();
 // hidden:true の園は一覧から外す（データは残したまま）
 for(let i=PARKS.length-1;i>=0;i--){ if(PARKS[i].hidden) PARKS.splice(i,1); }
 // 2026-12-03 本部指示：まだ10月に更新していない園（稲城以降・グレーアウトしていた園）はカードを出さない（データは残したまま）。
@@ -1502,8 +1522,9 @@ for(let i=PARKS.length-1;i>=0;i--){ if(PARKS[i].hidden) PARKS.splice(i,1); }
 // 2026-12-04：カードを出さない園も、ヘッダーの全職員・全園児の合計には入れる（その園のカードの最新月＝order[0]の数字）
 const HIDDEN_FOR_TOTAL=[];
 // ヘッダーの合計の時点（データを更新したらここを書き換える）
-const TOTALS_ASOF='2026.12.7';
+const TOTALS_ASOF=(window.KEIEI_AUTO&&window.KEIEI_AUTO.asof)||'2026.12.7';   // 自動データがあればその日付
 const V3_UPDATED_IDS=['g10','g14','g03','g13','g08','g07','g12','g09','g05','g06','g04','g11'];   // 10月まで更新した園
+(window.KEIEI_AUTO&&window.KEIEI_AUTO.updatedIds||[]).forEach(function(id){ if(!V3_UPDATED_IDS.includes(id)) V3_UPDATED_IDS.push(id); });   // 自動データで収支がそろった園も出す
 const KPI_MODE=(function(){ try{ return new URLSearchParams(location.search).get('kpi')==='1'; }catch(e){ return false; } })();
 if(!KPI_MODE){
   for(let i=PARKS.length-1;i>=0;i--){ if(!V3_UPDATED_IDS.includes(PARKS[i].id)){ if(PARKS[i].v3) HIDDEN_FOR_TOTAL.unshift(PARKS[i]); PARKS.splice(i,1); } }
