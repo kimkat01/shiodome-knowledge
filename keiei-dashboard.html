@@ -1507,7 +1507,11 @@ const YUGA_PARKS=[
       const cur=p.v3.months[key];
       if(cur){ Object.assign(cur,d); }
       else{ const prev=p.v3.months[p.v3.order[0]]||{};
-        p.v3.months[key]=Object.assign({staffNote:prev.staffNote,byAgeNote:prev.byAgeNote,extraNote:prev.extraNote},d);
+        // 在籍（年齢別）や職員の数字がない月（異年齢クラスの園・コドモン取得前）は、一つ前の月の数字をそのまま使う
+        const keep={staffNote:prev.staffNote,byAgeNote:prev.byAgeNote,extraNote:prev.extraNote};
+        ['byAge','enrolled','base','staff','fte','fteNote','staffAll','emp'].forEach(function(k){ if(d[k]==null && prev[k]!=null) keep[k]=prev[k]; });
+        if(d.byAge==null && prev.byAge) keep.byAgeNote=(prev.label||'前の月')+'の在籍です（年齢別の情報がそろうまで）';
+        p.v3.months[key]=Object.assign(keep,d);
         p.v3.order.unshift(key); }
       if(mk) p.v3.def=key;
     });
