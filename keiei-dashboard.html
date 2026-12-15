@@ -329,9 +329,10 @@ document.addEventListener('keydown',e=>{
 (function(){ try{ const b=document.getElementById('notice-ok'); if(b) b.focus(); }catch(e){} })();
 
 // ===== 2026-12-01：ポータルサイトから開いたとき（?portal=1）は中に入れない =====
+// 2026-12-15：試作版ポータル（shisaku.html、&shisaku=1 付き）から開いたときは、お知らせを出さず全園を見せる（自動処理の確認用・一時的）
 // 注意画面を「現在集計中です…」に差し替え、「確認しました」でポータルのトップに戻す（Enter・Escも同じ）。
 // 背景は本物のレポート画面に濃い暗幕をかけた見た目にする（2026-12-01 変更）。本部ダッシュボードからのリンク（?portal なし）は今までどおり
-const PORTAL_BLOCK=(function(){ try{ const q=new URLSearchParams(location.search); return q.get('portal')==='1' && q.get('kpi')!=='1'; }catch(e){ return false; } })();
+const PORTAL_BLOCK=(function(){ try{ const q=new URLSearchParams(location.search); return q.get('portal')==='1' && q.get('kpi')!=='1' && q.get('shisaku')!=='1'; }catch(e){ return false; } })();
 function backToPortalTop(){
   let url='';
   try{ const r=document.referrer||''; if(/kimkat01\.github\.io\/shiodome-knowledge\//.test(r) && !/keiei-dashboard\.html/.test(r)) url=r; }catch(e){}
@@ -1538,7 +1539,7 @@ if(!KPI_MODE){
 // 柴学園のカードを「ふれあいしおどめ保育園」「ふれあいしおどめ保育園八潮」の2園だけにする。
 // 本部ダッシュボードからのリンク（?portal なし）は今までどおり全園。雄雅会版（緑）・採用申請の埋め込み（?kpi=1）は対象外
 const PORTAL_ONLY_IDS=['g10','g14'];
-const FROM_PORTAL=(function(){ try{ const q=new URLSearchParams(location.search); return q.get('portal')==='1' && q.get('kpi')!=='1'; }catch(e){ return false; } })();
+const FROM_PORTAL=(function(){ try{ const q=new URLSearchParams(location.search); return q.get('portal')==='1' && q.get('kpi')!=='1' && q.get('shisaku')!=='1'; }catch(e){ return false; } })();
 if(FROM_PORTAL && !IS_YUGA){
   for(let i=PARKS.length-1;i>=0;i--){ if(!PORTAL_ONLY_IDS.includes(PARKS[i].id)) PARKS.splice(i,1); }
   document.querySelector('.header-sub').textContent = '理事長向け月次概算レポート（2園）';
