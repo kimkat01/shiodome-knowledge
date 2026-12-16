@@ -366,11 +366,8 @@ if(PORTAL_BLOCK){
 </script>
 <script src="https://kimkat01.github.io/staff-dashboard/gardens.js"></script>
 <!-- 2026-12-14 月次収支の自動データ（getsuji_build.py が作る keiei-data/auto.js）。ファイルがなければ今までどおり -->
-<!-- 2026-12-15：自動データは当面「試作版ポータル（&shisaku=1）から開いたときだけ」読む（本部ダッシュボード・本番ポータルには出さない）。
-     本番にも出すときは、下の if の条件を外して常に読むようにする -->
-<script>
-(function(){ try{ if(new URLSearchParams(location.search).get('shisaku')==='1') document.write('<script src="keiei-data/auto.js?v='+Date.now()+'"><\/script>'); }catch(e){} })();
-</script>
+<!-- 2026-12-16：自動データ（keiei-data/auto.js）は、本部ダッシュボード・本番ポータル・試作版のどこから開いても読む（キャッシュよけに時刻を付ける） -->
+<script>document.write('<script src="keiei-data/auto.js?v='+Date.now()+'"><\/script>');</script>
 <script>
 // 社会福祉法人雄雅会（園コード Y〜）から開かれたときは緑テーマ（html.law-y）。?garden が無いときは今までどおりの色
 (function(){ try{ var g=(typeof gardenFromUrl==='function')?gardenFromUrl():null;
