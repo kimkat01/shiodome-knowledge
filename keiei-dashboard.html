@@ -358,10 +358,9 @@ if(PORTAL_BLOCK){
       p.textContent='現在集計中です。収支の資料が揃い次第のアップデートとなりますので、ご了承ください。';
       card.insertBefore(p, document.getElementById('notice-ok'));
     }
-    const b=document.getElementById('notice-ok'); if(b){ b.onclick=backToPortalTop; b.focus(); }
+    // 2026-12-16：お知らせは出したまま、「確認しました」（Enter・Escも同じ）で中に入れるようにした（以前はポータルのトップへ戻していた）
+    const b=document.getElementById('notice-ok'); if(b){ b.focus(); }
   })();
-  // 閉じる処理を「トップへ戻る」に置きかえる（Enter・Escでも中には入れない）
-  closeNotice=backToPortalTop;
 }
 </script>
 <script src="https://kimkat01.github.io/staff-dashboard/gardens.js"></script>
