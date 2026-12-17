@@ -385,7 +385,7 @@ if(PORTAL_BLOCK){
 const PARKS=[
   // 0: ふれあいしおどめ保育園（2026-10-23 先頭へ移動）
   {id:'g10', noKakutei:true, kotei:'15/100', label:'ふれあいしおどめ保育園',       sub:'茨城県守谷市・15/100地域', mult:1.15, capacity:90,
-   staffTotal:32, staffDesc:'正規13・非正規19',age0:3,age1:15,age2:16,age3:18,age4:18,age5:18,hasData:true, peak:{url:'haichi-peak/g10-2026-10.html', day:'10/2'}, ageTable:true, capByAge:[9,12,15,18,18,18], elastic:4, rIncLabel:'教育活動収入',   // 弾力4名＝9月の1歳＋3・2歳＋1（2026-11-28 本部：定員超えは弾力）
+   staffTotal:32, staffDesc:'正規13・非正規19',age0:3,age1:15,age2:16,age3:18,age4:18,age5:18,hasData:true, peak:{url:'haichi-peak/g10-2026-11.html', day:'11/11'}, ageTable:true, capByAge:[9,12,15,18,18,18], elastic:4, rIncLabel:'教育活動収入',   // 弾力4名＝9月の1歳＋3・2歳＋1（2026-11-28 本部：定員超えは弾力）
    // 人件費率（2026-11-28）：6月は資金収支月報R08-06の事業活動収支月報（人件費÷教育活動収入計）。
    //   4・5月（2026-12-01）：LeySer推移表の人件費支出と収入（4月は過年度修正収入225,230円を除く）。4〜5月の合計は事業活動月報と一致
    //   7〜9月は事業活動の月報がないため、LeySer推移表の人件費支出÷（収入−受取利息）で代用
@@ -472,7 +472,7 @@ const PARKS=[
   // 1: ふれあいしおどめ保育園八潮（2026-11-03 2番目へ移動）
   {id:'g11', kotei:'16/100', label:'しおどめ保育園つくば',         sub:'茨城県つくば市・16/100地域', mult:1.10, capacity:90,
    staffTotal:26, staffDesc:'正規17・非正規9',age0:0,age1:14,age2:18,age3:20,age4:20,age5:17,hasData:true,
-   peak:{url:'haichi-peak/g11-2026-10.html', day:'10/2'}, ageTable:true, capByAge:[0,12,18,20,20,20], rIncLabel:'教育活動収入',
+   peak:{url:'haichi-peak/g11-2026-11.html', day:'11/2'}, ageTable:true, capByAge:[0,12,18,20,20,20], rIncLabel:'教育活動収入',
    hasInvoice:true, invoiceIncome:10545140, invoiceMonth:'2026年09月', invoiceUrl:'https://drive.google.com/file/d/1qwo654V_NcHF1bm9GnUomDwfZ3LWHncp/view',
    invoiceRows:{amt0:0, amt12:5786914, amt35:4758226},
    // ★2026-11-29 全面更新（稲城・しおどめの森と同じ形）。年齢別定員は本部提供：1歳12・2歳18・3〜5歳各20＝90名（1歳は弾力で14名）
@@ -661,7 +661,7 @@ const PARKS=[
   // 2: しおどめ保育園 八潮駅北（2026-12-01 ふれあい八潮の右へ移動）
   {id:'g03', kotei:'6/100', label:'しおどめ保育園 八潮駅北',      sub:'埼玉県八潮市・6級地（+6%）', mult:1.06, capacity:70,
    staffTotal:24, staffDesc:'正規15・非正規8・派遣1',age0:4,age1:6,age2:12,age3:16,age4:17,age5:15,hasData:true, ageTable:true, capByAge:[3,6,12,15,17,17], rIncLabel:'教育活動収入',
-   peak:{url:'haichi-peak/g03-2026-10.html', day:'10/9'},
+   peak:{url:'haichi-peak/g03-2026-11.html', day:'11/10'},
    // ★2026-11-29 全面更新（稲城と同じ形）。定員70名（0歳3・1歳6・2歳12・3歳15・4歳17・5歳17、本部提供）
    //   収支：4月＝事業活動収支月報R08-04（施設別p.8〜9）、5月＝月次収支R08-05（施設別p.19〜23）、6月＝R08-06の当月欄。人件費は職員人件費（引当金繰入を除く）。4月の内訳はR08-05の累計−当月（R08-04と一致を確認）。7〜9月は経理待ち
    //   在籍・職員：コドモンから直接取得（統括ID、2026-11-29）。4月だけの後藤さんは園児マスタになく年齢不明のため除外
@@ -790,7 +790,7 @@ const PARKS=[
   // 4: しおどめ保育園 越谷（2026-12-01 三郷中央の右へ移動）
   {id:'g08', label:'しおどめ保育園 越谷',          sub:'埼玉県越谷市・5級地（+10%）', mult:1.10, capacity:19,
    staffTotal:12, staffDesc:'正規7・非正規5',age0:0,age1:10,age2:8,age3:0,age4:0,age5:0,hasData:true, ageTable:true, ageMax:2, capByAge:[0,11,8,0,0,0], rIncLabel:'教育活動収入',
-   peak:{url:'haichi-peak/g08-2026-10.html', day:'10/13'},
+   peak:{url:'haichi-peak/g08-2026-11.html', day:'11/12'},
    // ★2026-11-29 全面更新（春日部と同じ形）。小規模保育・定員は1・2歳合わせて19名（2026-12-17 年齢別定員＝1歳11名・2歳8名、本部提供）
    //   収支：4月＝事業活動収支月報R08-04（施設別p.16〜17）、5月＝月次収支R08-05（施設別p.39〜43）、6月＝R08-06の当月欄。4月の内訳はR08-05の累計−当月（R08-04と一致を確認）。7〜9月は経理待ち
    //   在籍・職員：コドモンから直接取得（統括ID、2026-11-29）。登降園CSVの「3歳児 職員」グループ（職員用の園児アカウント）は除外。10/1入園の大竹さんは含まない
@@ -1528,6 +1528,7 @@ for(let i=PARKS.length-1;i>=0;i--){ if(PARKS[i].hidden) PARKS.splice(i,1); }
 const HIDDEN_FOR_TOTAL=[];
 // ヘッダーの合計の時点（データを更新したらここを書き換える）
 const TOTALS_ASOF=(window.KEIEI_AUTO&&window.KEIEI_AUTO.asof)||'2026.12.7';   // 自動データがあればその日付
+// 2026-12-17：11月に更新した園（g10・g11・g03・g08）は配置人数グラフも11月度（10/16〜11/15、11月の日付）に差し替え（haichi-peak/*-2026-11.html）。10月度版のファイルは残してある
 const V3_UPDATED_IDS=['g10','g14','g03','g13','g08','g07','g12','g09','g05','g06','g04','g11'];   // 10月まで更新した園
 (window.KEIEI_AUTO&&window.KEIEI_AUTO.updatedIds||[]).forEach(function(id){ if(!V3_UPDATED_IDS.includes(id)) V3_UPDATED_IDS.push(id); });   // 自動データで収支がそろった園も出す
 const KPI_MODE=(function(){ try{ return new URLSearchParams(location.search).get('kpi')==='1'; }catch(e){ return false; } })();
