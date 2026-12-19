@@ -1591,6 +1591,52 @@ function actualBlock(p){
 
 // ===== 新カード（v3）=====
 const V3_COEF=1.6, V3_LABOR_TARGET=70;   // 適正上限＝国基準の常勤換算×1.6（2026-11-28 本部指示で1.8→1.6）／人件費率の目安70%
+// ★2026-12-19 本部指示：適正上限を「公定価格上の必要数×V3_KOTEI_COEF」に変更（本部ダッシュボード・本番ポータルから開いたとき）。
+//   試作版ポータル（&shisaku=1）と採用申請の埋め込み（?kpi=1）は比較のため従来どおり「国基準の常勤換算×1.6」。
+//   公定価格の計算：年齢ごとに人数÷配置基準（小数第2位以下切り捨て）→合計を四捨五入＋上乗せ（国基準と公定価格基準の比較_202612.xlsx と同じ）。
+//   加算の状況は各園の給付費請求書から（V3_KOTEI_CFG）。設定のない園は請求書待ちとして国基準のまま表示する。
+//   倍率1.2は比較表の「試しの倍率」。正式な倍率が決まったらここを書き換える
+const V3_KOTEI=(function(){ try{ const q=new URLSearchParams(location.search); return q.get('shisaku')!=='1' && q.get('kpi')!=='1'; }catch(e){ return true; } })();
+const V3_KOTEI_COEF=1.2;
+// type：'hoiku'＝保育所／'shokibo'＝小規模A型。k1＝1歳児配置改善加算。上乗せ（保育所）：kyukei＝休憩保育士（定員90人以下）、hyojun＝保育標準時間、hijokin＝非常勤保育士（稲城市の職員充当表に合わせたもの・全国共通か未確認）、shunin＝主任保育士専任加算
+const V3_KOTEI_CFG={
+  g10:  {type:'hoiku',  k1:false, kyukei:1, hyojun:1, hijokin:1, shunin:1, src:'守谷市 給付費請求書（9月）'},
+  g11:  {type:'hoiku',  k1:true,  kyukei:1, hyojun:1, hijokin:1, shunin:1, src:'つくば市 給付費請求書（9月）'},
+  g14:  {type:'hoiku',  k1:false, kyukei:1, hyojun:1, hijokin:1, shunin:1, src:'八潮市 運営費請求書（10月）'},
+  inagi:{type:'hoiku',  k1:true,  kyukei:0, hyojun:1, hijokin:1, shunin:1, src:'稲城市 運営費請求書・職員充当表（11月）'},
+  g13:  {type:'shokibo',k1:false, hyojun:1, src:'三郷市 委託費請求書（10月）'},
+  g06:  {type:'shokibo',k1:false, hyojun:1, src:'江戸川区 明細（7月）'},
+  g04:  {type:'shokibo',k1:false, hyojun:1, src:'大田区 運営費請求書（7月）'},
+  g09:  {type:'shokibo',k1:true,  hyojun:1, src:'八潮市 運営費請求書（10月）'}
+};
+// 公定価格上の必要数（整数）と内訳。年齢別の在籍がない月・設定のない園は null
+function v3Kotei(p,m){
+  const c=V3_KOTEI_CFG[p.id]; if(!c) return null;
+  let a=null;
+  if(m.byAge){ a=[0,1,2,3,4,5].map(i=>m.byAge[i]||0); }
+  else if(m.byGroup&&!c.k1){ const f=l=>{const r=m.byGroup.find(x=>x[0]===l);return r?r[1]:0;};
+    const y12=f('1・2歳')||(f('1歳')+f('2歳')), y45=f('4・5歳')||(f('4歳')+f('5歳'));
+    a=[f('0歳'),y12,0,f('3歳'),y45,0]; }
+  if(!a) return null;
+  const fl=(n,r)=>Math.floor(n*10/r);   // 0.1人単位の整数（小数第2位以下切り捨て）
+  const parts=[['0歳',a[0],3]];
+  if(c.k1) parts.push(['1歳',a[1],5],['2歳',a[2],6]); else parts.push(['1・2歳',a[1]+a[2],6]);
+  parts.push(['3歳',a[3],15],['4・5歳',a[4]+a[5],25]);
+  const t=parts.reduce((s,[,n,r])=>s+fl(n,r),0), age=Math.round(t/10);
+  const add=c.type==='shokibo'?[['小規模A型',1],['保育標準時間',c.hyojun||0]]
+    :[['休憩保育士',c.kyukei||0],['保育標準時間',c.hyojun||0],['非常勤保育士',c.hijokin||0],['主任保育士専任加算',c.shunin||0]];
+  const need=age+add.reduce((s,x)=>s+x[1],0);
+  return {need,age,sum:t/10,parts:parts.filter(x=>x[1]>0),add:add.filter(x=>x[1]>0),cfg:c};
+}
+// 配置の下限・上限（左右のカード・超過表示で同じ値を使う）
+function v3Std(p,m){
+  const k=V3_KOTEI?v3Kotei(p,m):null;
+  if(k) return {kotei:true,low:k.need,up:Math.round(k.need*V3_KOTEI_COEF*10)/10,k};
+  const f=v3BaseFte(p,m), b=f!=null?f:m.base;
+  return {kotei:false,low:b,up:Math.round(b*V3_COEF*10)/10};
+}
+// 2026-12-19：公定価格基準で開いたときは、ヘッダーの注記に基準の説明を足す
+if(V3_KOTEI){ const v3n=document.getElementById('v3note'); if(v3n) v3n.textContent+=' 配置の適正上限は「公定価格上の必要数×'+V3_KOTEI_COEF+'」です（給付費請求書が届いていない園は国基準×'+V3_COEF+'のまま）。';}
 const V3C=2*Math.PI*40;
 function v3Donut(pct,color,center,mark){
   const dash=(pct==null?0:V3C*Math.min(pct,100)/100).toFixed(1);
@@ -1602,9 +1648,9 @@ function v3Donut(pct,color,center,mark){
    <circle cx="75" cy="58" r="40" fill="none" stroke="${color}" stroke-width="13" stroke-dasharray="${dash} ${V3C.toFixed(1)}" transform="rotate(-90 75 58)"/>
    ${tick}<text x="75" y="64" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">${center}</text></svg>`;
 }
-function v3Judge(v,base,upIn){ const up=upIn!=null?upIn:Math.round(base*V3_COEF*10)/10;   // upIn＝上限を外から渡すとき（常勤換算の上限）
-  return v<base?['var(--c-ng)','国基準を下回る']:v<=up?['var(--c-labor)','適正範囲内']:['var(--c-over)',`適正を${Math.round((v-up)*10)/10}名超え`]; }
-function v3Scale(m){ if(m.base==null) return 30; const up=m.base*V3_COEF; return Math.max(up>=10?30:10, Math.ceil(Math.max(up, m.staff||0, m.fte||0)*1.1/10)*10); }
+function v3Judge(v,base,upIn,lowLab){ const up=upIn!=null?upIn:Math.round(base*V3_COEF*10)/10;   // upIn＝上限を外から渡すとき（常勤換算の上限）／lowLab＝下限の名前（2026-12-19）
+  return v<base?['var(--c-ng)',(lowLab||'国基準')+'を下回る']:v<=up?['var(--c-labor)','適正範囲内']:['var(--c-over)',`適正を${Math.round((v-up)*10)/10}名超え`]; }
+function v3Scale(p,m){ if(m.base==null) return 30; const up=v3Up(p,m); return Math.max(up>=10?30:10, Math.ceil(Math.max(up, m.staff||0, m.fte||0)*1.1/10)*10); }
 function v3Columns(v,base,label,max){
   max=max||30;
   const up=Math.round(base*V3_COEF*10)/10, Y0=105, K=90/max, none=(v==null), [col]=none?['']:v3Judge(v,base);
@@ -1648,7 +1694,7 @@ function v3AgeTable(p,m){
     <tr class="tot"><td>計</td><td>${p.capacity||'—'}${p.elastic?'<span style="font-size:10px">＋弾力'+p.elastic+'</span>':''}</td><td>${n(tot)}</td></tr></table>${note?`<div class="kf l">${note}</div>`:''}`;
 }
 // ===== 配置カード（2026-11-27 本部指示：左＝園の配置（保育士・常勤換算）、右＝国基準） =====
-const v3Jline=(lab,v,base,up)=>{ if(v==null) return `${lab}：勤務実績待ち`; const [c,t]=v3Judge(v,base,up);
+const v3Jline=(lab,v,base,up,lowLab)=>{ if(v==null) return `${lab}：勤務実績待ち`; const [c,t]=v3Judge(v,base,up,lowLab);
   return `<span style="color:${c==='var(--c-labor)'?'var(--ink)':c}">${lab}：${t}</span>`; };
 function v3StaffSvg(staff,fte,base,max,upIn){
   max=max||30; const up=upIn!=null?upIn:Math.round(base*V3_COEF*10)/10, Y0=105, K=90/max, yB=Y0-base*K, yU=Y0-up*K;
@@ -1674,8 +1720,8 @@ function v3Over(p,m){
   return v>0?`<div class="kover"><small style="font-size:14px;font-weight:700;margin-right:4px">${lab}</small>${v}名プラス<span>${lab}が目安（${up}名）より多めです</span></div>`:'';
 }
 // 適正上限：国基準の常勤換算（年齢ごとに小数）があればその×V3_COEF（1.6）、なければ国基準（人数）×V3_COEF。左右のカードで同じ値を使う
-function v3Low(p,m){ const f=v3BaseFte(p,m); return f!=null?f:m.base; }   // 下限（国基準）。常勤換算があればそちら
-function v3Up(p,m){ const f=v3BaseFte(p,m); return Math.round((f!=null?f:m.base)*V3_COEF*10)/10; }
+function v3Low(p,m){ return v3Std(p,m).low; }   // 2026-12-19：公定価格基準のときは公定価格上の必要数   // 下限（国基準）。常勤換算があればそちら
+function v3Up(p,m){ return v3Std(p,m).up; }
 // 国基準の常勤換算（2026-11-27 本部指示）：年齢ごとに「人数÷配置基準」を小数第1位まで（第2位以下は切り捨て）出して合計する。
 //   年齢別の在籍があれば1歳・2歳、4歳・5歳も別々に計算。まとめた人数しかない園はまとめて計算。小規模保育A型は＋1
 function v3BaseFte(p,m){
@@ -1701,10 +1747,10 @@ function v3Peak(url){
   }
   ov.querySelector('iframe').src=url; ov.style.display='flex';
 }
-function v3BaseSvg(base,max,bf){
-  if(bf!=null) base=bf;   // 灰色＝国基準の常勤換算
-  // bf＝国基準の常勤換算（年齢ごとに小数で計算した必要人数）。あれば緑の幅と点線を bf×V3_COEF にする
-  max=max||30; const up=Math.round((bf!=null?bf:base)*V3_COEF*10)/10, Y0=105, K=90/max, yB=Y0-base*K, yU=Y0-up*K;
+function v3BaseSvg(base,max,bf,upIn,lab){
+  if(bf!=null) base=bf;   // 灰色＝国基準の常勤換算（公定価格基準のときは公定価格上の必要数）
+  // bf＝国基準の常勤換算（年齢ごとに小数で計算した必要人数）。あれば緑の幅と点線を bf×V3_COEF にする。upIn＝上限を外から渡すとき（2026-12-19）
+  max=max||30; const up=upIn!=null?upIn:Math.round((bf!=null?bf:base)*V3_COEF*10)/10, Y0=105, K=90/max, yB=Y0-base*K, yU=Y0-up*K;
   return `<svg viewBox="0 0 150 128" width="100%" role="img" aria-label="国基準と適正上限">
    <line x1="20" y1="15" x2="140" y2="15" stroke="var(--s2)"/><line x1="20" y1="105" x2="140" y2="105" stroke="var(--line)"/>
    <text x="16" y="107.5" text-anchor="end" font-size="7" fill="var(--ink)">0</text>
@@ -1713,7 +1759,7 @@ function v3BaseSvg(base,max,bf){
    ${base*K>=16?`<text x="80" y="${yB+15}" text-anchor="middle" font-size="12" fill="#fff">${base}</text>`:`<text x="106" y="${(yB+Y0)/2+4}" text-anchor="start" font-size="12" fill="var(--ink)">${base}</text>`}
    <line x1="20" y1="${yU}" x2="140" y2="${yU}" stroke="var(--c-mark)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="18" y="${yU+2.5}" text-anchor="end" font-size="7" fill="var(--ink)">適正</text>
    <text x="80" y="${yU-4}" text-anchor="middle" font-size="12" fill="var(--ink)">${up}</text>
-   <text x="80" y="119" text-anchor="middle" font-size="8" fill="var(--ink)">国基準</text></svg>`;
+   <text x="80" y="119" text-anchor="middle" font-size="8" fill="var(--ink)">${lab||'国基準'}</text></svg>`;
 }
 // 国基準の内訳（新基準：0歳3:1・1・2歳6:1・3歳15:1・4・5歳25:1）。在籍の年齢別から計算し、m.base と一致するときだけ出す
 function v3BaseBreak(p,m){
@@ -1729,6 +1775,21 @@ function v3BaseBreak(p,m){
   if(sum!==m.base) return (m.staffNote&&/小規模A型/.test(m.staffNote)?'小規模保育A型の＋1名を含む<br>':'')+tail;
   const bf=v3BaseFte(p,m);
   return parts.map(([l,n,r])=>`${l} ${n}名→${r}名`).join('　')+(bf!=null?`<br>国基準の常勤換算 ${bf.toFixed(1)}名 ×${V3_COEF}＝${Math.round(bf*V3_COEF*10)/10}名`:'')+'<br>'+tail.replace('適正上限（国基準×'+V3_COEF+'）','適正上限（常勤換算）');
+}
+// 公定価格の内訳（2026-12-19）
+function v3KoteiBreak(p,m){
+  const S=v3Std(p,m);
+  if(!S.kotei){
+    const why=V3_KOTEI_CFG[p.id]?'この月は年齢別の在籍がないため':'給付費請求書（加算の状況）がまだ届いていないため';
+    return `<span style="color:var(--c-over)">公定価格の必要数は、${why}国基準で表示しています</span><br>`+v3BaseBreak(p,m);
+  }
+  const k=S.k, f=x=>x.toFixed(1);
+  return k.parts.map(([l,n,r])=>`${l} ${n}名÷${r}＝${f(Math.floor(n*10/r)/10)}`).join('　')
+    +`<br>年齢別の合計 ${f(k.sum)}→四捨五入 ${k.age}名`
+    +(k.add.length?'＋'+k.add.map(([l,n])=>`${l}${n}`).join('・'):'')+`＝${k.need}名`
+    +`<br>公定価格の必要数 ${k.need}名 ×${V3_KOTEI_COEF}＝${S.up}名`
+    +`<br>黒の点線＝適正上限（公定価格×${V3_KOTEI_COEF}）`
+    +`<br>加算の状況：${k.cfg.src}${k.cfg.k1?'・1歳児配置改善加算あり（1歳5:1）':''}`;
 }
 // ★2026-12-01 本部指示：月次収支は単月ではなく「4月からの累計」で出す。
 //   m.cum（LeySer等の累計の表から直接）があればそれを使い、なければ 4月（mi:0）〜表示月（m.mi）の各月を足し合わせる。
@@ -1793,7 +1854,7 @@ function v3Body(p,key){
   const avg=rep&&V3_RATE_MODE==='avg'&&p.rMonthly&&m.mi!=null;
   const sumTo=(a,n)=>a.slice(0,n+1).reduce((x,y)=>x+y,0);
   const an=avg?m.mi:0;   // 累計の最終月＝表示している月（2026-11-27 本部指示：4月からの累計で毎月出す）
-  const lab=conf?(avg?sumTo(p.rMonthly.L,an)/sumTo(p.rMonthly.I,an)*100:rep?m.rLabor/m.rIncome*100:(m.labor-(m.bonus||0))/m.income*100):(m.rateCum!=null?m.rateCum:null), mx=v3Scale(m);   // rateCum＝月ごとの収支はないが累計の人件費率だけ分かる月（2026-12-01 八潮駅北）
+  const lab=conf?(avg?sumTo(p.rMonthly.L,an)/sumTo(p.rMonthly.I,an)*100:rep?m.rLabor/m.rIncome*100:(m.labor-(m.bonus||0))/m.income*100):(m.rateCum!=null?m.rateCum:null), mx=v3Scale(p,m);   // rateCum＝月ごとの収支はないが累計の人件費率だけ分かる月（2026-12-01 八潮駅北）
   // 採用申請へ渡す数字（2026-11-28）：?kpi=1 で開いたとき、この4つの指標の値を親画面へ送る
   window.V3_LAST={month:m.label,tag:m.tag||'',capPct:capPct==null?null:Math.round(capPct),enrolled:m.enrolled==null?null:m.enrolled,capacity:p.capacity||null,elastic:p.elastic||0,
     labor:lab==null?null:Math.round(lab*10)/10,laborTarget:V3_LABOR_TARGET,staff:m.staff==null?null:m.staff,fte:m.fte==null?null:m.fte,
@@ -1813,14 +1874,23 @@ function v3Body(p,key){
      <div class="kr"><span>常勤換算</span><b>${m.fte==null?'—':m.fte+'名'}</b></div></div>
      <div>${v3Over(p,m)}</div>
      <div>${m.base==null?v3Wait('職員一覧待ち'):v3StaffSvg(m.staff,m.fte,v3Low(p,m),mx,v3Up(p,m))}</div>
-     <div>${m.base==null?'':`<div class="kf l" style="font-weight:700">${v3Jline('常勤換算',m.fte,v3Low(p,m),v3Up(p,m))}</div>`}
+     <div>${m.base==null?'':`<div class="kf l" style="font-weight:700">${v3Jline('常勤換算',m.fte,v3Low(p,m),v3Up(p,m),v3Std(p,m).kotei?'公定価格の必要数':'国基準')}</div>`}
      <div class="kf l">保育士：${m.staffNote||'園長・調理・事務を除く'}<br>常勤換算：${m.fteNote}${m.extraNote?'<br>'+m.extraNote:''}</div></div></div>
-   <div class="kb"><div class="kh"><span class="sm">国基準</span></div>
+   ${(()=>{ if(!V3_KOTEI) return `<div class="kb"><div class="kh"><span class="sm">国基準</span></div>
      <div><div class="kr"><span>国基準</span><b>${m.base==null?'—':m.base+'名'}</b></div>
      ${(()=>{const f=v3BaseFte(p,m);return f==null?'':`<div class="kr"><span>国基準の常勤換算</span><b>${f.toFixed(1)}名</b></div>`;})()}<div class="kr"><span>適正常勤換算</span><b>${v3Up(p,m).toFixed(1)}名</b></div></div>
      <div></div>
      <div>${m.base==null?v3Wait('職員一覧待ち'):v3BaseSvg(m.base,mx,v3BaseFte(p,m))}</div>
-     <div>${m.base==null?'':`<div class="kf l">${v3BaseBreak(p,m)}</div>`}</div></div>
+     <div>${m.base==null?'':`<div class="kf l">${v3BaseBreak(p,m)}</div>`}</div></div>`;
+     // 2026-12-19：公定価格基準（本部ダッシュボード・本番ポータル）。国基準は参考として小さく残す
+     const S=v3Std(p,m), bf=v3BaseFte(p,m);
+     return `<div class="kb"><div class="kh"><span class="sm">${S.kotei?'公定価格基準':'国基準'}</span></div>
+     <div>${S.kotei?`<div class="kr"><span>公定価格上の必要数</span><b>${S.low}名</b></div>`:''}
+     <div class="kr"${S.kotei?' style="opacity:.6"':''}><span>国基準${S.kotei?'（参考）':''}</span><b>${m.base==null?'—':m.base+'名'}</b></div>
+     ${bf==null?'':`<div class="kr"${S.kotei?' style="opacity:.6"':''}><span>国基準の常勤換算${S.kotei?'（参考）':''}</span><b>${bf.toFixed(1)}名</b></div>`}<div class="kr"><span>適正常勤換算</span><b>${m.base==null?'—':S.up.toFixed(1)+'名'}</b></div></div>
+     <div></div>
+     <div>${m.base==null?v3Wait('職員一覧待ち'):v3BaseSvg(S.low,mx,null,S.up,S.kotei?'公定価格':'国基準')}</div>
+     <div>${m.base==null?'':`<div class="kf l">${v3KoteiBreak(p,m)}</div>`}</div></div>`; })()}
    </div>
    ${p.peak?`<button type="button" class="kpeak" style="grid-column:1/-1" onclick="v3Peak('${p.peak.url}?d=${encodeURIComponent(p.peak.day||'')}')">配置人数グラフを見る（${p.peak.day}）</button>`:''}
   </div><div class="klg">${m.staffAll}</div>${m.emp?`<div class="klg">${m.emp}</div>`:''}`;   // 2026-12-04：全職員の下に「正規◯人、パート◯人」
