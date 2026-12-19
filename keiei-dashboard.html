@@ -1882,12 +1882,12 @@ function v3Body(p,key){
      <div></div>
      <div>${m.base==null?v3Wait('職員一覧待ち'):v3BaseSvg(m.base,mx,v3BaseFte(p,m))}</div>
      <div>${m.base==null?'':`<div class="kf l">${v3BaseBreak(p,m)}</div>`}</div></div>`;
-     // 2026-12-19：公定価格基準（本部ダッシュボード・本番ポータル）。国基準は参考として小さく残す
+     // 2026-12-19：公定価格基準（本部ダッシュボード・本番ポータル）。国基準・国基準の常勤換算の行は出さない（請求書待ちで国基準表示の園だけ出す）
      const S=v3Std(p,m), bf=v3BaseFte(p,m);
      return `<div class="kb"><div class="kh"><span class="sm">${S.kotei?'公定価格基準':'国基準'}</span></div>
      <div>${S.kotei?`<div class="kr"><span>公定価格上の必要数</span><b>${S.low}名</b></div>`:''}
-     <div class="kr"${S.kotei?' style="opacity:.6"':''}><span>国基準${S.kotei?'（参考）':''}</span><b>${m.base==null?'—':m.base+'名'}</b></div>
-     ${bf==null?'':`<div class="kr"${S.kotei?' style="opacity:.6"':''}><span>国基準の常勤換算${S.kotei?'（参考）':''}</span><b>${bf.toFixed(1)}名</b></div>`}<div class="kr"><span>適正常勤換算</span><b>${m.base==null?'—':S.up.toFixed(1)+'名'}</b></div></div>
+     ${S.kotei?'':`<div class="kr"><span>国基準</span><b>${m.base==null?'—':m.base+'名'}</b></div>
+     ${bf==null?'':`<div class="kr"><span>国基準の常勤換算</span><b>${bf.toFixed(1)}名</b></div>`}`}<div class="kr"><span>適正常勤換算</span><b>${m.base==null?'—':S.up.toFixed(1)+'名'}</b></div></div>
      <div></div>
      <div>${m.base==null?v3Wait('職員一覧待ち'):v3BaseSvg(S.low,mx,null,S.up,S.kotei?'公定価格':'国基準')}</div>
      <div>${m.base==null?'':`<div class="kf l">${v3KoteiBreak(p,m)}</div>`}</div></div>`; })()}
