@@ -1611,7 +1611,16 @@ const V3_KOTEI_CFG={
   g13:  {type:'shokibo',k1:false, hyojun:1, src:'三郷市 委託費請求書（10月）'},
   g06:  {type:'shokibo',k1:false, hyojun:1, src:'江戸川区 明細（7月）'},
   g04:  {type:'shokibo',k1:false, hyojun:1, src:'大田区 運営費請求書（7月）'},
-  g09:  {type:'shokibo',k1:true,  hyojun:1, src:'八潮市 運営費請求書（10月）'}
+  g09:  {type:'shokibo',k1:true,  hyojun:1, src:'八潮市 運営費請求書（10月）'},
+  // 2026-12-21：給付費請求書がまだない園は「試算」（est）。保育所は主任保育士専任加算あり・1歳児配置改善加算なし、小規模A型は1歳児配置改善加算なしと仮定。請求書が届いたら上の形に置き換える
+  g03:  {type:'hoiku',  k1:false, kyukei:1, hyojun:1, hijokin:1, shunin:1, est:true},
+  y01:  {type:'hoiku',  k1:false, kyukei:1, hyojun:1, hijokin:1, shunin:1, est:true},
+  y02:  {type:'hoiku',  k1:false, kyukei:1, hyojun:1, hijokin:1, shunin:1, est:true},
+  y03:  {type:'hoiku',  k1:false, kyukei:1, hyojun:1, hijokin:1, shunin:1, est:true},
+  g08:  {type:'shokibo',k1:false, hyojun:1, est:true},
+  g07:  {type:'shokibo',k1:false, hyojun:1, est:true},
+  g12:  {type:'shokibo',k1:false, hyojun:1, est:true},
+  g05:  {type:'shokibo',k1:false, hyojun:1, est:true}
 };
 // 公定価格上の必要数（整数）と内訳。年齢別の在籍がない月・設定のない園は null
 function v3Kotei(p,m){
@@ -1640,7 +1649,7 @@ function v3Std(p,m){
   return {kotei:false,low:b,up:Math.round(b*V3_COEF*10)/10};
 }
 // 2026-12-19：公定価格基準で開いたときは、ヘッダーの注記に基準の説明を足す
-if(V3_KOTEI){ const v3n=document.getElementById('v3note'); if(v3n) v3n.textContent+=' 配置の適正上限は「公定価格上の必要数×'+V3_KOTEI_COEF+'」です（給付費請求書が届いていない園は国基準×'+V3_COEF+'のまま）。';}
+if(V3_KOTEI){ const v3n=document.getElementById('v3note'); if(v3n) v3n.textContent+=' 配置の適正上限は「公定価格上の必要数×'+V3_KOTEI_COEF+'」です（給付費請求書が届いていない園は試算）。';}
 const V3C=2*Math.PI*40;
 function v3Donut(pct,color,center,mark){
   const dash=(pct==null?0:V3C*Math.min(pct,100)/100).toFixed(1);
@@ -1784,7 +1793,7 @@ function v3BaseBreak(p,m){
 function v3KoteiBreak(p,m){
   const S=v3Std(p,m);
   if(!S.kotei){
-    const why=V3_KOTEI_CFG[p.id]?'この月は年齢別の在籍がないため':'給付費請求書（加算の状況）がまだ届いていないため';
+    const why=V3_KOTEI_CFG[p.id]?'この月は年齢別の在籍がないため':'給付費請求書（加算の状況）がまだ届いていないため';   // 2026-12-21 以降、請求書のない園も試算するので、ここに来るのは年齢別の在籍がない月だけ
     return `<span style="color:var(--c-over)">公定価格の必要数は、${why}国基準で表示しています</span><br>`+v3BaseBreak(p,m);
   }
   const k=S.k, f=x=>x.toFixed(1);
@@ -1793,7 +1802,8 @@ function v3KoteiBreak(p,m){
     +(k.add.length?'＋'+k.add.map(([l,n])=>`${l}${n}`).join('・'):'')+`＝${k.need}名`
     +`<br>公定価格の必要数 ${k.need}名 ×${V3_KOTEI_COEF}＝${S.up}名`
     +`<br>黒の点線＝適正上限（公定価格×${V3_KOTEI_COEF}）`
-    +`<br>加算の状況：${k.cfg.src}${k.cfg.k1?'・1歳児配置改善加算あり（1歳5:1）':''}`;
+    +(k.cfg.est?`<br><span style="color:var(--c-over)">給付費請求書がまだないため試算です（${k.cfg.type==='hoiku'?'主任保育士専任加算あり・':''}1歳児配置改善加算なしと仮定）</span>`
+       :`<br>加算の状況：${k.cfg.src}${k.cfg.k1?'・1歳児配置改善加算あり（1歳5:1）':''}`);
 }
 // ★2026-12-01 本部指示：月次収支は単月ではなく「4月からの累計」で出す。
 //   m.cum（LeySer等の累計の表から直接）があればそれを使い、なければ 4月（mi:0）〜表示月（m.mi）の各月を足し合わせる。
@@ -1894,7 +1904,7 @@ function v3Body(p,key){
      <div>${m.base==null?'':`<div class="kf l">${v3BaseBreak(p,m)}</div>`}</div></div>`;
      // 2026-12-19：公定価格基準（本部ダッシュボード・本番ポータル）。国基準・国基準の常勤換算の行は出さない（請求書待ちで国基準表示の園だけ出す）
      const S=v3Std(p,m), bf=v3BaseFte(p,m);
-     return `<div class="kb"><div class="kh"><span class="sm">${S.kotei?'公定価格基準':'国基準'}</span></div>
+     return `<div class="kb"><div class="kh"><span class="sm">${S.kotei?(S.k.cfg.est?'公定価格基準（試算）':'公定価格基準'):'国基準'}</span></div>
      <div>${S.kotei?`<div class="kr"><span>公定価格上の必要数</span><b>${S.low}名</b></div>`:''}
      ${S.kotei?'':`<div class="kr"><span>国基準</span><b>${m.base==null?'—':m.base+'名'}</b></div>
      ${bf==null?'':`<div class="kr"><span>国基準の常勤換算</span><b>${bf.toFixed(1)}名</b></div>`}`}<div class="kr"><span>適正常勤換算</span><b>${m.base==null?'—':S.up.toFixed(1)+'名'}</b></div></div>
