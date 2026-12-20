@@ -460,9 +460,7 @@ window.KEIEI_AUTO = {
     ],
     "enrolled": 90,
     "base": 10,
-    "makeDefault": true,
-    "fteOld": 17.9,
-    "fteNoteOld": "常勤17名×1.0＋短時間2名の144.0h÷168（11月度（10/16〜11/15）勤務実績。平日20日のため、常勤は「120時間以上」か「6時間以上が20日以上」で判定）"
+    "makeDefault": true
    }
   }
  },
