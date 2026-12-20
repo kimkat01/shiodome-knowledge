@@ -1598,6 +1598,10 @@ const V3_COEF=1.6, V3_LABOR_TARGET=70;   // 適正上限＝国基準の常勤換
 //   倍率1.2は比較表の「試しの倍率」。正式な倍率が決まったらここを書き換える
 const V3_KOTEI=(function(){ try{ const q=new URLSearchParams(location.search); return q.get('shisaku')!=='1' && q.get('kpi')!=='1'; }catch(e){ return true; } })();
 const V3_KOTEI_COEF=1.2;
+// 2026-12-20：常勤換算のルールを国の通知どおりに変更（常勤＝就業規則の常勤時間（8時間×平日数）以上 または 6時間以上が20日以上。短時間は÷就業規則の常勤時間）。
+//   根拠：こども家庭庁成育局長通知「保育所等における常勤保育士及び短時間保育士の定義について」（令和5年4月21日 こ成保21）。
+//   旧ルール（120時間以上で常勤・÷168）のまま残っている月は、カードに次の注意書きを出す
+const V3_OLD_RULE='<br><span style="color:var(--c-over)">※この月の常勤換算は旧ルール（月120時間以上で常勤・短時間は÷168）の数字です。国の通知どおりの計算（常勤＝就業規則の常勤時間以上または6時間以上が20日以上）は、勤務実績がそろい次第やり直します</span>';
 // type：'hoiku'＝保育所／'shokibo'＝小規模A型。k1＝1歳児配置改善加算。上乗せ（保育所）：kyukei＝休憩保育士（定員90人以下）、hyojun＝保育標準時間、hijokin＝非常勤保育士（稲城市の職員充当表に合わせたもの・全国共通か未確認）、shunin＝主任保育士専任加算
 const V3_KOTEI_CFG={
   g10:  {type:'hoiku',  k1:false, kyukei:1, hyojun:1, hijokin:1, shunin:1, src:'守谷市 給付費請求書（9月）'},
@@ -1822,7 +1826,8 @@ function v3Cum(p,key){
   return {from:0,to:m.mi,income:sum('income'),labor:sum('labor'),admin:sum('admin'),interest:sum('interest'),bonus:sum('bonus'),expRows,incRows:inc,src:m.src};
 }
 function v3Body(p,key){
-  const m=p.v3.months[key], conf=m.kind==='k';
+  // 2026-12-20：常勤換算を国の通知どおりに計算し直した月は fteOld（旧ルールの数字）を持つ。試作版（&shisaku=1）は比較のため旧ルールの数字を出す
+  const m0=p.v3.months[key], m=(!V3_KOTEI&&m0.fteOld!=null&&!KPI_MODE)?Object.assign({},m0,{fte:m0.fteOld,fteNote:m0.fteNoteOld}):m0, conf=m.kind==='k';
   const rep=conf&&m.rLabor!=null&&m.rIncome;   // 報告書と同じ人件費率の計算をする月か
   // 弾力運用（p.elastic＝弾力で受け入れてよい人数）がある園は、定員＋弾力を100%として充足度を出す（2026-10 本部指示）
   const capPct=(p.capacity&&m.enrolled!=null)?m.enrolled/(p.capacity+(p.elastic||0))*100:null;
@@ -1875,7 +1880,7 @@ function v3Body(p,key){
      <div>${v3Over(p,m)}</div>
      <div>${m.base==null?v3Wait('職員一覧待ち'):v3StaffSvg(m.staff,m.fte,v3Low(p,m),mx,v3Up(p,m))}</div>
      <div>${m.base==null?'':`<div class="kf l" style="font-weight:700">${v3Jline('常勤換算',m.fte,v3Low(p,m),v3Up(p,m),v3Std(p,m).kotei?'公定価格の必要数':'国基準')}</div>`}
-     <div class="kf l">保育士：${m.staffNote||'園長・調理・事務を除く'}<br>常勤換算：${m.fteNote}${m.extraNote?'<br>'+m.extraNote:''}</div></div></div>
+     <div class="kf l">保育士：${m.staffNote||'園長・調理・事務を除く'}<br>常勤換算：${m.fteNote}${(V3_KOTEI&&m.fte!=null&&!/こ成保21/.test(m.fteNote||''))?V3_OLD_RULE:''}${m.extraNote?'<br>'+m.extraNote:''}</div></div></div>
    ${(()=>{ if(!V3_KOTEI) return `<div class="kb"><div class="kh"><span class="sm">国基準</span></div>
      <div><div class="kr"><span>国基準</span><b>${m.base==null?'—':m.base+'名'}</b></div>
      ${(()=>{const f=v3BaseFte(p,m);return f==null?'':`<div class="kr"><span>国基準の常勤換算</span><b>${f.toFixed(1)}名</b></div>`;})()}<div class="kr"><span>適正常勤換算</span><b>${v3Up(p,m).toFixed(1)}名</b></div></div>
