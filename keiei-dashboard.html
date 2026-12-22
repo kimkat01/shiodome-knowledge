@@ -358,7 +358,13 @@ if(PORTAL_BLOCK){
       p.textContent='現在集計中です。収支の資料が揃い次第のアップデートとなりますので、ご了承ください。';
       card.insertBefore(p, document.getElementById('notice-ok'));
     }
-    // 2026-12-16：お知らせは出したまま、「確認しました」（Enter・Escも同じ）で中に入れるようにした（以前はポータルのトップへ戻していた）
+    // 2026-12-22 本部指示：本番ポータルからは中を見られないようにした。「確認しました」（Enter・Escも同じ）で、このタブを閉じるかポータルのトップへ戻る
+    //   （2026-12-16〜12-21は「確認しました」で中に入れた。また見せるときは、下の closeNotice・style・inert の5行を消す）
+    closeNotice=backToPortalTop;
+    const st=document.createElement('style');   // 後ろの数字が読めないようにぼかす。印刷でも出さない
+    st.textContent='.header,.main{filter:blur(9px);pointer-events:none;user-select:none}html,body{overflow:hidden!important}@media print{.header,.main{display:none!important}}';
+    document.head.appendChild(st);
+    document.querySelectorAll('.header,.main').forEach(e=>{ e.inert=true; });
     const b=document.getElementById('notice-ok'); if(b){ b.focus(); }
   })();
 }
