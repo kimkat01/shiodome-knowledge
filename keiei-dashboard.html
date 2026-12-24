@@ -1637,6 +1637,12 @@ function v3RateHtml(p,m,mn,S){
 //   根拠：こども家庭庁成育局長通知「保育所等における常勤保育士及び短時間保育士の定義について」（令和5年4月21日 こ成保21）。常勤の月の時間は160時間、有給休暇は勤務とみなす（2026-12-20 本部判断）。
 //   旧ルール（120時間以上で常勤・÷168）のまま残っている月は、カードに次の注意書きを出す
 const V3_OLD_RULE='<br><span style="color:var(--c-over)">※この月の常勤換算は旧ルール（月120時間以上で常勤・短時間は÷168）の数字です。国の通知どおりの計算（有給休暇を含めて月160時間以上、または6時間以上が20日以上を常勤。短時間は÷160）は、勤務実績がそろい次第やり直します</span>';
+// 1.3倍の根拠（2026-12-24 本部指示で表示）。こども家庭庁「令和6年度 幼稚園・保育所・認定こども園等の経営実態調査 集計結果（確定値）」私立・常勤換算
+//   保育所の保育士：公定価格基準11.8人→実際15.4人（5・20ページ、2,230施設）／小規模A型：4.9人→5.9人（5・24ページ、664施設）。職員配置は令和6年3月末日時点
+const V3_KOTEI_SRC='<a href="https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/8500e055-e69e-4436-8bbd-3c8bd78b4f10/d2df5197/20250801_councils_shingikai_kodomo_kosodate_8500e055_15.pdf" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">こども家庭庁「令和6年度 経営実態調査（確定値）」</a>';
+const v3KoteiWhy=type=>`<div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--line)"><b>${V3_KOTEI_COEF}倍の根拠（全国平均）</b><br>私立保育所の保育士は、公定価格の基準11.8人に対して実際の配置が平均15.4人<br>15.4÷11.8＝約1.3倍`
+  +(type==='shokibo'?'<br>※小規模A型だけの平均は約1.2倍（4.9人→5.9人）。この園にも、法人の目安として保育所の1.3倍を使っています':'')
+  +`<br>出典：${V3_KOTEI_SRC}${type==='shokibo'?'5・20・24':'5・20'}ページ（令和6年3月末時点・常勤換算）<br>※国が定めた上限ではなく、全国平均を目安にしたものです</div>`;
 // type：'hoiku'＝保育所／'shokibo'＝小規模A型。k1＝1歳児配置改善加算。上乗せ（保育所）：kyukei＝休憩保育士（定員90人以下）、hyojun＝保育標準時間、hijokin＝非常勤保育士（稲城市の職員充当表に合わせたもの・全国共通か未確認）、shunin＝主任保育士専任加算
 const V3_KOTEI_CFG={
   g10:  {type:'hoiku',  k1:false, kyukei:1, hyojun:1, hijokin:1, shunin:1, src:'守谷市 給付費請求書（9月）'},
@@ -1684,7 +1690,7 @@ function v3Std(p,m){
   return {kotei:false,low:b,up:Math.round(b*V3_COEF*10)/10};
 }
 // 2026-12-19：公定価格基準で開いたときは、ヘッダーの注記に基準の説明を足す
-if(V3_KOTEI){ const v3n=document.getElementById('v3note'); if(v3n) v3n.textContent+=' 配置の適正上限は「公定価格上の必要数×'+V3_KOTEI_COEF+'」です（給付費請求書が届いていない園は試算）。';}
+if(V3_KOTEI){ const v3n=document.getElementById('v3note'); if(v3n) v3n.textContent+=' 配置の適正上限は「公定価格上の必要数×'+V3_KOTEI_COEF+'」です（給付費請求書が届いていない園は試算）。1.3倍は全国の私立保育所の平均（公定価格の基準11.8人に対し実際15.4人）で、出典はこども家庭庁「令和6年度 経営実態調査（確定値）」5・20ページです。';}
 const V3C=2*Math.PI*40;
 function v3Donut(pct,color,center,mark){
   const dash=(pct==null?0:V3C*Math.min(pct,100)/100).toFixed(1);
@@ -1838,7 +1844,8 @@ function v3KoteiBreak(p,m){
     +`<br>公定価格の必要数 ${k.need}名 ×${V3_KOTEI_COEF}＝${S.up}名`
     +`<br>黒の点線＝適正上限（公定価格×${V3_KOTEI_COEF}）`
     +(k.cfg.est?`<br><span style="color:var(--c-over)">給付費請求書がまだないため試算です（${k.cfg.type==='hoiku'?'主任保育士専任加算あり・':''}1歳児配置改善加算なしと仮定）</span>`
-       :`<br>加算の状況：${k.cfg.src}${k.cfg.k1?'・1歳児配置改善加算あり（1歳5:1）':''}`);
+       :`<br>加算の状況：${k.cfg.src}${k.cfg.k1?'・1歳児配置改善加算あり（1歳5:1）':''}`)
+    +v3KoteiWhy(k.cfg.type);
 }
 // ★2026-12-01 本部指示：月次収支は単月ではなく「4月からの累計」で出す。
 //   m.cum（LeySer等の累計の表から直接）があればそれを使い、なければ 4月（mi:0）〜表示月（m.mi）の各月を足し合わせる。
