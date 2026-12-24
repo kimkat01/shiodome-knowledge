@@ -1619,16 +1619,20 @@ function v3Rate(p,mn){
   const nc=R.noCash||[], okC=ok&&!nc.some(x=>x<=mn);
   return {R, c:R.cum[mn]||(okC?{L:sm(M.L),I:sm(M.I),to:mn}:null), one:(R.mon||{})[mn]||(ok&&!nc.includes(mn)?{L:M.L[i],I:M.I[i]}:null)};
 }
+// 派遣の費用（4月からの累計）。keiei-data/rate-std.js の hakenCost に金額が入ると、大きい数字が「派遣を含む率」に切り替わる（2026-12-24 本部指示）。まだなら null
+function v3Haken(S){ const v=S&&S.c&&S.R.haken?(S.R.hakenCost||{})[S.c.to]:null; return v==null?null:v; }
 function v3RateHtml(p,m,mn,S){
   const y=v=>v.toLocaleString('ja-JP')+'円', pc=x=>(x.L/x.I*100).toFixed(1)+'%', k=t=>`<div class="kf l" style="color:var(--ink);font-weight:400;margin-top:4px">${t}</div>`;
   if(!S.c) return (S.one?k(`<b>${mn}月の単月：${pc(S.one)}</b>`):'')+k('※4月からの累計は、事業活動収支計算書のこの月までの分が経理待ちのため、出せません');
-  const c=S.c, last=c.to;
-  let h=`<div class="kf" style="margin-top:0;color:var(--ink);font-weight:400">${last===4?'4月分':`4〜${last}月の累計`}<br>（人件費÷教育活動収入計）</div>`;
-  h+=k(`人件費 ${y(c.L)}<br>教育活動収入計 ${y(c.I)}<br>（どちらも事業活動収支計算書）`);
-  h+=k(last===4?'':S.one?`<b>${mn}月の単月：${pc(S.one)}</b>`:`${last!==mn?last+'月':mn+'月'}の単月：月別の表が経理待ち`);
-  if(S.R.haken){ const hc=(S.R.hakenCost||{})[last];
-    h+=k(hc!=null?`<b>派遣の費用を含む率：${((c.L+hc)/c.I*100).toFixed(1)}%</b>`:`派遣の費用を含む率：元帳待ち${c.H?`<br>（参考：報酬委託手数料を全額足すと${((c.L+c.H)/c.I*100).toFixed(1)}%。派遣の費用に未計上や別の科目の分があれば、さらに上がります）`:''}`); }
-  else h+=k('派遣職員の登録なし');
+  const c=S.c, last=c.to, hk=!!S.R.haken, hc=v3Haken(S), term=last===4?'4月分':`4〜${last}月の累計`;
+  let h=`<div class="kf" style="margin-top:0;color:var(--ink);font-weight:400">`
+    +(hc!=null?'<b>派遣を含む率</b><br>':hk?'<b style="color:var(--c-over)">派遣を含まない率（元帳待ち）</b><br>':'')
+    +`${term}<br>${hc!=null?'（人件費＋派遣の費用）÷教育活動収入計':'（人件費÷教育活動収入計）'}</div>`;
+  h+=k(`人件費 ${y(c.L)}${hc!=null?'<br>派遣の費用 '+y(hc):''}<br>教育活動収入計 ${y(c.I)}<br>（${hc!=null?'人件費と収入は':'どちらも'}事業活動収支計算書）`);
+  if(hc!=null) h+=k(`<b>経理の式の率（派遣なし）：${pc(c)}</b>`);
+  h+=k(last===4?'':S.one?`<b>${mn}月の単月${hk?'（派遣なし）':''}：${pc(S.one)}</b>`:`${last!==mn?last+'月':mn+'月'}の単月：月別の表が経理待ち`);
+  if(!hk) h+=k('派遣職員の登録なし');
+  else if(hc==null) h+=k('派遣の費用が分かると、大きい数字を「派遣を含む率」に切り替えます。実際の負担はこの率より高くなります'+(c.H?`<br>（参考：報酬委託手数料を全額足すと${((c.L+c.H)/c.I*100).toFixed(1)}%。派遣の費用に未計上や別の科目の分があれば、さらに上がります）`:''));
   h+=k('※LeySerに入力済みの分だけの率です'+(last>=8?'。冬の賞与や年度末の引当金が入ると上がり、自治体の補助金の残りが入ると下がります':''));
   const n=m.rNote&&!/代用/.test(m.rNote)?m.rNote:''; if(n) h+=k('※'+n);
   return h;
@@ -1918,7 +1922,7 @@ function v3Body(p,key){
   const avg=rep&&V3_RATE_MODE==='avg'&&p.rMonthly&&m.mi!=null;
   const sumTo=(a,n)=>a.slice(0,n+1).reduce((x,y)=>x+y,0);
   const an=avg?m.mi:0;   // 累計の最終月＝表示している月（2026-11-27 本部指示：4月からの累計で毎月出す）
-  const lab=RT?(RT.c?RT.c.L/RT.c.I*100:null):conf?(avg?sumTo(p.rMonthly.L,an)/sumTo(p.rMonthly.I,an)*100:rep?m.rLabor/m.rIncome*100:(m.labor-(m.bonus||0))/m.income*100):(m.rateCum!=null?m.rateCum:null), mx=v3Scale(p,m);   // rateCum＝月ごとの収支はないが累計の人件費率だけ分かる月（2026-12-01 八潮駅北）
+  const lab=RT?(RT.c?(RT.c.L+(v3Haken(RT)||0))/RT.c.I*100:null):conf?(avg?sumTo(p.rMonthly.L,an)/sumTo(p.rMonthly.I,an)*100:rep?m.rLabor/m.rIncome*100:(m.labor-(m.bonus||0))/m.income*100):(m.rateCum!=null?m.rateCum:null), mx=v3Scale(p,m);   // rateCum＝月ごとの収支はないが累計の人件費率だけ分かる月（2026-12-01 八潮駅北）
   // 採用申請へ渡す数字（2026-11-28）：?kpi=1 で開いたとき、この4つの指標の値を親画面へ送る
   window.V3_LAST={month:m.label,tag:m.tag||'',capPct:capPct==null?null:Math.round(capPct),enrolled:m.enrolled==null?null:m.enrolled,capacity:p.capacity||null,elastic:p.elastic||0,
     labor:lab==null?null:Math.round(lab*10)/10,laborTarget:V3_LABOR_TARGET,staff:m.staff==null?null:m.staff,fte:m.fte==null?null:m.fte,
@@ -1931,7 +1935,7 @@ function v3Body(p,key){
      ${p.ageTable?v3AgeTable(p,m):`${v3Donut(capPct,'var(--c-profit)',capPct==null?'—':Math.round(capPct)+'%')}<div class="kf">${m.enrolled==null?'園児一覧待ち':m.enrolled+' / '+(p.capacity||'—')+'名'+(p.elastic?'（弾力'+p.elastic+'名）':'')}</div>`}</div>
    <div class="kb"><div class="kh"><span class="sm">人件費率</span></div>
      ${v3Donut(lab,(lab!=null&&lab>V3_LABOR_TARGET)?'var(--c-over)':'var(--c-labor)',lab==null?'—':lab.toFixed(1)+'%',V3_LABOR_TARGET)}
-     <div class="kf"${(lab!=null&&lab>V3_LABOR_TARGET)?' style="color:var(--c-over);font-weight:700"':''}>${lab==null?'経理待ち':(lab<=V3_LABOR_TARGET?`目安${V3_LABOR_TARGET}%（黒線）以内`:`目安${V3_LABOR_TARGET}%（黒線）超え`)}</div>${RT?v3RateHtml(p,m,mn,RT):rep?`<div class="kf" style="margin-top:0;color:var(--ink);font-weight:400">${avg?`${an===0?'4月分':`4〜${an+4}月の累計`}<br>（人件費÷${p.rIncLabel||'サービス活動収益'}）`:`報告書と同じ計算（人件費÷${p.rIncLabel||'サービス活動収益'}）`}</div>${(avg&&an>0&&V3_RATE_NEW)?`<div class="kf l" style="color:var(--ink);font-weight:400;margin-top:4px"><b>${an+4}月の単月：${(p.rMonthly.L[an]/p.rMonthly.I[an]*100).toFixed(1)}%</b></div>`:''}${avg?`<div class="kf l" style="color:var(--ink);font-weight:400;margin-top:4px">${m.rNote?'※'+m.rNote:''}</div>`:(m.rNote?`<div class="kf l" style="color:var(--ink);font-weight:400;margin-top:4px">※${m.rNote}</div>`:'')}`:(m.rateCum!=null?`<div class="kf" style="margin-top:0;color:var(--ink);font-weight:400">${m.rateCumLabel||'累計'}<br>（人件費÷${p.rIncLabel||'サービス活動収益'}）</div>${m.rNote?`<div class="kf l" style="color:var(--ink);font-weight:400;margin-top:4px">※${m.rNote}</div>`:''}`:(m.bonus?`<div class="kf" style="margin-top:0">賞与 ${v3Man(m.bonus)}円を除く</div>`:''))}</div>
+     <div class="kf"${(lab!=null&&lab>V3_LABOR_TARGET)?' style="color:var(--c-over);font-weight:700"':''}>${lab==null?'経理待ち':(lab<=V3_LABOR_TARGET?`目安${V3_LABOR_TARGET}%（黒線）以内`:`目安${V3_LABOR_TARGET}%（黒線）超え`)}</div>${RT?v3RateHtml(p,m,mn,RT):rep?`<div class="kf" style="margin-top:0;color:var(--ink);font-weight:400">${avg?`${an===0?'4月分':`4〜${an+4}月の累計`}<br>（人件費÷${p.rIncLabel||'サービス活動収益'}）`:`報告書と同じ計算（人件費÷${p.rIncLabel||'サービス活動収益'}）`}</div>${(p.id==='y01'&&V3_RATE_NEW)?'<div class="kf" style="margin-top:0;color:var(--ink)"><b>派遣を含む率</b></div>':''}${(avg&&an>0&&V3_RATE_NEW)?`<div class="kf l" style="color:var(--ink);font-weight:400;margin-top:4px"><b>${an+4}月の単月：${(p.rMonthly.L[an]/p.rMonthly.I[an]*100).toFixed(1)}%</b></div>`:''}${avg?`<div class="kf l" style="color:var(--ink);font-weight:400;margin-top:4px">${m.rNote?'※'+m.rNote:''}</div>`:(m.rNote?`<div class="kf l" style="color:var(--ink);font-weight:400;margin-top:4px">※${m.rNote}</div>`:'')}`:(m.rateCum!=null?`<div class="kf" style="margin-top:0;color:var(--ink);font-weight:400">${m.rateCumLabel||'累計'}<br>（人件費÷${p.rIncLabel||'サービス活動収益'}）</div>${m.rNote?`<div class="kf l" style="color:var(--ink);font-weight:400;margin-top:4px">※${m.rNote}</div>`:''}`:(m.bonus?`<div class="kf" style="margin-top:0">賞与 ${v3Man(m.bonus)}円を除く</div>`:''))}</div>
    <div class="kpair">
    <div class="kb"><div class="kh"><span class="sm">園の配置</span></div>
      <div><div class="kr"><span>保育士の配置</span><b>${m.staff==null?'—':m.staff+'名'}</b></div>
