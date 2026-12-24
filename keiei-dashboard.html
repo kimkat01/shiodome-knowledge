@@ -372,7 +372,7 @@ if(PORTAL_BLOCK){
 <script src="https://kimkat01.github.io/staff-dashboard/gardens.js"></script>
 <!-- 2026-12-14 月次収支の自動データ（getsuji_build.py が作る keiei-data/auto.js）。ファイルがなければ今までどおり -->
 <!-- 2026-12-16：自動データ（keiei-data/auto.js）は、本部ダッシュボード・本番ポータル・試作版のどこから開いても読む（キャッシュよけに時刻を付ける） -->
-<script>document.write('<script src="keiei-data/auto.js?v='+Date.now()+'"><\/script>');document.write('<script src="keiei-data/fte-new.js?v='+Date.now()+'"><\/script>');</script>
+<script>document.write('<script src="keiei-data/auto.js?v='+Date.now()+'"><\/script>');document.write('<script src="keiei-data/fte-new.js?v='+Date.now()+'"><\/script>');document.write('<script src="keiei-data/fte-std.js?v='+Date.now()+'"><\/script>');document.write('<script src="keiei-data/rate-std.js?v='+Date.now()+'"><\/script>');</script>
 <script>
 // 社会福祉法人雄雅会（園コード Y〜）から開かれたときは緑テーマ（html.law-y）。?garden が無いときは今までどおりの色
 (function(){ try{ var g=(typeof gardenFromUrl==='function')?gardenFromUrl():null;
@@ -1524,6 +1524,12 @@ const YUGA_PARKS=[
     });
   });
 })();
+// 2026-12-24：「11月」として届いた帳票の中身が10月までだった園（つくば）は、累計の表示を正しい月に直す（keiei-data/rate-std.js の wrongTo）
+(function(){ if(/[?&](shisaku|kpi)=1(&|$)/.test(location.search)) return;   // 試作版・採用申請は今までの表示のまま
+  const R=window.V3_RATE_STD||{}; Object.keys(R).forEach(function(id){ const w=R[id].wrongTo; if(!w) return;
+  const p=PARKS.find(function(x){return x.id===id;}); if(!p||!p.v3) return;
+  Object.keys(w).forEach(function(k){ const m=p.v3.months[k]; if(!m||!m.cum) return; m.cum.to=w[k]-4; m.tag='収支は4〜'+w[k]+'月まで';
+    ['rNote','rateCumLabel'].forEach(function(f){ if(m[f]) m[f]=m[f].replace(/4〜\d+月/g,'4〜'+w[k]+'月'); }); }); }); })();
 // hidden:true の園は一覧から外す（データは残したまま）
 for(let i=PARKS.length-1;i>=0;i--){ if(PARKS[i].hidden) PARKS.splice(i,1); }
 // 2026-12-03 本部指示：まだ10月に更新していない園（稲城以降・グレーアウトしていた園）はカードを出さない（データは残したまま）。
@@ -1601,9 +1607,32 @@ const V3_COEF=1.6, V3_LABOR_TARGET=70;   // 適正上限＝国基準の常勤換
 //   試作版ポータル（&shisaku=1）と採用申請の埋め込み（?kpi=1）は比較のため従来どおり「国基準の常勤換算×1.6」。
 //   公定価格の計算：年齢ごとに人数÷配置基準（小数第2位以下切り捨て）→合計を四捨五入＋上乗せ（国基準と公定価格基準の比較_202612.xlsx と同じ）。
 //   加算の状況は各園の給付費請求書から（V3_KOTEI_CFG）。設定のない園は請求書待ちとして国基準のまま表示する。
-//   倍率1.2は比較表の「試しの倍率」。正式な倍率が決まったらここを書き換える
+//   倍率はここを書き換える（2026-12-24 1.3に変更）
 const V3_KOTEI=(function(){ try{ const q=new URLSearchParams(location.search); return q.get('shisaku')!=='1' && q.get('kpi')!=='1'; }catch(e){ return true; } })();
-const V3_KOTEI_COEF=1.2;
+const V3_KOTEI_COEF=1.3;   // 2026-12-24 本部指示で1.2→1.3
+// ★2026-12-24：人件費率を経理の式（人件費÷教育活動収入計、どちらも事業活動収支計算書）に変更。数字は keiei-data/rate-std.js。試作版（&shisaku=1）は比較のため前の式のまま
+const V3_RATE_NEW=(function(){ try{ const q=new URLSearchParams(location.search); return q.get('shisaku')!=='1' && q.get('kpi')!=='1'; }catch(e){ return true; } })();   // 採用申請の埋め込み（?kpi=1）も今までのまま
+// 表示月の人件費率（c＝4月からの累計、one＝1か月分）。帳票がない月は c が null（経理待ち）
+function v3Rate(p,mn){
+  const R=V3_RATE_NEW?(window.V3_RATE_STD||{})[p.id]:null; if(!R||!mn) return null;
+  const M=p.rMonthly, i=mn-4, ok=M&&mn<=6&&M.L[i]!=null, sm=a=>a.slice(0,i+1).reduce((x,y)=>x+y,0);
+  const nc=R.noCash||[], okC=ok&&!nc.some(x=>x<=mn);
+  return {R, c:R.cum[mn]||(okC?{L:sm(M.L),I:sm(M.I),to:mn}:null), one:(R.mon||{})[mn]||(ok&&!nc.includes(mn)?{L:M.L[i],I:M.I[i]}:null)};
+}
+function v3RateHtml(p,m,mn,S){
+  const y=v=>v.toLocaleString('ja-JP')+'円', pc=x=>(x.L/x.I*100).toFixed(1)+'%', k=t=>`<div class="kf l" style="color:var(--ink);font-weight:400;margin-top:4px">${t}</div>`;
+  if(!S.c) return (S.one?k(`<b>${mn}月の単月：${pc(S.one)}</b>`):'')+k('※4月からの累計は、事業活動収支計算書のこの月までの分が経理待ちのため、出せません');
+  const c=S.c, last=c.to;
+  let h=`<div class="kf" style="margin-top:0;color:var(--ink);font-weight:400">${last===4?'4月分':`4〜${last}月の累計`}<br>（人件費÷教育活動収入計）</div>`;
+  h+=k(`人件費 ${y(c.L)}<br>教育活動収入計 ${y(c.I)}<br>（どちらも事業活動収支計算書）`);
+  h+=k(last===4?'':S.one?`<b>${mn}月の単月：${pc(S.one)}</b>`:`${last!==mn?last+'月':mn+'月'}の単月：月別の表が経理待ち`);
+  if(S.R.haken){ const hc=(S.R.hakenCost||{})[last];
+    h+=k(hc!=null?`<b>派遣の費用を含む率：${((c.L+hc)/c.I*100).toFixed(1)}%</b>`:`派遣の費用を含む率：元帳待ち${c.H?`（最大でも${((c.L+c.H)/c.I*100).toFixed(1)}%。報酬委託手数料を全額足した場合）`:''}`); }
+  else h+=k('派遣職員の登録なし');
+  h+=k('※LeySerに入力済みの分だけの率です'+(last>=8?'。冬の賞与や年度末の引当金が入ると上がり、自治体の補助金の残りが入ると下がります':''));
+  const n=m.rNote&&!/代用/.test(m.rNote)?m.rNote:''; if(n) h+=k('※'+n);
+  return h;
+}
 // 2026-12-20：常勤換算のルールを国の通知どおりに変更（常勤＝就業規則の常勤時間（8時間×平日数）以上 または 6時間以上が20日以上。短時間は÷就業規則の常勤時間）。
 //   根拠：こども家庭庁成育局長通知「保育所等における常勤保育士及び短時間保育士の定義について」（令和5年4月21日 こ成保21）。常勤の月の時間は160時間、有給休暇は勤務とみなす（2026-12-20 本部判断）。
 //   旧ルール（120時間以上で常勤・÷168）のまま残っている月は、カードに次の注意書きを出す
@@ -1844,11 +1873,13 @@ function v3Cum(p,key){
 function v3Body(p,key){
   // 2026-12-20：常勤換算を国の通知どおりに計算し直した月は fteOld（旧ルールの数字）を持つ。試作版（&shisaku=1）は比較のため旧ルールの数字を出す
   // 2026-12-20：過去の月も新しいルールで計算し直した数字（keiei-data/fte-new.js、GAS fteRecalcAll の結果）があれば、それを使う（試作版は旧ルールのまま）
-  const m0=p.v3.months[key], mn=+(((m0.label||'').match(/(\d+)月/)||[])[1]), nw=((window.V3_FTE_NEW||{})[p.id]||{})[mn];
+  const m0=p.v3.months[key], mn=+(((m0.label||'').match(/(\d+)月/)||[])[1]), nw=((window.V3_FTE_NEW||{})[p.id]||{})[mn],
+    ns=V3_RATE_NEW?((window.V3_FTE_STD||{})[p.id]||{})[mn]:null;   // ns＝2026-12-24 見直し後の常勤換算（keiei-data/fte-std.js）。試作版・採用申請では使わない
   let m=m0;
   if(!V3_KOTEI&&!KPI_MODE){ if(m0.fteOld!=null) m=Object.assign({},m0,{fte:m0.fteOld,fteNote:m0.fteNoteOld}); }
+  else if(ns) m=Object.assign({},m0,{fte:ns.fte,fteNote:ns.fteNote,staff:ns.staff});
   else if(nw&&!/こ成保21/.test(m0.fteNote||'')) m=Object.assign({},m0,{fte:nw.fte,fteNote:nw.fteNote,staff:nw.staff});
-  const conf=m.kind==='k';
+  const conf=m.kind==='k', RT=v3Rate(p,mn);   // RT＝標準の式の人件費率（学法。2026-12-24）
   const rep=conf&&m.rLabor!=null&&m.rIncome;   // 報告書と同じ人件費率の計算をする月か
   // 弾力運用（p.elastic＝弾力で受け入れてよい人数）がある園は、定員＋弾力を100%として充足度を出す（2026-10 本部指示）
   const capPct=(p.capacity&&m.enrolled!=null)?m.enrolled/(p.capacity+(p.elastic||0))*100:null;
@@ -1863,7 +1894,7 @@ function v3Body(p,key){
      <div class="mb"><div class="sm">収支残</div><div class="mv ${bal>=0?'pos':'neg'}">${bal>=0?'+':'−'}${fmtM(Math.abs(bal))}</div><span class="sm">収支残率 ${v3Pct(bal,C.income)}%</span></div>
     </div>
     <div class="stack"><div style="width:${w(C.labor)};background:var(--c-labor)"></div><div style="width:${w(C.admin)};background:var(--c-admin)"></div><div style="width:${w(C.interest)};background:var(--c-int)"></div><div style="width:${w(bal)};background:var(--c-profit)"></div></div>
-    <div class="lg"><span><i style="background:var(--c-labor)"></i>${rep?'人件費支出（支払額）':'人件費'} ${v3Pct(C.labor,C.income)}%${(C.bonus&&!rep)?'（賞与込み）':''}</span><span><i style="background:var(--c-admin)"></i>${m.adminLabel||'管理経費'} ${v3Pct(C.admin,C.income)}%</span><span><i style="background:var(--c-int)"></i>${m.intLabel||'利息'}</span>${bal>=0?'<span><i style="background:var(--c-profit)"></i>収支残</span>':''}</div>`;
+    <div class="lg"><span><i style="background:var(--c-labor)"></i>${(rep||RT)?'人件費支出（支払額）':'人件費'} ${v3Pct(C.labor,C.income)}%${(C.bonus&&!rep&&!RT)?'（賞与込み）':''}</span><span><i style="background:var(--c-admin)"></i>${m.adminLabel||'管理経費'} ${v3Pct(C.admin,C.income)}%</span><span><i style="background:var(--c-int)"></i>${m.intLabel||'利息'}</span>${bal>=0?'<span><i style="background:var(--c-profit)"></i>収支残</span>':''}</div>`;
   } else {
     money=`<div class="m3">
      <div class="mb"><div class="sm">収入</div><div class="mv wait">経理待ち</div></div>
@@ -1880,7 +1911,7 @@ function v3Body(p,key){
   const avg=rep&&V3_RATE_MODE==='avg'&&p.rMonthly&&m.mi!=null;
   const sumTo=(a,n)=>a.slice(0,n+1).reduce((x,y)=>x+y,0);
   const an=avg?m.mi:0;   // 累計の最終月＝表示している月（2026-11-27 本部指示：4月からの累計で毎月出す）
-  const lab=conf?(avg?sumTo(p.rMonthly.L,an)/sumTo(p.rMonthly.I,an)*100:rep?m.rLabor/m.rIncome*100:(m.labor-(m.bonus||0))/m.income*100):(m.rateCum!=null?m.rateCum:null), mx=v3Scale(p,m);   // rateCum＝月ごとの収支はないが累計の人件費率だけ分かる月（2026-12-01 八潮駅北）
+  const lab=RT?(RT.c?RT.c.L/RT.c.I*100:null):conf?(avg?sumTo(p.rMonthly.L,an)/sumTo(p.rMonthly.I,an)*100:rep?m.rLabor/m.rIncome*100:(m.labor-(m.bonus||0))/m.income*100):(m.rateCum!=null?m.rateCum:null), mx=v3Scale(p,m);   // rateCum＝月ごとの収支はないが累計の人件費率だけ分かる月（2026-12-01 八潮駅北）
   // 採用申請へ渡す数字（2026-11-28）：?kpi=1 で開いたとき、この4つの指標の値を親画面へ送る
   window.V3_LAST={month:m.label,tag:m.tag||'',capPct:capPct==null?null:Math.round(capPct),enrolled:m.enrolled==null?null:m.enrolled,capacity:p.capacity||null,elastic:p.elastic||0,
     labor:lab==null?null:Math.round(lab*10)/10,laborTarget:V3_LABOR_TARGET,staff:m.staff==null?null:m.staff,fte:m.fte==null?null:m.fte,
@@ -1893,7 +1924,7 @@ function v3Body(p,key){
      ${p.ageTable?v3AgeTable(p,m):`${v3Donut(capPct,'var(--c-profit)',capPct==null?'—':Math.round(capPct)+'%')}<div class="kf">${m.enrolled==null?'園児一覧待ち':m.enrolled+' / '+(p.capacity||'—')+'名'+(p.elastic?'（弾力'+p.elastic+'名）':'')}</div>`}</div>
    <div class="kb"><div class="kh"><span class="sm">人件費率</span></div>
      ${v3Donut(lab,(lab!=null&&lab>V3_LABOR_TARGET)?'var(--c-over)':'var(--c-labor)',lab==null?'—':lab.toFixed(1)+'%',V3_LABOR_TARGET)}
-     <div class="kf"${(lab!=null&&lab>V3_LABOR_TARGET)?' style="color:var(--c-over);font-weight:700"':''}>${lab==null?'経理待ち':(lab<=V3_LABOR_TARGET?`目安${V3_LABOR_TARGET}%（黒線）以内`:`目安${V3_LABOR_TARGET}%（黒線）超え`)}</div>${rep?`<div class="kf" style="margin-top:0;color:var(--ink);font-weight:400">${avg?`${an===0?'4月分':`4〜${an+4}月の累計`}<br>（人件費÷${p.rIncLabel||'サービス活動収益'}）`:`報告書と同じ計算（人件費÷${p.rIncLabel||'サービス活動収益'}）`}</div>${avg?`<div class="kf l" style="color:var(--ink);font-weight:400;margin-top:4px">${m.rNote?'※'+m.rNote:''}</div>`:(m.rNote?`<div class="kf l" style="color:var(--ink);font-weight:400;margin-top:4px">※${m.rNote}</div>`:'')}`:(m.rateCum!=null?`<div class="kf" style="margin-top:0;color:var(--ink);font-weight:400">${m.rateCumLabel||'累計'}<br>（人件費÷${p.rIncLabel||'サービス活動収益'}）</div>${m.rNote?`<div class="kf l" style="color:var(--ink);font-weight:400;margin-top:4px">※${m.rNote}</div>`:''}`:(m.bonus?`<div class="kf" style="margin-top:0">賞与 ${v3Man(m.bonus)}円を除く</div>`:''))}</div>
+     <div class="kf"${(lab!=null&&lab>V3_LABOR_TARGET)?' style="color:var(--c-over);font-weight:700"':''}>${lab==null?'経理待ち':(lab<=V3_LABOR_TARGET?`目安${V3_LABOR_TARGET}%（黒線）以内`:`目安${V3_LABOR_TARGET}%（黒線）超え`)}</div>${RT?v3RateHtml(p,m,mn,RT):rep?`<div class="kf" style="margin-top:0;color:var(--ink);font-weight:400">${avg?`${an===0?'4月分':`4〜${an+4}月の累計`}<br>（人件費÷${p.rIncLabel||'サービス活動収益'}）`:`報告書と同じ計算（人件費÷${p.rIncLabel||'サービス活動収益'}）`}</div>${(avg&&an>0&&V3_RATE_NEW)?`<div class="kf l" style="color:var(--ink);font-weight:400;margin-top:4px"><b>${an+4}月の単月：${(p.rMonthly.L[an]/p.rMonthly.I[an]*100).toFixed(1)}%</b></div>`:''}${avg?`<div class="kf l" style="color:var(--ink);font-weight:400;margin-top:4px">${m.rNote?'※'+m.rNote:''}</div>`:(m.rNote?`<div class="kf l" style="color:var(--ink);font-weight:400;margin-top:4px">※${m.rNote}</div>`:'')}`:(m.rateCum!=null?`<div class="kf" style="margin-top:0;color:var(--ink);font-weight:400">${m.rateCumLabel||'累計'}<br>（人件費÷${p.rIncLabel||'サービス活動収益'}）</div>${m.rNote?`<div class="kf l" style="color:var(--ink);font-weight:400;margin-top:4px">※${m.rNote}</div>`:''}`:(m.bonus?`<div class="kf" style="margin-top:0">賞与 ${v3Man(m.bonus)}円を除く</div>`:''))}</div>
    <div class="kpair">
    <div class="kb"><div class="kh"><span class="sm">園の配置</span></div>
      <div><div class="kr"><span>保育士の配置</span><b>${m.staff==null?'—':m.staff+'名'}</b></div>
@@ -1901,7 +1932,7 @@ function v3Body(p,key){
      <div>${v3Over(p,m)}</div>
      <div>${m.base==null?v3Wait('職員一覧待ち'):v3StaffSvg(m.staff,m.fte,v3Low(p,m),mx,v3Up(p,m))}</div>
      <div>${m.base==null?'':`<div class="kf l" style="font-weight:700">${v3Jline('常勤換算',m.fte,v3Low(p,m),v3Up(p,m),v3Std(p,m).kotei?'公定価格の必要数':'国基準')}</div>`}
-     <div class="kf l">保育士：${m.staffNote||'園長・調理・事務を除く'}<br>常勤換算：${m.fteNote}${(V3_KOTEI&&m.fte!=null&&!/こ成保21/.test(m.fteNote||''))?V3_OLD_RULE:''}${m.extraNote?'<br>'+m.extraNote:''}</div></div></div>
+     <div class="kf l">保育士：${m.staffNote||'園長・調理・事務を除く'}<br>常勤換算：${m.fteNote}${(V3_KOTEI&&m.fte!=null&&!ns&&!/こ成保21/.test(m.fteNote||''))?V3_OLD_RULE:''}${m.extraNote?'<br>'+m.extraNote:''}</div></div></div>
    ${(()=>{ if(!V3_KOTEI) return `<div class="kb"><div class="kh"><span class="sm">国基準</span></div>
      <div><div class="kr"><span>国基準</span><b>${m.base==null?'—':m.base+'名'}</b></div>
      ${(()=>{const f=v3BaseFte(p,m);return f==null?'':`<div class="kr"><span>国基準の常勤換算</span><b>${f.toFixed(1)}名</b></div>`;})()}<div class="kr"><span>適正常勤換算</span><b>${v3Up(p,m).toFixed(1)}名</b></div></div>
@@ -1928,6 +1959,7 @@ function v3Body(p,key){
   const fold=C?`<div class="fold">${notes}
    <details><summary>支出の内訳（${cmon}${C.to!=null?'の累計':''}）</summary><table class="tb"><tr><th>科目</th><th>${cmon}</th></tr>${rows(C.expRows||[])}</table></details>
    <details><summary>収入の内訳（${cmon}${C.to!=null?'の累計':''}）</summary><table class="tb"><tr><th>科目</th><th>${cmon}</th></tr>${rows(C.incRows||[])}</table></details></div>`:'';
+  if(RT&&m.cautions) m=Object.assign({},m,{cautions:m.cautions.filter(t=>!/^人件費率/.test(t))});   // 前の式の率を書いた注意は出さない（2026-12-24）
   const cau=(m.cautions&&m.cautions.length)?`<div class="cau-wrap"><div class="sec">③ 注意ポイント${m.cautionTitle?'（'+m.cautionTitle+'）':''}</div><ul class="cau">${m.cautions.map(t=>`<li>${t}</li>`).join('')}</ul></div>`:'';
   return `<div class="sec">① 収支（${C?cm:'4月からの累計'}）</div>${money}<div class="sec">② 運営の指標</div>${kpi}${fold}${cau}`;
 }
