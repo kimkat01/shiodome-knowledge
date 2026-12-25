@@ -1888,7 +1888,7 @@ function v3Body(p,key){
     ns=V3_RATE_NEW?((window.V3_FTE_STD||{})[p.id]||{})[mn]:null;   // ns＝2026-12-24 見直し後の常勤換算（keiei-data/fte-std.js）。試作版・採用申請では使わない
   let m=m0;
   if(!V3_KOTEI&&!KPI_MODE){ if(m0.fteOld!=null) m=Object.assign({},m0,{fte:m0.fteOld,fteNote:m0.fteNoteOld}); }
-  else if(ns) m=Object.assign({},m0,{fte:ns.fte,fteNote:ns.fteNote,staff:ns.staff});
+  else if(ns) m=Object.assign({},m0,ns);
   else if(nw&&!/こ成保21/.test(m0.fteNote||'')) m=Object.assign({},m0,{fte:nw.fte,fteNote:nw.fteNote,staff:nw.staff});
   const conf=m.kind==='k', RT=v3Rate(p,mn);   // RT＝標準の式の人件費率（学法。2026-12-24）
   const rep=conf&&m.rLabor!=null&&m.rIncome;   // 報告書と同じ人件費率の計算をする月か
