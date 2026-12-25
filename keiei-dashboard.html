@@ -1526,6 +1526,7 @@ const YUGA_PARKS=[
 })();
 // 2026-12-24：「11月」として届いた帳票の中身が10月までだった園（つくば）は、累計の表示を正しい月に直す（keiei-data/rate-std.js の wrongTo）
 (function(){ if(/[?&](shisaku|kpi)=1(&|$)/.test(location.search)) return;   // 試作版・採用申請は今までの表示のまま
+  const g14=PARKS.find(function(x){return x.id==='g14';}); if(g14&&g14.peak) g14.peak.url='haichi-peak/g14-2026-10-rev.html';   // 2026-12-25 調理の派遣職員を除いた配置人数グラフ（試作版は前のグラフのまま）
   const R=window.V3_RATE_STD||{}; Object.keys(R).forEach(function(id){ const w=R[id].wrongTo; if(!w) return;
   const p=PARKS.find(function(x){return x.id===id;}); if(!p||!p.v3) return;
   Object.keys(w).forEach(function(k){ const m=p.v3.months[k]; if(!m||!m.cum) return; m.cum.to=w[k]-4; m.tag='収支は4〜'+w[k]+'月まで';
