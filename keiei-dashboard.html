@@ -1557,6 +1557,20 @@ const TOTALS_ASOF=(window.KEIEI_AUTO&&window.KEIEI_AUTO.asof)||'2026.12.7';   //
 // 2026-12-17：11月に更新した園（g10・g11・g03・g08）は配置人数グラフも11月度（10/16〜11/15、11月の日付）に差し替え（haichi-peak/*-2026-11.html）。10月度版のファイルは残してある
 const V3_UPDATED_IDS=['g10','g14','g03','g13','g08','g07','g12','g09','g05','g06','g04','g11'];   // 10月まで更新した園
 (window.KEIEI_AUTO&&window.KEIEI_AUTO.updatedIds||[]).forEach(function(id){ if(!V3_UPDATED_IDS.includes(id)) V3_UPDATED_IDS.push(id); });   // 自動データで収支がそろった園も出す
+// ★2026-12-28 稲城：4〜9月の累計を追加（LeySer 資金収支計算書・事業活動収支計算書・人件費支出内訳表、12/28受領）。試作版・採用申請は今までの表示のまま
+//   帳票に期間の表示がないため、借入金の返済（毎月786,400円×6＝4,718,400円）と6月までの月報から9月までと判断（本部了解。園の経理には未確認）
+//   人件費率は keiei-data/rate-std.js、常勤換算は keiei-data/fte-std.js（稲城市の職員充当表11月分）
+//   表示する月は9月だけ（4〜8月は常勤換算が見直し前の計算しかないため。データは残してある）
+(function(){ if(/[?&](shisaku|kpi)=1(&|$)/.test(location.search)) return;
+  const p=PARKS.find(function(x){return x.id==='inagi';}); if(!p) return;
+  Object.assign(p.v3.months.m9,{ tag:'4〜9月の累計', mi:5,
+    note:'10月以降の収支は経理待ちです。帳票に期間の表示がないため、内容から4〜9月分と判断しています',
+    cum:{ income:143111530, labor:99381612, admin:29013139, interest:815179, src:'資金収支計算書',
+      expRows:[['人件費'],['本俸',36132016],['期末手当',9776725],['その他の手当',5904926],['所定福利費',7306958],['兼務職員（非常勤）',40260987],['管理経費・利息'],['賃借料',8032874],['報酬委託手数料',6076478],['給食費',5882731],['消耗品費',3931473],['光熱水費',2017301],['修繕費',1017990],['福利費',920115],['損害保険料',382288],['諸会費',274000],['通信運搬費',264352],['その他の管理経費',213537],['借入金利息',815179]],
+      incRows:[['保育給付費',98637140],['地方公共団体補助金',39204579],['補助活動収入',2699650],['受取利息',73046],['雑収入',2497115]] } });
+  p.v3.order=['m9']; p.v3.def='m9';
+  if(!V3_UPDATED_IDS.includes('inagi')) V3_UPDATED_IDS.push('inagi');
+})();
 const KPI_MODE=(function(){ try{ return new URLSearchParams(location.search).get('kpi')==='1'; }catch(e){ return false; } })();
 if(!KPI_MODE){
   for(let i=PARKS.length-1;i>=0;i--){ if(!V3_UPDATED_IDS.includes(PARKS[i].id)){ if(PARKS[i].v3) HIDDEN_FOR_TOTAL.unshift(PARKS[i]); PARKS.splice(i,1); } }
