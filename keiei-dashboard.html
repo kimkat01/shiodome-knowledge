@@ -1564,6 +1564,11 @@ const V3_UPDATED_IDS=['g10','g14','g03','g13','g08','g07','g12','g09','g05','g06
 (function(){ if(/[?&](shisaku|kpi)=1(&|$)/.test(location.search)) return;
   const p=PARKS.find(function(x){return x.id==='inagi';}); if(!p) return;
   Object.assign(p.v3.months.m9,{ tag:'4〜9月の累計', mi:5,
+    // 2026-12-28 本部指示：保育士は園全体の39名（コドモン9月度の勤務実績・有資格・派遣を除く）を出し、うち公定価格と比べる24名を添える。全職員の内訳も実際の担当に合わせて直した（計59名は同じ）
+    staffTotal:39,
+    fteAllNote:'パート保育士加算・加配などを含めると約34.5名',
+    fteAllWhy:'約34.5名＝22.9名＋パート保育士加算5名4.1＋延長保育1名0.2＋一時預かり2名（うち派遣1名）1.2＋加配7名5.0＋保健師・看護師などの枠1名1.0（市の職員充当表11月分の時間÷160。11月に勤務のない1名は除く）。公定価格の必要数21名にこれらの枠は入っていないため、判定は22.9名で行っています',
+    staffAll:'全職員 59名（保育士39・保育補助8・給食調理6・用務2・事務1・園長1・9月度勤務なし2）',
     note:'10月以降の収支は経理待ちです。帳票に期間の表示がないため、内容から4〜9月分と判断しています',
     cum:{ income:143111530, labor:99381612, admin:29013139, interest:815179, src:'資金収支計算書',
       expRows:[['人件費'],['本俸',36132016],['期末手当',9776725],['その他の手当',5904926],['所定福利費',7306958],['兼務職員（非常勤）',40260987],['管理経費・利息'],['賃借料',8032874],['報酬委託手数料',6076478],['給食費',5882731],['消耗品費',3931473],['光熱水費',2017301],['修繕費',1017990],['福利費',920115],['損害保険料',382288],['諸会費',274000],['通信運搬費',264352],['その他の管理経費',213537],['借入金利息',815179]],
@@ -1892,7 +1897,7 @@ function v3Split(m){
   const x=String(m.fteNote||'').match(/^常勤(\d+)名(?:×1\.0)?＋(?:非常勤|短時間)(\d+)名/);
   return x&&m.staff!=null&&+x[1]+ +x[2]===m.staff?[+x[1],+x[2]]:null;
 }
-function v3StackSvg(staff,sp,max){
+function v3StackSvg(staff,sp,max,total){   // total＝園全体の保育士（公定価格の配置に入れない枠の人を、いちばん上に灰色で積む。2026-12-28 稲城）
   max=max||30; const Y0=105, K=90/max, n=staff||0, yT=Y0-Math.min(n,max)*K, yM=sp?Y0-sp[0]*K:Y0;
   const num=(v,y0,y1,c)=>v>0&&y1-y0>=13?`<text x="80" y="${((y0+y1)/2+4).toFixed(1)}" text-anchor="middle" font-size="11" fill="${c}">${v}</text>`:'';
   const side=(t,v,y0,y1)=>`<text x="106" y="${((y0+y1)/2+3).toFixed(1)}" font-size="8" fill="var(--ink)">${t}${y1-y0<13?' '+v:''}</text>`;   // 段が低くて数字が入らないときは横に出す
@@ -1902,7 +1907,8 @@ function v3StackSvg(staff,sp,max){
    ${sp?`<rect x="60" y="${yM}" width="40" height="${Y0-yM}" fill="#27408B"/><rect x="60" y="${yT}" width="40" height="${Math.max(0,yM-yT-(sp[0]&&sp[1]?1:0))}" fill="#A9BCF2"/>
    ${num(sp[0],yM,Y0,'#fff')}${num(sp[1],yT,yM,'#14183a')}${sp[0]?side('常勤',sp[0],yM,Y0):''}${sp[1]?side('非常勤',sp[1],yT,yM):''}`
      :staff==null?'':`<rect x="60" y="${yT}" width="40" height="${Y0-yT}" fill="#A9B1C2"/>`}
-   <text x="80" y="${staff==null?100:yT-4}" text-anchor="middle" font-size="12" fill="var(--ink)">${staff==null?'—':staff}</text></svg>`;
+   ${total?`<rect x="60" y="${Y0-total*K}" width="40" height="${yT-(Y0-total*K)-1}" fill="#D5D9E3"/>${num(total-staff,Y0-total*K,yT,'#14183a')}${side('別の枠',total-staff,Y0-total*K,yT)}`:''}
+   <text x="80" y="${staff==null?100:(total?Y0-total*K:yT)-4}" text-anchor="middle" font-size="12" fill="var(--ink)">${staff==null?'—':total||staff}</text></svg>`;
 }
 // 国基準の内訳（新基準：0歳3:1・1・2歳6:1・3歳15:1・4・5歳25:1）。在籍の年齢別から計算し、m.base と一致するときだけ出す
 function v3BaseBreak(p,m){
@@ -2033,11 +2039,12 @@ function v3Body(p,key){
      ${kr('園の常勤換算',m.fte==null?'—':m.fte+'名')}
      ${v3Over(p,m)}
      ${m.base==null?'':`<div class="kf l" style="font-weight:700">${v3Jline('常勤換算',m.fte,S.low,S.up,S.kotei?'公定価格の必要数':'国基準')}</div>`}
+     ${m.fteAllNote?`<div class="kf l">※${m.fteAllNote}</div>`:''}
      ${fteOld?`<div class="kf l">${fteOld}</div>`:''}
-     ${v3Why(`<div class="kf l">常勤換算：${m.fteNote}</div>${m.base==null?'':`<div class="kf l" style="margin-top:6px;padding-top:6px;border-top:1px solid var(--line)">${v3KoteiBreak(p,m)}</div>`}`)}</div>`;
+     ${v3Why(`<div class="kf l">常勤換算：${m.fteNote}${m.fteAllWhy?'<br>※'+m.fteAllWhy:''}</div>${m.base==null?'':`<div class="kf l" style="margin-top:6px;padding-top:6px;border-top:1px solid var(--line)">${v3KoteiBreak(p,m)}</div>`}`)}</div>`;
   const staffCard=`<div class="kb"><div class="kh"><span class="sm">職員配置</span></div>
-     <div class="kmid"><div class="kr"><span>保育士の配置</span><b>${m.staff==null?'—':m.staff+'名'}</b></div>
-     ${m.base==null?v3Wait('職員一覧待ち'):`<div class="kbar">${v3StackSvg(m.staff,sp,mx)}</div><div class="kbl">保育士</div>`}</div>
+     <div class="kmid">${m.staffTotal?`<div>${kr('保育士（園全体）',m.staffTotal+'名')}${kr('うち公定価格の配置',m.staff+'名')}</div>`:`<div class="kr"><span>保育士の配置</span><b>${m.staff==null?'—':m.staff+'名'}</b></div>`}
+     ${m.base==null?v3Wait('職員一覧待ち'):`<div class="kbar">${v3StackSvg(m.staff,sp,m.staffTotal?Math.ceil(m.staffTotal*1.1/10)*10:mx,m.staffTotal)}</div><div class="kbl">保育士</div>`}</div>
      <div>${v3Why(`<div class="kf l">保育士：${m.staffNote||'園長・調理・事務を除く'}${m.extraNote?'<br>'+m.extraNote:''}${sp?'<br>※常勤・非常勤は、常勤換算の計算と同じ分け方です'+(m.emp?'。下の「正規・パート」とは数え方が違います':''):m.staff!=null&&m.base!=null?'<br>※この月は常勤・非常勤の内訳がありません':''}</div>`)}</div></div>`;
   // 定員充足度：表（または円グラフ）を2段目、年齢別の注意を3段目に入れる
   const capAlign=`<div class="kb"><div class="kh"><span class="sm">定員充足度</span>${capPct!=null?`<span class="kv">${Math.round(capPct)}%</span>`:''}</div>
