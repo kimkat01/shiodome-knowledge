@@ -1569,6 +1569,7 @@ const V3_UPDATED_IDS=['g10','g14','g03','g13','g08','g07','g12','g09','g05','g06
       expRows:[['人件費'],['本俸',36132016],['期末手当',9776725],['その他の手当',5904926],['所定福利費',7306958],['兼務職員（非常勤）',40260987],['管理経費・利息'],['賃借料',8032874],['報酬委託手数料',6076478],['給食費',5882731],['消耗品費',3931473],['光熱水費',2017301],['修繕費',1017990],['福利費',920115],['損害保険料',382288],['諸会費',274000],['通信運搬費',264352],['その他の管理経費',213537],['借入金利息',815179]],
       incRows:[['保育給付費',98637140],['地方公共団体補助金',39204579],['補助活動収入',2699650],['受取利息',73046],['雑収入',2497115]] } });
   p.v3.order=['m9']; p.v3.def='m9';
+  PARKS.splice(PARKS.indexOf(p),1); PARKS.splice(PARKS.findIndex(function(x){return x.id==='g11';})+1,0,p);   // つくばの右隣（2026-12-28 本部指示）
   if(!V3_UPDATED_IDS.includes('inagi')) V3_UPDATED_IDS.push('inagi');
 })();
 const KPI_MODE=(function(){ try{ return new URLSearchParams(location.search).get('kpi')==='1'; }catch(e){ return false; } })();
@@ -1680,7 +1681,7 @@ const V3_KOTEI_CFG={
   g10:  {type:'hoiku',  k1:false, kyukei:1, hyojun:1, hijokin:1, shunin:1, src:'守谷市 給付費請求書（9月）'},
   g11:  {type:'hoiku',  k1:true,  kyukei:1, hyojun:1, hijokin:1, shunin:1, src:'つくば市 給付費請求書（9月）'},
   g14:  {type:'hoiku',  k1:false, kyukei:1, hyojun:1, hijokin:1, shunin:1, src:'八潮市 運営費請求書（10月）'},
-  inagi:{type:'hoiku',  k1:true,  kyukei:0, hyojun:1, hijokin:1, shunin:1, src:'稲城市 運営費請求書・職員充当表（11月）'},
+  inagi:{type:'hoiku',  k1:true,  teiin:true, kyukei:0, hyojun:1, hijokin:1, shunin:1, src:'稲城市 運営費請求書・職員充当表（11月）'},
   g13:  {type:'shokibo',k1:false, hyojun:1, src:'三郷市 委託費請求書（10月）'},
   g06:  {type:'shokibo',k1:false, hyojun:1, src:'江戸川区 明細（7月）'},
   g04:  {type:'shokibo',k1:false, hyojun:1, src:'大田区 運営費請求書（7月）'},
@@ -1704,6 +1705,8 @@ function v3Kotei(p,m){
     const y12=f('1・2歳')||(f('1歳')+f('2歳')), y45=f('4・5歳')||(f('4歳')+f('5歳'));
     a=[f('0歳'),y12,0,f('3歳'),y45,0]; }
   if(!a) return null;
+  // teiin＝定員と在籍の多い方で計算する園（稲城市の職員充当表のきまり。2026-12-28 本部指示）。4・5歳は市の表と同じくまとめて比べる
+  if(c.teiin&&p.capByAge&&p.capByAge.every(x=>x!=null)){ const q=p.capByAge, y45=Math.max(a[4]+a[5],q[4]+q[5]); a=[0,1,2,3].map(i=>Math.max(a[i],q[i])).concat([y45,0]); }
   const fl=(n,r)=>Math.floor(n*10/r);   // 0.1人単位の整数（小数第2位以下切り捨て）
   const parts=[['0歳',a[0],3]];
   if(c.k1) parts.push(['1歳',a[1],5],['2歳',a[2],6]); else parts.push(['1・2歳',a[1]+a[2],6]);
@@ -1925,6 +1928,7 @@ function v3KoteiBreak(p,m){
   }
   const k=S.k, f=x=>x.toFixed(1);
   return k.parts.map(([l,n,r])=>`${l} ${n}名÷${r}＝${f(Math.floor(n*10/r)/10)}`).join('　')
+    +(k.cfg.teiin?'<br>※人数は定員と在籍の多い方（稲城市の職員充当表のきまり）':'')
     +`<br>年齢別の合計 ${f(k.sum)}→四捨五入 ${k.age}名`
     +(k.add.length?'＋'+k.add.map(([l,n])=>`${l}${n}`).join('・'):'')+`＝${k.need}名`
     +`<br>公定価格の必要数 ${k.need}名 ×${V3_KOTEI_COEF}＝${S.up}名`
