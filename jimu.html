@@ -136,6 +136,12 @@ var KP = function(g){ return g.code === 'S09'
   : 'kp-list.html?garden=' + g.key; };
 var SEASONS = [
   { title:'毎月の仕事', groups:[
+    { title:'月次収支', color:'c-orange', tools:[
+      { name:'月次収支ファイルの提出', icon:'📤', desc:'月次収支レポート用に、Leyserの帳票3つを本部に送る',
+        st:{ 'S*':'prep', S09:'test' },
+        how:['Leyserから3つの帳票をExcelで出す（資金収支計算書・事業活動収支計算書・人件費支出内訳表）','提出ページで月を選び、3つのExcelを入れて送る'],
+        note:'送ったあとの計算とレポートへの反映は、本部で行います。' }
+    ]},
     { title:'給与', color:'c-blue', tools:[
       { name:'シフト集計', icon:'🗓️', desc:'勤務や給食・駐車場の記録を、月度ごとに一覧で見る',
         st:{ S09:'ok', S06:'ok' }, link:KP,
@@ -159,12 +165,6 @@ var SEASONS = [
         st:{ S03:'prep', S06:'prep', S07:'prep' }, only:1, how:['市への請求の出し方を確かめてから作ります'] },
       { name:'給付費の提出書類', icon:'📄', desc:'延長保育・一時預かりなどの書類に、自動で記入する',
         st:{ S11:'prep' }, how:['延長保育・一時預かりから先に作ります','職員充当表・パート保育士加算は、そのあとに作ります'] }
-    ]},
-    { title:'月次収支', color:'c-orange', tools:[
-      { name:'月次収支ファイルの提出', icon:'📤', desc:'月次収支レポート用に、Leyserの帳票3つを本部に送る',
-        st:{ 'S*':'prep', S09:'test' },
-        how:['Leyserから3つの帳票をExcelで出す（資金収支計算書・事業活動収支計算書・人件費支出内訳表）','提出ページで月を選び、3つのExcelを入れて送る'],
-        note:'送ったあとの計算とレポートへの反映は、本部で行います。' }
     ]}
   ]},
   { title:'年1回の仕事', groups:[
