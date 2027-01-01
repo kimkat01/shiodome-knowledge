@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex,nofollow">
+<title>シフト集計（見本）</title>
+<!-- シフト集計の見本（2027-01-01）：事務専用ページ（jimu.html）の試作用。ふれあいしおどめ保育園のシフト集計と同じ見た目。
+     職員名・数字はすべて作りもの。データの読み書きはしない。置き場所：kimkat01/shiodome-knowledge の一番上 -->
+<style>
+:root{--blue:#4169e2;--blue-d:#2a49a8;--line:#e0e2ea;--gl:#7d87a8}
+html.law-y{--blue:#2e7d4f;--blue-d:#22633d}
+*{box-sizing:border-box} body{margin:0;background:#f4f5f8;color:#000;font-weight:600;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic","Meiryo",sans-serif}
+button{font:inherit;cursor:pointer}
+.hdr{background:var(--blue);color:#fff;padding:12px 16px}.hdr b{font-size:17px;display:block}.hdr span{font-size:13px}
+.wrap{max-width:1180px;margin:0 auto;padding:12px 14px 32px;display:flex;flex-direction:column;gap:14px}
+.demo{background:#fff4e5;border:1px solid #f0c98a;border-radius:10px;padding:8px 12px;font-size:14px;font-weight:700}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.mnav{display:flex;align-items:center;gap:14px}.arw{width:44px;height:44px;border:1.5px solid var(--blue-d);border-radius:8px;background:#fff;font-size:24px;line-height:1}
+.mbox{border:3px solid var(--blue-d);border-radius:14px;background:#fff;padding:8px 40px;text-align:center}.mbox h2{margin:0;font-size:24px;font-weight:800}.mbox div{font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}.btn{height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-size:15px;font-weight:700}
+.btn2{height:44px;padding:0 14px;border:1.5px solid var(--blue);border-radius:10px;background:#fff;color:var(--blue-d);font-size:14px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.stats div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.stats b{display:block;font-size:22px;color:var(--blue-d)}.stats span{font-size:13px}
+.seg{display:flex;gap:4px;background:#e6e8ef;border-radius:13px;padding:4px;max-width:420px}.seg button{flex:1;min-height:42px;border:0;border-radius:10px;background:transparent;font-size:14px;font-weight:700}.seg .on{background:var(--blue);color:#fff}
+.tw{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:auto} table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}
+th{background:#e9eefc;font-size:12.5px;padding:7px 6px;text-align:left} th.g{text-align:center;background:#dfe6fb} td{border-top:1px solid #eceef3;padding:8px 6px} td.n{text-align:right}
+html.law-y th{background:#e4f2e8} html.law-y th.g{background:#d5eadb}
+.b{border-left:1.5px solid var(--gl)} .bd{font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:#e3f4ea}.bd.m{background:#fff1d6}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.mbox{padding:8px 16px}}
+</style></head><body>
+<div class="hdr"><b>シフト集計</b><span id="fac"></span></div>
+<div class="wrap">
+  <div class="demo" id="msg" role="status">見本の画面です。職員名と数字は作りもので、ボタンを押してもExcelは出ません。</div>
+  <div class="top"><div class="mnav"><button class="arw" id="pv" aria-label="前の月度">‹</button><div class="mbox"><h2 id="ttl"></h2><div id="sub"></div></div><button class="arw" id="nx" aria-label="次の月度">›</button></div>
+    <div class="acts"><button class="btn2 x">職員の設定</button><button class="btn x">締め用Excelを出力</button><button class="btn x">Leyser用出力</button></div></div>
+  <div class="stats"><div><b>6 / 8</b><span>確定済み</span></div><div><b>2</b><span>入力中・未確定</span></div><div><b>0</b><span>未申告の日あり</span></div><div><b>1</b><span>正規（短時間勤務）</span></div></div>
+  <div class="seg" id="seg"><button class="on" data-f="">全員</button><button data-f="パート">パート</button><button data-f="正規">正規</button><button data-f="ng">未確定のみ</button></div>
+  <div class="tw"><table><thead><tr><th rowspan="2">職員名</th><th rowspan="2">区分</th><th rowspan="2">状態</th><th class="g b" colspan="6">日数</th><th class="g b" colspan="4">パート</th><th class="g b" colspan="4">正規</th></tr>
+    <tr><th class="b">①出勤</th><th>②有休</th><th>③特休</th><th>④公休</th><th>⑤希望休</th><th>欠勤</th><th class="b">⑥予定h</th><th>⑦差h</th><th>⑧給食</th><th>⑨駐車</th><th class="b">残業</th><th>遅刻</th><th>早退</th><th>駐車</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div>
+<script src="https://kimkat01.github.io/staff-dashboard/gardens.js"></script>
+<script>
+(function(){
+  var $ = function(i){ return document.getElementById(i); }, g = typeof gardenFromUrl === 'function' ? gardenFromUrl() : null;
+  $('fac').textContent = g ? g.name : ''; if(g && g.code.charAt(0) === 'Y') document.documentElement.classList.add('law-y');
+  // 名前, 区分, 状態, 日数6, パート4, 正規4
+  var R = [['見本 一子','正規','確定',[20,1,0,10,0,0],0,['2:30','','','20']],['見本 二子','正規','確定',[19,2,0,10,0,0],0,['1:00','','','']],['見本 三子','正規（短時間）','確定',[20,0,1,10,0,0],0,['','0:15','','20']],['見本 四郎','正規','入力中',[21,0,0,10,0,0],0,['3:15','','','21']],
+    ['見本 五子','パート','確定',[16,1,0,11,3,0],['102','+0.5','16','16'],0],['見本 六子','パート','確定',[14,0,0,12,5,0],['84','0','14','0'],0],['見本 七子','パート','確定',[18,0,0,11,2,0],['126','-1','18','18'],0],['見本 八子','パート','入力中',[12,1,0,14,4,0],['65','0','0','12'],0]];
+  function draw(f){ $('tb').replaceChildren.apply($('tb'), R.filter(function(r){ return !f || (f === 'ng' ? r[2] !== '確定' : r[1].indexOf(f) === 0); }).map(function(r){
+    var tr = document.createElement('tr'), add = function(v, c){ var d = document.createElement('td'); d.textContent = v; if(c) d.className = c; tr.appendChild(d); return d; };
+    add(r[0]); add(r[1]); var s = add(''), b = document.createElement('span'); b.className = 'bd' + (r[2] === '確定' ? '' : ' m'); b.textContent = r[2]; s.appendChild(b);
+    r[3].forEach(function(v,i){ add(v, 'n' + (i ? '' : ' b')); }); [r[4],r[5]].forEach(function(a){ for(var i = 0; i < 4; i++) add(a ? a[i] : '', 'n' + (i ? '' : ' b')); }); return tr; })); }
+  draw('');
+  Array.prototype.forEach.call($('seg').children, function(b){ b.onclick = function(){ $('seg').querySelector('.on').className = ''; b.className = 'on'; draw(b.dataset.f); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('.x'), function(b){ b.onclick = function(){ $('msg').textContent = '見本のため、「' + b.textContent + '」はまだ動きません。'; }; });
+  var d = new Date(); if(d.getDate() < 16) d.setDate(0); d.setDate(1);
+  function mon(k){ d.setMonth(d.getMonth() + k); var e = new Date(d.getFullYear(), d.getMonth() + 1, 1); $('ttl').textContent = d.getFullYear() + '年' + (d.getMonth() + 1) + '月度'; $('sub').textContent = (d.getMonth() + 1) + '/16〜' + (e.getMonth() + 1) + '/15'; }
+  mon(0); $('pv').onclick = function(){ mon(-1); }; $('nx').onclick = function(){ mon(1); };
+})();
+</script></body></html>

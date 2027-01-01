@@ -221,14 +221,22 @@
    by   … 園によって内容が違うとき、その園だけ上書きする（園の記号 → 変える項目）   btn … 説明の画面に出すボタン
    how  … 「使い方」の手順   note … 補足
    ============================================================ */
+/* 2027-01-01 全園版：どの園も、ふれあいしおどめ保育園（S09）と同じ7枚のカードを出す。園で違うところだけ by に書く。
+   off:1 のツールは、今は出していない（連絡票の自動作成・稲城の給付費の提出書類）。戻すときは off を消す */
 var KP = function(g){ return g.code === 'S09'
   ? 'https://kimkat01.github.io/fureai-moriya-staff-dashboard/jiko-shinkoku/encho.html'
-  : 'kp-list.html?garden=' + g.key; };
+  : 'shift-mihon.html?garden=' + g.key; };   // ふれあい以外は見本の画面（ふれあいの本物のデータを出さない）
+/* 補助金を出す市区町村（ポータルの HOJYOKIN_MUNI と同じ） */
+var MUNI = { S01:'八潮市', S02:'八潮市', S03:'大田区', S04:'八潮市', S05:'江戸川区', S06:'春日部市', S07:'越谷市', S08:'八潮市', S09:'守谷市', S10:'つくば市',
+  S11:'稲城市', S12:'久喜市', S13:'三郷市', S14:'八潮市', Y01:'八潮市', Y02:'守谷市', Y03:'八潮市' };
+/* 市が入力した請求内容を確かめる園（つくば・三郷中央・稲城・江戸川中央） */
+var SHOGO = { name:'給付費請求の照合', icon:'🔍', desc:'市の請求内容とコドモンを見比べ、合わない所を知らせる' };
+var MORIYA = { desc:'1歳児保育・運営費・障がい児・入所予約制の4種類', how:['4種類の報告書に、自動で書き込めるようにします'] };
 var SEASONS = [
   { title:'月次作業', groups:[
     { title:'月次収支', color:'c-orange', tools:[
       { name:'月次収支ファイルの提出', icon:'📤', desc:'月次収支レポート用に、Leyserの帳票3つを本部に送る',
-        st:{ 'S*':'prep', S09:'test' },
+        st:{ '*':'prep', S09:'test' },
         drop:{ send:'本部に送る', month:1, slots:[
           { name:'資金収支計算書', key:/資金収支/ }, { name:'事業活動収支計算書', key:/事業活動/ }, { name:'人件費支出内訳表', key:/人件費/ } ] },
         how:['Leyserから3つの帳票をExcelで出す（資金収支計算書・事業活動収支計算書・人件費支出内訳表）','提出ページで月を選び、3つのExcelを入れて送る'],
@@ -236,35 +244,24 @@ var SEASONS = [
     ]},
     { title:'給与', color:'c-blue', tools:[
       { name:'シフト集計', icon:'🗓️', desc:'勤務や給食・駐車場の記録を、月度ごとに一覧で見る',
-        st:{ S09:'ok', S06:'ok' }, link:KP,
+        st:{ '*':'prep', S09:'ok' }, link:KP, frame:function(g){ return g.code === 'S09' ? '' : KP(g); },
         how:['カードを押す','月度を選び、全員分の記録を確かめる'] },
-      { name:'連絡票の自動作成', icon:'📋', desc:'コドモンの出退勤から、連絡票のExcelを作る',
+      { off:1, name:'連絡票の自動作成', icon:'📋', desc:'コドモンの出退勤から、連絡票のExcelを作る',
         st:{ '*':'prep', S13:'ok', S09:null }, pc:1,
         app:{ url:'shiodome-renrakuhyo:open', text:'連絡票を作る' },
         how:['事務所パソコンで「連絡票を作る」を動かす','できあがった連絡票のExcelを開き、内容を確かめる'] },
-      { name:'Leyserへの自動転記', icon:'💴', desc:'連絡票の数字を、Leyserの勤怠の画面に自動で入れる',
-        st:{ 'S*':'prep', S09:'ok' }, pc:1,
-        how:['Leyserで「勤怠変動費入力ウィザード」を開く','事務所パソコンのツールをダブルクリックすると、全員分の数字が自動で入る','数字を確かめて、Leyserの「完了」を押す'],
-        note:'ふれあいしおどめで成功したやり方を、ほかの園にも広げます。',
-        by:{ S09:{ desc:'シフト集計の数字を、Leyserの勤怠の画面に自動で入れる',
-          how:['シフト集計を開き、「Leyser用出力」を押す（Excelがダウンロードされます）','Leyserで「勤怠変動費入力ウィザード」を開く','「自動入力を始める」を押すと、全員分の数字が自動で入る（デスクトップの「leyser_nyuryoku」でも同じです）','数字を確かめて、Leyserの「完了」を押す'],
-          note:'「完了」はツールでは押しません。最後は必ず人が確かめて押します。',
-          app:{ url:'shiodome-leyser:open', text:'自動入力を始める' },
-          btn:{ text:'シフト集計を開く', link:KP } } } }
+      { name:'Leyserへの自動転記', icon:'💴', desc:'シフト集計の数字を、Leyserの勤怠の画面に自動で入れる',
+        st:{ '*':'prep', S09:'ok' }, pc:1,
+        how:['シフト集計を開き、「Leyser用出力」を押す（Excelがダウンロードされます）','Leyserで「勤怠変動費入力ウィザード」を開く','「自動入力を始める」を押すと、全員分の数字が自動で入る（デスクトップの「leyser_nyuryoku」でも同じです）','数字を確かめて、Leyserの「完了」を押す'],
+        note:'「完了」はツールでは押しません。最後は必ず人が確かめて押します。',
+        app:{ url:'shiodome-leyser:open', text:'自動入力を始める' }, btn:{ text:'シフト集計を開く', link:KP } }
     ]},
     { title:'給付費', color:'c-green', tools:[
       { name:'給付費請求 自動転記', icon:'✍️', desc:'コドモンの園児数を、市の請求書Excelに書き込む',
-        st:{ S09:'ok', S08:'prep', S01:'prep', S02:'prep', S04:'prep', S14:'prep', Y01:'prep', Y02:'prep', Y03:'prep' }, pc:1,
-        kz:{ S09:'tenki', Y02:'tenki', S01:'yashio', S02:'yashio', S04:'yashio', S08:'yashio', S14:'yashio', Y01:'yashio', Y03:'yashio' },
-        how:['事務所パソコンで「給付費請求書アプリ」を開く','市から届いた請求書のExcelを選ぶ','書き込まれた人数を確かめてから、市に提出する'] },
-      { name:'給付費請求の照合', icon:'🔍', desc:'市の請求内容とコドモンを見比べ、合わない所を知らせる',
-        st:{ S10:'prep', S13:'prep', S11:'prep', S05:'prep', S12:'prep' }, pc:1,
-        kz:{ S10:'shogo', S13:'misato', S11:'misato', S05:'misato' },
-        how:['事務所パソコンの「給付費請求書アプリ」をダブルクリックする','「合わない」と出た所だけを確かめる'] },
-      { name:'給付費請求', icon:'🏛️', desc:'この園の請求方法に合わせて、自動化のやり方を決める',
-        st:{ S03:'prep', S06:'prep', S07:'prep' }, how:['市への請求の出し方を確かめてから作ります'] },
-      { name:'給付費の提出書類', icon:'📄', desc:'延長保育・一時預かりなどの書類に、自動で記入する',
-        st:{ S11:'prep' }, how:['延長保育・一時預かりから先に作ります','職員充当表・パート保育士加算は、そのあとに作ります'] }
+        st:{ '*':'prep', S09:'ok' }, pc:1,
+        kz:{ '*':'tenki', S01:'yashio', S02:'yashio', S04:'yashio', S08:'yashio', S14:'yashio', Y01:'yashio', Y03:'yashio', S10:'shogo', S13:'misato', S11:'misato', S05:'misato' },
+        how:['事務所パソコンで「給付費請求書アプリ」を開く','市から届いた請求書のExcelを選ぶ','書き込まれた人数を確かめてから、市に提出する'],
+        by:{ S10:SHOGO, S13:SHOGO, S11:SHOGO, S05:SHOGO } }
     ]}
   ]},
   { title:'年次作業', groups:[
@@ -281,8 +278,8 @@ var SEASONS = [
         drop:{ send:'経験年数を計算する', slots:[{ name:'前歴証明書', pdf:1, key:/./ }] },
         how:['カードを押し、前歴証明書のPDFを入れる','読み取った日付が正しいか、証明書と見比べる','Excelで保存する'],
         note:'Excelは守谷市の様式です。ChromeかEdgeで開いてください。' },
-      { name:'守谷市 補助金の報告書', icon:'🏦', desc:'1歳児保育・運営費・障がい児・入所予約制の4種類',
-        st:{ S09:'prep', Y02:'prep' }, how:['4種類の報告書に、自動で書き込めるようにします'] }
+      { name:function(g){ return MUNI[g.code] + ' 補助金の報告書'; }, icon:'🏦', desc:'市区町村に出す補助金の報告書に、自動で書き込む',
+        st:{ '*':'prep' }, how:['補助金の報告書に、自動で書き込めるようにします'], by:{ S09:MORIYA, Y02:MORIYA } }
     ]}
   ]}
 ];
@@ -306,7 +303,7 @@ var LABEL = { ok:'使えます', test:'試験中', prep:'準備中' };
   var honbu = q.get('garden') === 'honbu', hq = honbu || q.get('hq') === '1';
   var $ = function(id){ return document.getElementById(id); };
   var byCode = function(c){ return typeof findGarden === 'function' ? findGarden(c) : null; };
-  var G = honbu ? byCode(TANTO[0][0]) : (typeof gardenFromUrl === 'function' ? gardenFromUrl() : null);
+  var G = honbu ? byCode('S09') /* 最初に出す園：ふれあいしおどめ保育園 */ : (typeof gardenFromUrl === 'function' ? gardenFromUrl() : null);
   if(!G){ $('main').style.display = 'none'; $('err').style.display = 'block'; return; }
   if(G.code.charAt(0) === 'Y') document.documentElement.classList.add('law-y');
   // ポータルに戻るときは、園を切り替えたあとでも最初に開いた園のポータルへ
@@ -344,10 +341,11 @@ var LABEL = { ok:'使えます', test:'試験中', prep:'準備中' };
 
   var n = { ok:0, test:0, prep:0 };
   function toolCard(t, color){
-    if(t.by && t.by[G.code]) t = Object.assign({}, t, t.by[G.code]);
+    if(t.off) return null;
+    t = Object.assign({}, t, t.by && t.by[G.code]); if(typeof t.name === 'function') t.name = t.name(G);
     var st = stOf(t, G.code); if(!st) return null;
     n[st]++;
-    var fr = t.frame && t.frame[G.code], kz = t.kz && t.kz[G.code], go = t.link && st !== 'prep', box = el(go ? 'a' : 'button', 'card');
+    var fr = typeof t.frame === 'function' ? t.frame(G) : t.frame && t.frame[G.code], kz = t.kz && (t.kz[G.code] || t.kz['*']), go = t.link && st !== 'prep', box = el(go ? 'a' : 'button', 'card');
     box.appendChild(el('span','st ' + st, LABEL[st]));
     var ic = el('span','icon ' + color, t.icon); ic.setAttribute('aria-hidden','true'); box.appendChild(ic);
     box.appendChild(el('span','name', t.name)); box.appendChild(el('span','desc', t.desc));
