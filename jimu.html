@@ -98,6 +98,31 @@
   #uSend:disabled{opacity:.45; cursor:default;}
   @media (max-width:620px){ .slots{grid-auto-flow:row;} .slot{min-height:92px;} }
 
+  /* 給付費請求書アプリの画面（事務所パソコンのアプリ rpa_kyufuhi/app.py と同じ見た目） */
+  #kz{width:min(1040px,calc(100vw - 24px)); max-width:none; max-height:calc(100vh - 24px); padding:0; background:#f5f7fb; color:#1f2937; font-size:15px;
+    font-family:"Yu Gothic UI","Meiryo UI","メイリオ","Hiragino Sans","Noto Sans JP",sans-serif;}
+  .k-bar{display:flex; align-items:center; gap:8px; padding:7px 8px 7px 14px; background:#fff; border-bottom:1px solid #d9dee8; font-size:13px;}
+  .k-bar button{margin-left:auto; border:0; background:none; font:inherit; font-size:18px; line-height:1; padding:6px 12px; border-radius:6px; cursor:pointer; color:#1f2937;} .k-bar button:hover{background:#e8ebf2;}
+  .k-head{background:#2f6fdb; color:#fff; padding:13px 18px 14px;} .k-head h3{font-size:21px;} .k-head p{margin:2px 0 0; color:#dbe7ff;}
+  .k-body{display:grid; grid-template-columns:minmax(0,520fr) minmax(0,480fr); gap:12px; padding:14px 16px 8px;}
+  .k-card{background:#fff; border:1px solid #d9dee8; padding:14px 16px;} .k-left .k-card + .k-card{margin-top:12px;}
+  .k-form{display:grid; grid-template-columns:auto minmax(0,1fr); gap:14px 14px; align-items:center;} .k-form > b{font-size:16px; line-height:1.35; white-space:pre-line;}
+  .k-form select,.k-form input[type=text]{font:inherit; color:#1f2937; padding:6px 8px; border:1px solid #9aa3b5; background:#fff;} .k-form input[type=text]{width:130px; text-align:right;}
+  .k-hint{color:#6b7280; font-size:13.5px;}
+  .k-drop{position:relative; display:block; padding:16px 12px; text-align:center; background:#fdeef3; border:2px solid #f2a7c0; cursor:pointer;} .k-drop:hover,.k-drop.over{background:#fad5e2;}
+  .k-drop b{display:block; font-size:16px; color:#b0436b;} .k-drop span{display:block; font-size:13.5px; overflow-wrap:anywhere;} .k-drop input{position:absolute; inset:0; opacity:0; cursor:pointer; font-size:0;}
+  .k-drop:focus-within,#kz button:focus-visible,#kz select:focus-visible{outline:3px solid #ffb300; outline-offset:1px;}
+  .k-ng{color:#b91c1c;} .k-ok{color:#15803d;} .k-run{color:#2f6fdb;}
+  .k-mode{margin:0; color:#6b7280; font-size:13.5px; white-space:pre-line;} .k-chk{display:block; margin:8px 0 12px; font-size:13.5px;}
+  .k-go{width:100%; border:0; background:#2f6fdb; color:#fff; font:inherit; font-size:16px; font-weight:700; padding:11px; cursor:pointer;} .k-go:hover{background:#2457ad;} .k-go:disabled{background:#9db8e8; cursor:default;}
+  .k-steps{margin:12px 0 0; color:#6b7280; font-size:13.5px;} .k-status{margin:6px 0 0; min-height:22px; font-size:13.5px;}
+  .k-res{display:flex; flex-direction:column;} .k-res > b{font-size:16px;}
+  .k-res pre{flex:1; min-height:290px; margin:8px 0 10px; padding:8px; overflow:auto; background:#fafbfd; border:1px solid #d9dee8; font:14px/1.5 "MS Gothic","ＭＳ ゴシック","Osaka-Mono","Noto Sans Mono CJK JP",monospace; white-space:pre-wrap;}
+  .k-sub{align-self:flex-start; border:0; background:#eef2f9; color:#1f2937; font:inherit; padding:8px 16px; cursor:pointer;} .k-sub:hover{background:#dfe6f3;} .k-sub:disabled{color:#9aa3b5; cursor:default;}
+  .k-foot{display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; padding:2px 18px 14px; font-size:13.5px; color:#6b7280;} .k-foot u{color:#2f6fdb; text-decoration:none;}
+  .k-note{margin-left:auto; padding:4px 12px; background:#fdebc8; color:#5c3600; font-weight:700;} .k-note[hidden]{display:none;}
+  @media (max-width:760px){ .k-body{grid-template-columns:minmax(0,1fr);} .k-res pre{min-height:180px;} .k-note{margin-left:0;} }
+
   /* パスワード画面 */
   #gate{display:flex; justify-content:center; padding:72px 16px;} #gate[hidden]{display:none;}
   #gate form{width:380px; max-width:100%; background:#fff; border:1px solid var(--line); border-radius:16px; padding:32px 30px 28px; box-shadow:0 10px 40px rgba(40,30,90,.14);}
@@ -150,6 +175,23 @@
   <form method="dialog" class="d-foot"><a class="btn sub" id="dBtn" target="_blank" rel="noopener" hidden></a> <button class="btn" type="button" id="dApp" hidden></button> <button class="btn sub">閉じる</button></form>
 </dialog>
 
+<dialog id="kz" aria-labelledby="kTitle">
+  <div class="k-bar"><span id="kWin"></span><button type="button" id="kClose" aria-label="閉じる">×</button></div>
+  <div class="k-head"><h3 id="kTitle"></h3><p id="kFac"></p></div>
+  <div class="k-body">
+    <div class="k-left">
+      <div class="k-card k-form" id="kForm"></div>
+      <div class="k-card">
+        <p class="k-mode" id="kMode"></p>
+        <label class="k-chk"><input type="checkbox"> 操作画面を表示する（うまく動かないときの確認用）</label>
+        <button class="k-go" type="button" id="kGo"></button>
+        <p class="k-steps" id="kSteps"></p><p class="k-status" id="kStatus" role="status"></p>
+      </div>
+    </div>
+    <div class="k-card k-res"><b>結果</b><pre id="kOut"></pre><button class="k-sub" type="button" id="kOpen" disabled></button></div>
+  </div>
+  <div class="k-foot"><span>設定：</span><span id="kSet"></span><span class="k-note">見本の画面です。コドモンにはつながりません</span></div>
+</dialog>
 <dialog id="fr" aria-labelledby="fName">
   <div class="f-head"><h3 id="fName"></h3><button class="btn sub" type="button" id="fClose">閉じる</button></div>
   <iframe id="fBody" title="ツールの画面"></iframe>
@@ -172,6 +214,8 @@
    drop … 付けると、カードを押したときにファイルを入れる画面（ドラッグ＆ドロップ）が開く
           slots＝入れるファイル（key はファイル名で見分ける言葉、pdf:1 はPDF・画像を何枚でも）、send＝ボタンの文字、month:1＝月を選ぶ
    frame… 付けると、動いているツールをこのページの中で開く（園の記号 → URL。書いていない園は drop の画面）
+   kz   … 給付費請求書アプリの画面（見本）を開く。園の記号 → 使い方
+          tenki=転記（守谷）／yashio=転記（八潮市）／shogo=照合（キッズコネクト）／misato=照合（市のExcel）
    app  … 事務所パソコンのツールを開く（url＝「事務アプリ起動設定.bat」で登録した名前、text＝ボタンの文字、
           auto:1＝カードを押したらすぐ開く。付けないと、説明の画面のボタンで開く）。使えます・試験中の園だけで働く
    by   … 園によって内容が違うとき、その園だけ上書きする（園の記号 → 変える項目）   btn … 説明の画面に出すボタン
@@ -211,10 +255,11 @@ var SEASONS = [
     { title:'給付費', color:'c-green', tools:[
       { name:'給付費請求 自動転記', icon:'✍️', desc:'コドモンの園児数を、市の請求書Excelに書き込む',
         st:{ S09:'ok', S08:'prep', S01:'prep', S02:'prep', S04:'prep', S14:'prep', Y01:'prep', Y02:'prep', Y03:'prep' }, pc:1,
-        app:{ url:'kyufuhi:open', text:'アプリを開く', auto:1 },
+        kz:{ S09:'tenki', Y02:'tenki', S01:'yashio', S02:'yashio', S04:'yashio', S08:'yashio', S14:'yashio', Y01:'yashio', Y03:'yashio' },
         how:['事務所パソコンで「給付費請求書アプリ」を開く','市から届いた請求書のExcelを選ぶ','書き込まれた人数を確かめてから、市に提出する'] },
       { name:'給付費請求の照合', icon:'🔍', desc:'市の請求内容とコドモンを見比べ、合わない所を知らせる',
         st:{ S10:'prep', S13:'prep', S11:'prep', S05:'prep', S12:'prep' }, pc:1,
+        kz:{ S10:'shogo', S13:'misato', S11:'misato', S05:'misato' },
         how:['事務所パソコンの「給付費請求書アプリ」をダブルクリックする','「合わない」と出た所だけを確かめる'] },
       { name:'給付費請求', icon:'🏛️', desc:'この園の請求方法に合わせて、自動化のやり方を決める',
         st:{ S03:'prep', S06:'prep', S07:'prep' }, how:['市への請求の出し方を確かめてから作ります'] },
@@ -302,18 +347,83 @@ var LABEL = { ok:'使えます', test:'試験中', prep:'準備中' };
     if(t.by && t.by[G.code]) t = Object.assign({}, t, t.by[G.code]);
     var st = stOf(t, G.code); if(!st) return null;
     n[st]++;
-    var fr = t.frame && t.frame[G.code], go = t.link && st !== 'prep', box = el(go ? 'a' : 'button', 'card');
+    var fr = t.frame && t.frame[G.code], kz = t.kz && t.kz[G.code], go = t.link && st !== 'prep', box = el(go ? 'a' : 'button', 'card');
     box.appendChild(el('span','st ' + st, LABEL[st]));
     var ic = el('span','icon ' + color, t.icon); ic.setAttribute('aria-hidden','true'); box.appendChild(ic);
     box.appendChild(el('span','name', t.name)); box.appendChild(el('span','desc', t.desc));
-    box.appendChild(el('span','open', go || fr || t.drop || (t.app && t.app.auto && st !== 'prep') ? '開く →' : st === 'prep' ? '内容を見る' : '使い方'));
+    box.appendChild(el('span','open', go || fr || kz || t.drop || (t.app && t.app.auto && st !== 'prep') ? '開く →' : st === 'prep' ? '内容を見る' : '使い方'));
     if(go){ box.href = t.link(G); box.target = '_blank'; box.rel = 'noopener'; }
-    else{ box.type = 'button'; box.onclick = function(){ if(t.app && t.app.auto && st !== 'prep') launch(t.app.url); fr ? showFrame(t, fr) : t.drop ? showDrop(t) : showTool(t, st); }; }
+    else{ box.type = 'button'; box.onclick = function(){ if(t.app && t.app.auto && st !== 'prep') launch(t.app.url); kz ? showKz(kz) : fr ? showFrame(t, fr) : t.drop ? showDrop(t) : showTool(t, st); }; }
     return box;
   }
   // 事務所パソコンのツールを開く。登録（事務アプリ起動設定.bat）をしたWindowsだけで動く
   var WIN = /Windows NT/.test(navigator.userAgent);
   function launch(url){ if(WIN) location.href = url; }
+  /* ===== 給付費請求書アプリの画面（見本） =====
+     アプリ（rpa_kyufuhi/app.py）と同じ文字・並び。ボタンを押すと、進み方と結果の出方を見本の数字で見せるだけ。
+     コドモンにはつながらず、ファイルも読まない（名前を出すだけ） */
+  var KZ = {
+    tenki:{ title:'給付費請求書 自動転記', target:'請求書', drop:'ここに請求書Excelをドラッグ', verb:'転記', steps:['ログイン','実績表','園児一覧','転記'], open:'転記した請求書を開く', set:['コドモンのID・パスワード','加算率・人数（固定値）','市外の児童','ログ'] },
+    yashio:{ title:'給付費請求書 自動転記（八潮市）', target:'請求書', drop:'ここに請求書Excelをドラッグ', verb:'転記', money:1, steps:['ログイン','実績表','園児一覧','転記'], open:'転記した請求書を開く', set:['コドモンのID・パスワード','市外の児童（受託児童）','ログ'] },
+    shogo:{ title:'給付費請求 照合（キッズコネクト × コドモン）', target:'キッズ\nコネクト', drop:'', verb:'照合', steps:['キッズコネクト','コドモン','照合'], open:'照合結果のExcelを開く', set:['ID・パスワード','市外の児童','ログ'] },
+    misato:{ title:'給付費請求 照合（市の請求書Excel × コドモン）', target:'市の\n請求書', drop:'ここに市から届いた請求書Excelをドラッグ', verb:'照合', auto:1, steps:['コドモン','照合'], open:'照合結果のExcelを開く', set:['コドモンのID・パスワード','市外の児童','ログ'] }
+  };
+  var kzNo = 0;
+  function showKz(mode){
+    var m = KZ[mode], run = ++kzNo, file = '', f = $('kForm'), month;
+    $('kWin').textContent = $('kTitle').textContent = m.title; $('kFac').textContent = G.name + '（' + G.code + '）';
+    f.replaceChildren(el('b','','何月分'));
+    if(m.auto) f.appendChild(el('span','k-hint','請求書Excelの「令和○年○月分」から自動で読みます'));
+    else{
+      var w = el('span'); month = el('select'); month.setAttribute('aria-label','何月分');
+      var d = new Date(); d.setDate(1);
+      for(var i = 0; i < 13; i++){ month.add(new Option(d.getFullYear() + '年' + (d.getMonth() + 1) + '月')); d.setMonth(d.getMonth() - 1); }
+      w.appendChild(month); w.appendChild(el('span','k-hint',mode === 'shogo' ? '　この月の分を自動で取得' : '　通常は今月')); f.appendChild(w);
+    }
+    f.appendChild(el('b','',m.target));
+    var lab = el('label','k-drop'), inp = el('input'), nm = el('span');
+    inp.type = 'file'; inp.accept = mode === 'shogo' ? '.pdf' : '.xlsx,.xls,.xlsm'; inp.setAttribute('aria-label','ファイルを選ぶ');
+    lab.appendChild(inp); if(m.drop) lab.appendChild(el('b','',m.drop)); lab.appendChild(nm);
+    lab.appendChild(el('span','k-hint',mode === 'shogo' ? '（まとめてドラッグできます／クリックでも選べます）' : '（クリックして選ぶこともできます）'));
+    function named(){ nm.textContent = file || (mode === 'shogo' ? 'キッズコネクトから自動で取得します（手元のPDFを使うときだけドラッグ）' : 'まだ請求書が指定されていません'); nm.className = file || mode === 'shogo' ? '' : 'k-ng'; }
+    function pick(l){ if(l && l[0]){ file = l[0].name; named(); } }
+    inp.onchange = function(){ pick(inp.files); };
+    lab.ondragover = function(e){ e.preventDefault(); lab.classList.add('over'); }; lab.ondragleave = function(){ lab.classList.remove('over'); };
+    lab.ondrop = function(e){ e.preventDefault(); lab.classList.remove('over'); pick(e.dataTransfer.files); };
+    f.appendChild(lab); named();
+    if(m.money) [['利用者負担額','円（必須・市から届いた紙の金額）'],['支出済額','円（わかるときだけ）']].forEach(function(x){
+      f.appendChild(el('b','',x[0])); var w = el('span'), t = el('input'); t.type = 'text'; t.inputMode = 'numeric'; t.setAttribute('aria-label',x[0]); w.appendChild(t); w.appendChild(el('span','k-hint','　' + x[1])); f.appendChild(w); });
+    $('kMode').textContent = mode === 'shogo' ? 'キッズコネクト：自動で取得します\nコドモン：自動で取得します'
+      : 'コドモンから登降園実績表と園児一覧を自動で取得して' + m.verb + 'します。\n自動でログインできないときは、コドモンの画面が開くので、ご自分でログインしてください。';
+    $('kGo').textContent = mode === 'shogo' ? '取得して照合する' : 'コドモンから取得して' + m.verb + 'する'; $('kGo').disabled = false;
+    $('kOpen').textContent = m.open; $('kOpen').disabled = true;
+    $('kSet').replaceChildren.apply($('kSet'), m.set.map(function(x){ return el('u','',x + '　'); }));
+    function steps(now){ $('kSteps').textContent = m.steps.map(function(x,i){ return (i < now ? '✓ ' : i === now ? '● ' : '○ ') + x; }).join('  →  '); }
+    function status(t, c){ $('kStatus').textContent = t; $('kStatus').className = 'k-status ' + (c || ''); }
+    steps(-1); status(''); $('kOut').textContent = '';
+    $('kOpen').onclick = function(){ status('見本のため、Excelは開きません。', 'k-run'); };
+    $('kGo').onclick = function(){
+      $('kGo').disabled = true; $('kOpen').disabled = true; $('kOut').textContent = '';
+      status('実行中です。終わるまでこの画面を閉じないでください。', 'k-run');
+      var k = 0; (function next(){
+        if(run !== kzNo || !$('kz').open) return;
+        steps(k); if(k++ < m.steps.length){ setTimeout(next, 900); return; }
+        $('kOut').textContent = result(); $('kGo').disabled = false; $('kOpen').disabled = false;
+        status(m.verb === '照合' ? '完了しました。すべて一致しています。' : '完了しました。請求書を開いて、合計と金額を確認してください。', 'k-ok');
+      })();
+    };
+    function result(){
+      var d = new Date(), ym = month ? month.value : d.getFullYear() + '年' + (d.getMonth() + 1) + '月', p = ym.match(/(\d+)年(\d+)/), nl = '\n';
+      if(m.verb === '照合') return '【見本の数字です】' + nl + '■ ' + ym + '分の照合が終わりました' + nl + nl + '  園児の人数：市 60名 ／ コドモン 60名　○' + nl + '  年齢区分：○ 一致' + nl + '  標準時間・短時間：○ 一致';
+      var N = [[2,1,0,0],[7,2,1,0],[9,1,0,0],[10,2,0,0],[11,1,1,0],[10,2,0,0]], T = [0,0,0,0], P = function(x,w){ return (' '.repeat(w) + x).slice(-w); }, E = function(x){ return (x + '    ').slice(0,4); };
+      var row = function(a){ return P(a[0],4) + ' / ' + E(a[1]) + '   ' + P(a[2],4) + ' / ' + E(a[3]); };
+      var L = N.map(function(a,i){ a.forEach(function(v,j){ T[j] += v; }); return '  ' + i + '歳児   ' + row(a); });
+      return '【見本の数字です】' + nl + '■ ' + ym + '分（令和' + (p[1] - 2018) + '年' + p[2] + '月1日現在）を転記しました' + nl + '  園: ' + G.code + '（コドモンから自動取得）' + nl + '  請求書: ' + (file || '給付費請求書.xlsx') + nl + nl
+        + '  年齢    市内 標準/短   市外 標準/短' + nl + L.join(nl) + nl + '  合計    ' + row(T) + nl + '  （総数 ' + T.reduce(function(a,b){ return a + b; }) + '名）';
+    }
+    $('kz').showModal(); $('kz').scrollTop = 0;
+  }
+  $('kClose').onclick = function(){ $('kz').close(); };
   function showTool(t, st){
     var app = t.app && st !== 'prep' ? t.app : null;
     $('dName').textContent = t.name; $('dDesc').textContent = t.desc;
