@@ -9,7 +9,8 @@
   事務専用ページ（試作版・2027-01-01）… 見た目（UI）の確認用
   置き場所：kimkat01/shiodome-knowledge リポジトリの一番上（jimu.html）
   開き方：ポータル試作版（shisaku.html）左メニューの「事務専用」から ?garden=園キー 付きで開く
-          本部は ?garden=honbu（全園のまとめ）。園を選んでいるときは ?garden=園キー&hq=1
+          事務の担当園（TANTO）が2園以上なら、見出しの下に園のボタンが並び、押すと切り替わる
+          本部は ?garden=honbu（または &hq=1）。右上で担当を切り替えられる
   直し方：ツールの増減・園ごとの「使えます／試験中／準備中」は、下の TOOLS だけを直す
   入り方：★2027-01-01 現在はパスワードなしで開く（下の GATE_ENABLED = false）。true にすると事務専用のパスワードを入れて開く（ブラウザを閉じるか、30分さわらないと入れ直し）
           ★試作版のパスワードは画面の中で照合しているだけで、本当の鍵ではない。本番ではGAS側の照合に切り替える
@@ -37,9 +38,13 @@
   .top{display:flex; align-items:flex-end; justify-content:space-between; gap:20px; flex-wrap:wrap; margin-bottom:26px;}
   .top h2{margin:0; font-size:24px; font-weight:800; line-height:1.4; text-wrap:balance;}
   .top p{margin:2px 0 0; color:var(--sub); font-size:15px;}
+  .tabs{display:flex; flex-wrap:wrap; gap:8px; margin:-8px 0 26px;} .tabs[hidden]{display:none;}
+  .tabs a{padding:9px 20px; border:1.5px solid #b9bbd3; border-radius:999px; background:#fff; color:var(--ink); font-size:15px; font-weight:700; line-height:1.4; text-decoration:none;}
+  .tabs a:hover{border-color:var(--accent);} .tabs a[aria-current]{background:var(--accent); border-color:var(--accent); color:#fff;}
+  .tabs a:focus-visible{outline:3px solid #ffb300; outline-offset:2px;}
   .pick{display:flex; align-items:center; gap:10px; font-size:14px; font-weight:700;}
   .pick[hidden]{display:none;}
-  .pick select{font:inherit; font-weight:400; font-size:15px; color:#000; padding:8px 10px; border:1px solid #b9bbd3; border-radius:8px; background:#fff; max-width:270px;}
+  .pick select{font:inherit; font-weight:400; font-size:15px; color:#000; padding:8px 10px; border:1px solid #b9bbd3; border-radius:8px; background:#fff; max-width:340px;}
 
   .season{margin-top:30px;}
   .season:first-of-type{margin-top:0;}
@@ -112,8 +117,9 @@
 <main id="main" hidden>
   <div class="top">
     <div><h2 id="garden"></h2><p id="sum"></p></div>
-    <label class="pick" id="pick" hidden>表示する園 <select id="sel"></select></label>
+    <label class="pick" id="pick" hidden>担当 <select id="sel"></select></label>
   </div>
+  <nav class="tabs" id="tabs" aria-label="担当園" hidden></nav>
   <div id="list"></div>
   <p class="foot">試作版です。見た目の確認用のため、まだつながっていないツールがあります。</p>
 </main>
@@ -162,7 +168,7 @@ var SEASONS = [
         st:{ S10:'prep', S13:'prep', S11:'prep', S05:'prep', S12:'prep' }, pc:1,
         how:['事務所パソコンの「給付費請求書アプリ」をダブルクリックする','「合わない」と出た所だけを確かめる'] },
       { name:'給付費請求', icon:'🏛️', desc:'この園の請求方法に合わせて、自動化のやり方を決める',
-        st:{ S03:'prep', S06:'prep', S07:'prep' }, only:1, how:['市への請求の出し方を確かめてから作ります'] },
+        st:{ S03:'prep', S06:'prep', S07:'prep' }, how:['市への請求の出し方を確かめてから作ります'] },
       { name:'給付費の提出書類', icon:'📄', desc:'延長保育・一時預かりなどの書類に、自動で記入する',
         st:{ S11:'prep' }, how:['延長保育・一時預かりから先に作ります','職員充当表・パート保育士加算は、そのあとに作ります'] }
     ]}
@@ -182,24 +188,54 @@ var SEASONS = [
     ]}
   ]}
 ];
+/* ============================================================
+   事務ごとの担当園（1行＝事務1人分。園の記号で書く）。変わったらここだけ直す
+   ・誰でも見られるファイルなので、事務の名前は書かない
+   ・どの行にも入っていない園は「担当事務 未定」として1園だけで表示する
+   2026-11 の担当事務一覧より。稲城・雄雅会3園は未定
+   ============================================================ */
+var TANTO = [
+  ['S02','S04','S07'],   // 八潮駅北・小規模認可・越谷
+  ['S08','S14'],         // 八潮茜町・ふれあい八潮
+  ['S03','S05'],         // 京急蒲田駅前・江戸川中央
+  ['S12','S13'],         // 久喜・三郷中央
+  ['S01'], ['S06'], ['S09'], ['S10']   // 自園だけの事務：しおどめの森・春日部・ふれあいしおどめ・つくば
+];
 var LABEL = { ok:'使えます', test:'試験中', prep:'準備中' };
 
 (function(){
   var q = new URLSearchParams(location.search);
   var honbu = q.get('garden') === 'honbu', hq = honbu || q.get('hq') === '1';
-  var G = honbu ? null : (typeof gardenFromUrl === 'function' ? gardenFromUrl() : null);
   var $ = function(id){ return document.getElementById(id); };
-  if(!honbu && !G){ $('main').style.display = 'none'; $('err').style.display = 'block'; return; }
-  if(G && G.code.charAt(0) === 'Y') document.documentElement.classList.add('law-y');
-  $('back').href = 'shisaku.html?garden=' + (hq ? 'honbu' + (G ? '&view=' + G.key : '') : G.key);
-  $('garden').textContent = G ? G.name : '全園のまとめ';
+  var byCode = function(c){ return typeof findGarden === 'function' ? findGarden(c) : null; };
+  var G = honbu ? byCode(TANTO[0][0]) : (typeof gardenFromUrl === 'function' ? gardenFromUrl() : null);
+  if(!G){ $('main').style.display = 'none'; $('err').style.display = 'block'; return; }
+  if(G.code.charAt(0) === 'Y') document.documentElement.classList.add('law-y');
+  // ポータルに戻るときは、園を切り替えたあとでも最初に開いた園のポータルへ
+  var from = q.get('from') || (honbu ? 'honbu' : G.key);
+  $('back').href = 'shisaku.html?garden=' + (hq ? 'honbu' + (honbu || from === 'honbu' ? '' : '&view=' + encodeURIComponent(from)) : encodeURIComponent(from));
+  function shortName(g){ return g.name.replace(/^しおどめ保育園(?=.)/, '').replace(/^認定こども園/, ''); }
+  function urlOf(g){ return '?garden=' + g.key + (hq ? '&hq=1' : '') + '&from=' + encodeURIComponent(from); }
+  function teamOf(code){ return TANTO.filter(function(t){ return t.indexOf(code) >= 0; })[0]; }
 
-  if(hq && typeof GARDEN_MASTER !== 'undefined'){
+  var team = (teamOf(G.code) || [G.code]).map(byCode).filter(Boolean);
+  $('garden').textContent = team.length > 1 ? '担当園（' + team.length + '園）' : G.name;
+  if(team.length > 1){
+    $('tabs').hidden = false;
+    team.forEach(function(g){
+      var a = el('a','',shortName(g)); a.href = urlOf(g); if(g === G) a.setAttribute('aria-current','page'); $('tabs').appendChild(a);
+    });
+  }
+  if(hq){
     $('pick').hidden = false;
-    $('sel').add(new Option('全園のまとめ', ''));
-    GARDEN_MASTER.forEach(function(g){ $('sel').add(new Option(g.name, g.key)); });
-    $('sel').value = G ? G.key : '';
-    $('sel').onchange = function(){ location.search = this.value ? '?garden=' + this.value + '&hq=1' : '?garden=honbu'; };
+    var opts = TANTO.slice().sort(function(a,b){ return b.length - a.length; });
+    GARDEN_MASTER.forEach(function(g){ if(!teamOf(g.code)) opts.push([g.code]); });
+    opts.forEach(function(t){
+      var gs = t.map(byCode).filter(Boolean); if(!gs.length) return;
+      $('sel').add(new Option(gs.map(shortName).join('・') + (teamOf(gs[0].code) ? '' : '（担当事務 未定）'), gs[0].key));
+    });
+    $('sel').value = team[0].key;
+    $('sel').onchange = function(){ location.search = urlOf(byCode(this.value)); };
   }
 
   function stOf(t, code){
@@ -210,17 +246,10 @@ var LABEL = { ok:'使えます', test:'試験中', prep:'準備中' };
 
   var n = { ok:0, test:0, prep:0 };
   function toolCard(t, color){
-    var st, count = '';
-    if(G){ st = stOf(t, G.code); if(!st) return null; }
-    else{
-      if(t.only) return null;   // 方式が決まっていない園の仮のカードは、全園のまとめには出さない
-      var c = { ok:0, test:0, prep:0 };
-      GARDEN_MASTER.forEach(function(g){ var s = stOf(t, g.code); if(s) c[s]++; });
-      st = c.ok ? 'ok' : c.test ? 'test' : 'prep'; count = ' ' + c[st] + '園';
-    }
+    var st = stOf(t, G.code); if(!st) return null;
     n[st]++;
-    var go = G && t.link && st !== 'prep', box = el(go ? 'a' : 'button', 'card');
-    box.appendChild(el('span','st ' + st, LABEL[st] + count));
+    var go = t.link && st !== 'prep', box = el(go ? 'a' : 'button', 'card');
+    box.appendChild(el('span','st ' + st, LABEL[st]));
     var ic = el('span','icon ' + color, t.icon); ic.setAttribute('aria-hidden','true'); box.appendChild(ic);
     box.appendChild(el('span','name', t.name)); box.appendChild(el('span','desc', t.desc));
     box.appendChild(el('span','open', go ? '開く →' : st === 'prep' ? '内容を見る' : '使い方'));
@@ -269,7 +298,7 @@ var LABEL = { ok:'使えます', test:'試験中', prep:'準備中' };
       if(Date.now() - last > IDLE) return lock(); last = Date.now(); touch(); }, { passive:true, capture:true }); });
     setInterval(function(){ if(Date.now() - last > IDLE) lock(); }, 20000);
   }
-  $('gateGarden').textContent = G ? G.name : '本部（全園）';
+  $('gateGarden').textContent = team.map(shortName).join('・');
   if(!GATE_ENABLED) render(), $('main').hidden = false;
   else if(Date.now() - lastUse() < IDLE) open(); else { $('gate').hidden = false; $('pw').focus(); }
   $('gateForm').onsubmit = function(e){
