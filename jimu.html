@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>事務専用ページ（試作版）｜しおどめポータルサイト</title>
+<!--
+  事務専用ページ（試作版・2027-01-01）… 見た目（UI）の確認用
+  置き場所：kimkat01/shiodome-knowledge リポジトリの一番上（jimu.html）
+  開き方：ポータル試作版（shisaku.html）左メニューの「事務専用」から ?garden=園キー 付きで開く
+          本部は ?garden=honbu（全園のまとめ）。園を選んでいるときは ?garden=園キー&hq=1
+  直し方：ツールの増減・園ごとの「使えます／試験中／準備中」は、下の TOOLS だけを直す
+  注意  ：このリポジトリは誰でも見られるので、月次収支のアップロード先URLや、職員の給与に関わるものは書かない
+-->
+<style>
+  :root{ --bg1:#efeafc; --bg2:#e7f0fb; --line:#dfe0ee; --ink:#1d1b33; --sub:#55556e;
+    --accent:#4f5fd6; --accent-dark:#3c49b4; --tint:#f3f4fd; }
+  html.law-y{ --bg1:#e6f4ea; --bg2:#eaf5ef; --line:#d5e6da; --ink:#1f3327; --sub:#4c6355;
+    --accent:#2e7d4f; --accent-dark:#22633d; --tint:#eef7f1; }
+  *{box-sizing:border-box}
+  body{margin:0; min-height:100vh; color:var(--ink); background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 60%) fixed;
+    font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",system-ui,sans-serif; font-size:16px; line-height:1.6;
+    -webkit-font-smoothing:antialiased;}
+  .band{height:74px; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; padding:0 28px 0 40px;
+    background:#3f8fe8 url(img/obi.png) center/100% 100% no-repeat;}
+  html.law-y .band{background:#2ed3c4 url(img/obi-y.png) center/100% 100% no-repeat;}
+  .band img{height:40px; display:block;}
+  .band h1{margin:0 16px; color:#fff; font-size:22px; font-weight:800; letter-spacing:.06em; white-space:nowrap; text-shadow:0 1px 4px rgba(0,40,110,.35);}
+  .back{justify-self:end; background:#fff; color:var(--accent-dark); text-decoration:none; font-size:14px; font-weight:700;
+    border-radius:999px; padding:9px 18px; white-space:nowrap;}
+  .back:hover{background:var(--tint);}
+
+  main{max-width:980px; margin:0 auto; padding:28px 24px 80px;}
+  .top{display:flex; align-items:flex-end; justify-content:space-between; gap:20px; flex-wrap:wrap; margin-bottom:26px;}
+  .top h2{margin:0; font-size:24px; font-weight:800; line-height:1.4; text-wrap:balance;}
+  .top p{margin:2px 0 0; color:var(--sub); font-size:15px;}
+  .pick{display:flex; align-items:center; gap:10px; font-size:14px; font-weight:700;}
+  .pick[hidden]{display:none;}
+  .pick select{font:inherit; font-weight:400; font-size:15px; color:#000; padding:8px 10px; border:1px solid #b9bbd3; border-radius:8px; background:#fff; max-width:270px;}
+
+  .season{margin-top:34px;}
+  .season:first-of-type{margin-top:0;}
+  .season > h3{margin:0 0 12px; font-size:19px; font-weight:800;}
+  .panel{background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden;}
+  .panel + .panel{margin-top:14px;}
+  .panel > h4{margin:0; padding:10px 22px; font-size:14px; font-weight:700; color:var(--accent-dark); background:var(--tint); border-bottom:1px solid var(--line);}
+
+  .tool + .tool{border-top:1px solid var(--line);}
+  .row{display:grid; grid-template-columns:82px minmax(0,1fr) 128px; gap:18px; align-items:center; padding:17px 22px;}
+  .name{font-size:17px; font-weight:700; line-height:1.45;}
+  .desc{font-size:14px; color:var(--sub);}
+  .st{display:inline-block; width:82px; text-align:center; font-size:13px; font-weight:700; padding:4px 0; border-radius:6px; white-space:nowrap;}
+  .st.ok{background:#d9f0e2; color:#12603a;}
+  .st.test{background:#fdebc8; color:#744600;}
+  .st.prep{background:#ebecf1; color:#50525f;}
+  .btn{display:block; width:100%; text-align:center; font:inherit; font-size:15px; font-weight:700; line-height:1.3; padding:11px 8px; border-radius:9px;
+    border:1.5px solid var(--accent); cursor:pointer; text-decoration:none;}
+  .btn.go{background:var(--accent); color:#fff;}
+  .btn.go:hover{background:var(--accent-dark);}
+  .btn.how{background:#fff; color:var(--accent-dark);}
+  .btn.how:hover{background:var(--tint);}
+  .btn:focus-visible,.back:focus-visible,select:focus-visible{outline:3px solid #ffb300; outline-offset:2px;}
+  .more{padding:2px 22px 20px 122px; font-size:15px;}
+  .more[hidden]{display:none;}
+  .more ol{margin:0; padding-left:1.5em;}
+  .more li{margin:3px 0;}
+  .more p{margin:8px 0 0; color:var(--sub); font-size:14px;}
+  .foot{margin:30px 0 0; font-size:14px; color:var(--sub);}
+  #err{display:none; max-width:420px; margin:80px auto; background:#fff; border-radius:14px; padding:32px; text-align:center;}
+
+  @media (max-width:700px){
+    .band{height:60px; grid-template-columns:1fr auto; padding:0 14px;} .band img{display:none;} .band h1{font-size:17px; margin:0;}
+    .back{padding:7px 12px; font-size:13px;}
+    main{padding:20px 14px 60px;} .top h2{font-size:20px;}
+    .row{grid-template-columns:minmax(0,1fr); gap:9px; padding:16px;} .more{padding:0 16px 18px;} .panel > h4{padding:10px 16px;}
+    .pick{width:100%;} .pick select{flex:1; min-width:0; max-width:none;}
+  }
+</style>
+</head>
+<body>
+<header class="band">
+  <img src="img/gakuji/header-logo.png" alt="株式会社潮止学事教育社">
+  <h1>事務専用ページ</h1>
+  <a class="back" id="back" href="shisaku.html">ポータルに戻る</a>
+</header>
+<div id="err">このURLからは開けません。<br>しおどめポータルサイトの「事務専用」から開いてください。</div>
+<main id="main">
+  <div class="top">
+    <div><h2 id="garden"></h2><p id="sum"></p></div>
+    <label class="pick" id="pick" hidden>表示する園 <select id="sel"></select></label>
+  </div>
+  <div id="list"></div>
+  <p class="foot">試作版です。見た目の確認用のため、まだつながっていないツールがあります。</p>
+</main>
+
+<script src="https://kimkat01.github.io/staff-dashboard/gardens.js"></script>
+<script>
+/* ============================================================
+   ツールの一覧（ここだけ直せば画面が変わる）
+   st   … 園の記号ごとの状態  ok=使えます / test=試験中 / prep=準備中。書いていない園には出さない
+          'S*'＝柴学園の全園、'*'＝全17園（園の記号で書いたものが優先）
+   link … 「開く」で開く先。空なら「使い方」だけ出す（園ごとに違うときは関数）
+   how  … 「使い方」の手順   note … 補足
+   ============================================================ */
+var KP = function(g){ return g.code === 'S09'
+  ? 'https://kimkat01.github.io/fureai-moriya-staff-dashboard/jiko-shinkoku/encho.html'
+  : 'kp-list.html?garden=' + g.key; };
+var SEASONS = [
+  { title:'毎月の仕事', groups:[
+    { title:'給与', tools:[
+      { name:'シフト集計', desc:'勤務や給食・駐車場の記録を、月度ごとに一覧で見る',
+        st:{ S09:'ok', S06:'ok' }, link:KP,
+        how:['「開く」を押す','月度を選び、全員分の記録を確かめる'] },
+      { name:'連絡票の自動作成', desc:'コドモンの出退勤から、連絡票のExcelを作る',
+        st:{ '*':'prep', S13:'ok', S09:null }, pc:1,
+        how:['事務所パソコンの「連絡票を作る」をダブルクリックする','できあがった連絡票のExcelを開き、内容を確かめる'] },
+      { name:'Leyserへの自動転記', desc:'勤怠の数字を、給与ソフトLeyserに入れる形にまとめる',
+        st:{ 'S*':'prep' },
+        how:['シフト集計や連絡票の数字から、Leyser用のデータを作る','Leyserに入れ、内容を確かめる'],
+        note:'Leyserへの入れ方は検討中です。最後の確認と実行は、人が行います。' }
+    ]},
+    { title:'給付費', tools:[
+      { name:'給付費請求 自動転記', desc:'コドモンの園児数を、市の請求書Excelに書き込む',
+        st:{ S09:'ok', S08:'prep', S01:'prep', S02:'prep', S04:'prep', S14:'prep', Y01:'prep', Y02:'prep', Y03:'prep' }, pc:1,
+        how:['事務所パソコンの「給付費請求書アプリ」をダブルクリックする','市から届いた請求書のExcelを選ぶ','書き込まれた人数を確かめてから、市に提出する'] },
+      { name:'給付費請求の照合', desc:'市の請求内容とコドモンを見比べ、合わない所だけを知らせる',
+        st:{ S10:'prep', S13:'prep', S11:'prep', S05:'prep', S12:'prep' }, pc:1,
+        how:['事務所パソコンの「給付費請求書アプリ」をダブルクリックする','「合わない」と出た所だけを確かめる'] },
+      { name:'給付費請求', desc:'この園の請求方法に合わせて、自動化のやり方を決める',
+        st:{ S03:'prep', S06:'prep', S07:'prep' }, only:1, how:['市への請求の出し方を確かめてから作ります'] },
+      { name:'給付費の提出書類', desc:'延長保育・一時預かりなどの書類に、自動で記入する',
+        st:{ S11:'prep' }, how:['延長保育・一時預かりから先に作ります','職員充当表・パート保育士加算は、そのあとに作ります'] }
+    ]},
+    { title:'月次収支', tools:[
+      { name:'月次収支レポート用 ファイルの提出', desc:'Leyserの帳票3つを本部に送る',
+        st:{ 'S*':'prep', S09:'test' },
+        how:['Leyserから3つの帳票をExcelで出す（資金収支計算書・事業活動収支計算書・人件費支出内訳表）','提出ページで月を選び、3つのExcelを入れて送る'],
+        note:'送ったあとの計算とレポートへの反映は、本部で行います。' }
+    ]}
+  ]},
+  { title:'年1回の仕事', groups:[
+    { title:'処遇改善・補助金', tools:[
+      { name:'処遇改善 実績報告書', desc:'賃金台帳の数字を、市の実績報告書に書き込む',
+        st:{ '*':'prep', S08:'test', S09:'test', S10:'test' },
+        how:['Leyserから賃金台帳を出す','実績報告書のExcelと一緒に読み込ませる','書き込まれた金額を確かめてから、市に提出する'],
+        note:'職員の給与を扱うため、賃金台帳の読み込みは事務所パソコンの中だけで行います。' },
+      { name:'前歴証明書から経験年数を計算', desc:'証明書のPDFを読み取り、4月1日時点の経験年数を出す',
+        st:{ '*':'prep', S09:'ok', Y02:'ok' }, link:function(){ return 'https://kimkat01.github.io/shogu-jisseki/keiken-nensu.html'; },
+        how:['「開く」を押し、前歴証明書のPDFを入れる','読み取った日付が正しいか、証明書と見比べる','Excelで保存する'],
+        note:'Excelは守谷市の様式です。ChromeかEdgeで開いてください。' },
+      { name:'守谷市の補助金 実績報告書', desc:'1歳児保育・運営費・障がい児・入所予約制の4種類',
+        st:{ S09:'prep', Y02:'prep' }, how:['4種類の報告書に、自動で書き込めるようにします'] }
+    ]}
+  ]}
+];
+var LABEL = { ok:'使えます', test:'試験中', prep:'準備中' };
+
+(function(){
+  var q = new URLSearchParams(location.search);
+  var honbu = q.get('garden') === 'honbu', hq = honbu || q.get('hq') === '1';
+  var G = honbu ? null : (typeof gardenFromUrl === 'function' ? gardenFromUrl() : null);
+  var $ = function(id){ return document.getElementById(id); };
+  if(!honbu && !G){ $('main').style.display = 'none'; $('err').style.display = 'block'; return; }
+  if(G && G.code.charAt(0) === 'Y') document.documentElement.classList.add('law-y');
+  $('back').href = 'shisaku.html?garden=' + (hq ? 'honbu' + (G ? '&view=' + G.key : '') : G.key);
+  $('garden').textContent = G ? G.name : '全園のまとめ';
+
+  if(hq && typeof GARDEN_MASTER !== 'undefined'){
+    $('pick').hidden = false;
+    $('sel').add(new Option('全園のまとめ', ''));
+    GARDEN_MASTER.forEach(function(g){ $('sel').add(new Option(g.name, g.key)); });
+    $('sel').value = G ? G.key : '';
+    $('sel').onchange = function(){ location.search = this.value ? '?garden=' + this.value + '&hq=1' : '?garden=honbu'; };
+  }
+
+  function stOf(t, code){
+    if(code in t.st) return t.st[code];
+    return (code.charAt(0) === 'S' && t.st['S*']) || t.st['*'] || null;
+  }
+  function el(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls; if(text) e.textContent = text; return e; }
+
+  var n = { ok:0, test:0, prep:0 }, seq = 0;
+  function toolRow(t){
+    var st, desc = t.desc;
+    if(G){ st = stOf(t, G.code); if(!st) return null; }
+    else{
+      if(t.only) return null;   // 方式が決まっていない園の仮の行は、全園のまとめには出さない
+      var c = { ok:0, test:0, prep:0 };
+      GARDEN_MASTER.forEach(function(g){ var s = stOf(t, g.code); if(s) c[s]++; });
+      st = c.ok ? 'ok' : c.test ? 'test' : 'prep';
+      desc += '（' + ['ok','test','prep'].filter(function(k){ return c[k]; }).map(function(k){ return LABEL[k] + c[k] + '園'; }).join('・') + '）';
+    }
+    n[st]++;
+    var box = el('div','tool'), row = el('div','row'), mid = el('div'), act = el('div');
+    row.appendChild(el('span','st ' + st, LABEL[st]));
+    mid.appendChild(el('div','name', t.name)); mid.appendChild(el('div','desc', desc));
+    row.appendChild(mid);
+
+    var more = el('div','more'); more.hidden = true; more.id = 'more' + (++seq);
+    var ol = el('ol'); t.how.forEach(function(h){ ol.appendChild(el('li','',h)); }); more.appendChild(ol);
+    if(t.pc) more.appendChild(el('p','','事務所パソコンで動かすツールです。この画面からは動きません。'));
+    if(t.note) more.appendChild(el('p','',t.note));
+
+    if(G && t.link && st !== 'prep'){
+      var a = el('a','btn go','開く'); a.href = t.link(G); a.target = '_blank'; a.rel = 'noopener';
+      a.setAttribute('aria-label', t.name + 'を開く'); act.appendChild(a);
+    }else{
+      var word = st === 'prep' ? '内容を見る' : '使い方';
+      var b = el('button','btn how', word); b.type = 'button';
+      b.setAttribute('aria-expanded','false'); b.setAttribute('aria-controls', more.id);
+      b.onclick = function(){ more.hidden = !more.hidden; b.textContent = more.hidden ? word : '閉じる'; b.setAttribute('aria-expanded', String(!more.hidden)); };
+      act.appendChild(b);
+    }
+    row.appendChild(act); box.appendChild(row); box.appendChild(more);
+    return box;
+  }
+
+  SEASONS.forEach(function(s){
+    var sec = el('section','season'); sec.appendChild(el('h3','',s.title));
+    s.groups.forEach(function(g){
+      var rows = g.tools.map(toolRow).filter(Boolean); if(!rows.length) return;
+      var p = el('div','panel'); p.appendChild(el('h4','',g.title));
+      rows.forEach(function(r){ p.appendChild(r); }); sec.appendChild(p);
+    });
+    if(sec.querySelector('.panel')) $('list').appendChild(sec);
+  });
+  $('sum').textContent = ['ok','test','prep'].filter(function(k){ return n[k]; }).map(function(k){ return LABEL[k] + ' ' + n[k]; }).join('　');
+})();
+</script>
+</body>
+</html>

@@ -373,6 +373,11 @@
 .tool-item.active{background:#fff;box-shadow:0 4px 14px rgba(90,70,190,.06);}
 .tool-item.locked{color:#9aa;cursor:default;}
 .tool-item.locked:hover{background:transparent;}
+/* 事務専用ボタン（2027-01-01 試作版） */
+.tool-item.jimu-btn{margin:10px 0 12px;background:#fff;border:1.5px solid #4f5fd6;color:#3c49b4;font-weight:800;}
+.tool-item.jimu-btn:hover{background:#f3f4fd;}
+html.law-y .tool-item.jimu-btn{border-color:#2e7d4f;color:#22633d;}
+html.law-y .tool-item.jimu-btn:hover{background:#eef7f1;}
 /* 通知バッジ（有給チェッカーの申請件数：ダミー） */
 .nav-badge{margin-left:auto;min-width:19px;height:19px;padding:0 6px;border-radius:999px;background:#e0322c;color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;line-height:1;box-shadow:0 1px 3px rgba(224,50,44,.4);}
 .nav-badge:empty{display:none;}
@@ -910,6 +915,9 @@ function hqChangeMember(){
       <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="1"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>文字起こし</a>
     <a class="tool-item" id="anpiLink" href="https://kimkat01.github.io/anpi/anpi_admin.html" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24"><path d="M12 2 3 6v6c0 5 4 8.5 9 10 5-1.5 9-5 9-10V6z"/><path d="M9 12l2 2 4-4"/></svg>災害報告</a>
+    <!-- 事務専用（2027-01-01 試作版）：事務の自動化ツールをまとめたページ（jimu.html）を開く -->
+    <a class="tool-item jimu-btn" id="jimuLink" href="jimu.html" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 12h18M12 11v3"/></svg>事務専用</a>
 
     <button class="nav-post" id="navPost">＋ 投稿する</button>
     <!-- 本部とのチャット（2026-10）：園⇔本部の1対1。中身は chat-widget.js。GAS未設定のあいだは非表示 -->
@@ -2004,6 +2012,7 @@ updateTime();setInterval(updateTime,30000);renderCalendar();loadCalendarDeadline
       el.title = '本部画面では開けません';
       el.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); alert(reason); }, true);
     };
+    document.getElementById('jimuLink').href = 'jimu.html?garden=' + (HQ_VIEW ? HQ_VIEW.key + '&hq=1' : 'honbu');   // 事務専用（試作版）
     if(!HQ_VIEW){
       // 園を選んでいないときは、園ごとのツールも開けない（月次収支・伝達くん等は園指定なしのリンクのまま）
       var needGarden = function(name){
@@ -2026,6 +2035,7 @@ updateTime();setInterval(updateTime,30000);renderCalendar();loadCalendarDeadline
 
   // 月次収支レポート・決裁申請・採用計画申請書にも園を引き継ぐ（雄雅会の園は緑テーマ＋月次収支は雄雅会版になる）
   var gq = '?garden=' + GARDEN_INFO.key;
+  document.getElementById('jimuLink').href = 'jimu.html' + gq + (HQ_MODE ? '&hq=1' : '');   // 事務専用（試作版）
   document.getElementById('keieiLink').href  = 'https://kimkat01.github.io/shiodome-knowledge/keiei-dashboard.html' + gq + '&portal=1&shisaku=1';   // 2026-12-15 試作版はお知らせなし・全園表示（一時的）
   // 本部モードでも、園を選んでいれば決裁申請・採用計画申請書をその園として開ける（2026-10-19）
   document.getElementById('kessaiLink').href = 'kessai-shinsei.html' + gq;
