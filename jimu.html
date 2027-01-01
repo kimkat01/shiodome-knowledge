@@ -76,6 +76,23 @@
   dialog ol{margin:0; padding-left:1.5em;} dialog li{margin:5px 0;}
   dialog .d-note{margin:12px 0 0; font-size:14px; color:var(--sub);} dialog .d-foot{margin-top:20px; text-align:right;}
 
+  /* ファイルを入れる画面（ドラッグ＆ドロップ） */
+  #up{width:min(820px,calc(100vw - 32px));}
+  .u-month{display:flex; align-items:center; gap:10px; margin:0 0 16px; font-weight:700; font-size:15px;}
+  .u-month select{font:inherit; font-weight:400; color:#000; padding:8px 10px; border:1px solid #b9bbd3; border-radius:8px; background:#fff;}
+  .slots{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px;}
+  .slot{position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:156px; padding:16px 12px; text-align:center;
+    border:2px dashed #a9adcf; border-radius:12px; background:var(--tint); cursor:pointer;}
+  .slot:hover,.slot:focus-within{border-color:var(--accent);}
+  #up.over .slot{border-color:var(--accent);} .slot.over{background:#fff; box-shadow:0 0 0 3px var(--accent);}
+  .slot input{position:absolute; inset:0; opacity:0; cursor:pointer; font-size:0;}
+  .slot b{font-size:16px; line-height:1.4;} .slot span{font-size:13.5px; color:var(--sub); overflow-wrap:anywhere;}
+  .slot.done{border-style:solid; border-color:#2f9e5c; background:#eef9f2;} .slot.done b::before{content:"✓ "; color:#12603a;}
+  #uMsg{min-height:26px; margin:12px 0 0; font-size:15px;} #uMsg.bad{color:#c0262d;} #uMsg.info{padding:10px 14px; border-radius:8px; background:#fdebc8; color:#5c3600; font-weight:700;}
+  .u-foot{display:flex; justify-content:flex-end; gap:10px; margin-top:16px;} .btn.sub{background:#fff; color:var(--accent-dark);} .btn.sub:hover{background:var(--tint);}
+  #uSend:disabled{opacity:.45; cursor:default;}
+  @media (max-width:620px){ .slots{grid-template-columns:1fr;} .slot{min-height:92px;} }
+
   /* パスワード画面 */
   #gate{display:flex; justify-content:center; padding:72px 16px;} #gate[hidden]{display:none;}
   #gate form{width:380px; max-width:100%; background:#fff; border:1px solid var(--line); border-radius:16px; padding:32px 30px 28px; box-shadow:0 10px 40px rgba(40,30,90,.14);}
@@ -128,6 +145,14 @@
   <form method="dialog" class="d-foot"><button class="btn">閉じる</button></form>
 </dialog>
 
+<dialog id="up" aria-labelledby="uName">
+  <h3 id="uName"></h3><p class="d-desc" id="uDesc"></p>
+  <label class="u-month">対象の月 <select id="uMonth"></select></label>
+  <div class="slots" id="uSlots"></div>
+  <div id="uMsg" role="status"></div>
+  <div class="u-foot"><button class="btn sub" type="button" id="uClose">閉じる</button><button class="btn" type="button" id="uSend" disabled></button></div>
+</dialog>
+
 <script src="https://kimkat01.github.io/staff-dashboard/gardens.js"></script>
 <script>
 /* ============================================================
@@ -135,6 +160,8 @@
    st   … 園の記号ごとの状態  ok=使えます / test=試験中 / prep=準備中。書いていない園には出さない
           'S*'＝柴学園の全園、'*'＝全17園（園の記号で書いたものが優先）
    link … 「開く」で開く先。空なら、カードを押すと説明（how）を出す（園ごとに違うときは関数）
+   drop … 付けると、カードを押したときにファイルを入れる画面（ドラッグ＆ドロップ）が開く
+          slots＝入れるファイル（key はファイル名で見分ける言葉）、send＝ボタンの文字
    how  … 「使い方」の手順   note … 補足
    ============================================================ */
 var KP = function(g){ return g.code === 'S09'
@@ -145,6 +172,8 @@ var SEASONS = [
     { title:'月次収支', color:'c-orange', tools:[
       { name:'月次収支ファイルの提出', icon:'📤', desc:'月次収支レポート用に、Leyserの帳票3つを本部に送る',
         st:{ 'S*':'prep', S09:'test' },
+        drop:{ send:'本部に送る', slots:[
+          { name:'資金収支計算書', key:/資金収支/ }, { name:'事業活動収支計算書', key:/事業活動/ }, { name:'人件費支出内訳表', key:/人件費/ } ] },
         how:['Leyserから3つの帳票をExcelで出す（資金収支計算書・事業活動収支計算書・人件費支出内訳表）','提出ページで月を選び、3つのExcelを入れて送る'],
         note:'送ったあとの計算とレポートへの反映は、本部で行います。' }
     ]},
@@ -252,9 +281,9 @@ var LABEL = { ok:'使えます', test:'試験中', prep:'準備中' };
     box.appendChild(el('span','st ' + st, LABEL[st]));
     var ic = el('span','icon ' + color, t.icon); ic.setAttribute('aria-hidden','true'); box.appendChild(ic);
     box.appendChild(el('span','name', t.name)); box.appendChild(el('span','desc', t.desc));
-    box.appendChild(el('span','open', go ? '開く →' : st === 'prep' ? '内容を見る' : '使い方'));
+    box.appendChild(el('span','open', go || t.drop ? '開く →' : st === 'prep' ? '内容を見る' : '使い方'));
     if(go){ box.href = t.link(G); box.target = '_blank'; box.rel = 'noopener'; }
-    else{ box.type = 'button'; box.onclick = function(){ showTool(t); }; }
+    else{ box.type = 'button'; box.onclick = function(){ t.drop ? showDrop(t) : showTool(t); }; }
     return box;
   }
   function showTool(t){
@@ -264,6 +293,58 @@ var LABEL = { ok:'使えます', test:'試験中', prep:'準備中' };
     $('dNote').replaceChildren.apply($('dNote'), notes.map(function(x){ return el('p','d-note',x); }));
     $('dlg').showModal();
   }
+  /* ===== ファイルを入れる画面 =====
+     ★試作版：ファイルの名前だけを見て、画面に出している。中身は読まず、どこにも送らない。
+       本番では、パスワードの確認（GAS側）ができてから、本部への送信につなぐ */
+  var upTool = null, upFiles = [];
+  (function(){
+    var d = new Date(); d.setDate(1);
+    for(var i = 0; i < 12; i++){ d.setMonth(d.getMonth() - 1);
+      $('uMonth').add(new Option(d.getFullYear() + '年' + (d.getMonth() + 1) + '月', d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2))); }
+  })();
+  function upMsg(text, cls){ $('uMsg').textContent = text || ''; $('uMsg').className = cls || ''; }
+  function showDrop(t){
+    upTool = t; upFiles = t.drop.slots.map(function(){ return null; });
+    $('uName').textContent = t.name; $('uDesc').textContent = G.name + '　3つまとめて入れると、名前を見て自動で振り分けます。';
+    $('uMonth').selectedIndex = 0; $('uSend').textContent = t.drop.send; upMsg(''); drawSlots(); $('up').showModal();
+  }
+  function drawSlots(){
+    $('uSlots').replaceChildren.apply($('uSlots'), upTool.drop.slots.map(function(sl, i){
+      var f = upFiles[i], lab = el('label','slot' + (f ? ' done' : '')), inp = el('input');
+      inp.type = 'file'; inp.accept = '.xlsx,.xls,.xlsm'; inp.multiple = true; inp.setAttribute('aria-label', sl.name + 'のファイルを選ぶ');
+      inp.onchange = function(){ take(inp.files, i); };
+      lab.ondragenter = lab.ondragover = function(){ lab.classList.add('over'); };
+      lab.ondragleave = function(){ lab.classList.remove('over'); };
+      lab.ondrop = function(e){ e.preventDefault(); e.stopPropagation(); $('up').classList.remove('over'); take(e.dataTransfer.files, i); };
+      lab.appendChild(inp); lab.appendChild(el('b','',sl.name));
+      lab.appendChild(el('span','', f ? f.name : 'ここにExcelをドロップ'));
+      if(!f) lab.appendChild(el('span','','（押して選ぶこともできます）'));
+      return lab;
+    }));
+    $('uSend').disabled = upFiles.some(function(f){ return !f; });
+  }
+  // at … 落とした枠の番号。名前で帳票がわかるときは名前を優先し、わからないときだけ落とした枠に入れる
+  function take(list, at){
+    var bad = [], moved = [], files = Array.from(list || []);
+    files.forEach(function(f){
+      var name = f.name.normalize('NFC');
+      if(!/\.(xlsx|xlsm|xls)$/i.test(name)){ bad.push(name + '：Excelのファイルではありません'); return; }
+      var k = upTool.drop.slots.findIndex(function(sl){ return sl.key.test(name); });
+      if(k < 0 && files.length === 1 && at != null) k = at;
+      if(k < 0){ bad.push(name + '：どの帳票かわかりません。1つずつ枠に入れてください'); return; }
+      if(at != null && k !== at && files.length === 1) moved.push('ファイル名から「' + upTool.drop.slots[k].name + '」の枠に入れました');
+      upFiles[k] = { name:name };
+      var m = name.match(/(20\d{4})\D+(20\d{4})/); if(m && Array.from($('uMonth').options).some(function(o){ return o.value === m[2]; })) $('uMonth').value = m[2];
+    });
+    drawSlots(); bad.length ? upMsg(bad.join('　'), 'bad') : upMsg(moved.join('　'));
+  }
+  $('up').addEventListener('dragover', function(e){ e.preventDefault(); this.classList.add('over'); });
+  $('up').addEventListener('dragleave', function(e){ if(!this.contains(e.relatedTarget)) this.classList.remove('over'); });
+  $('up').addEventListener('drop', function(e){ e.preventDefault(); this.classList.remove('over'); take(e.dataTransfer.files, null); });
+  // 枠の外に落としたとき、ブラウザがファイルを開いて画面が変わらないようにする
+  ['dragover','drop'].forEach(function(ev){ addEventListener(ev, function(e){ e.preventDefault(); }); });
+  $('uClose').onclick = function(){ $('up').close(); };
+  $('uSend').onclick = function(){ upMsg('試作版のため、本部にはまだ送られていません。', 'info'); };
   $('dlg').addEventListener('click', function(e){ if(e.target === this) this.close(); });
 
   function render(){
