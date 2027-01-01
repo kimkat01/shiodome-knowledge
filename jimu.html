@@ -67,7 +67,7 @@
   .st.prep{background:#ebecf1; color:#50525f;}
   .btn{display:inline-block; font:inherit; font-size:15px; font-weight:700; line-height:1.3; padding:11px 26px; border-radius:999px;
     border:1.5px solid var(--accent); cursor:pointer; background:var(--accent); color:#fff;}
-  .btn:hover{background:var(--accent-dark);} .btn:disabled{opacity:.6; cursor:wait;}
+  .btn[hidden]{display:none;} a.btn{text-decoration:none;} .btn:hover{background:var(--accent-dark);} .btn:disabled{opacity:.6; cursor:wait;}
 
   /* カードを押したときの説明 */
   dialog{width:min(480px,calc(100vw - 32px)); padding:26px 28px 24px; border:none; border-radius:16px; color:var(--ink); box-shadow:0 18px 50px rgba(20,22,50,.3);}
@@ -147,7 +147,7 @@
 </main>
 <dialog id="dlg" aria-labelledby="dName">
   <h3 id="dName"></h3><p class="d-desc" id="dDesc"></p><ol id="dHow"></ol><div id="dNote"></div>
-  <form method="dialog" class="d-foot"><button class="btn">閉じる</button></form>
+  <form method="dialog" class="d-foot"><a class="btn" id="dBtn" target="_blank" rel="noopener" hidden></a> <button class="btn sub">閉じる</button></form>
 </dialog>
 
 <dialog id="fr" aria-labelledby="fName">
@@ -172,6 +172,7 @@
    drop … 付けると、カードを押したときにファイルを入れる画面（ドラッグ＆ドロップ）が開く
           slots＝入れるファイル（key はファイル名で見分ける言葉、pdf:1 はPDF・画像を何枚でも）、send＝ボタンの文字、month:1＝月を選ぶ
    frame… 付けると、動いているツールをこのページの中で開く（園の記号 → URL。書いていない園は drop の画面）
+   by   … 園によって内容が違うとき、その園だけ上書きする（園の記号 → 変える項目）   btn … 説明の画面に出すボタン
    how  … 「使い方」の手順   note … 補足
    ============================================================ */
 var KP = function(g){ return g.code === 'S09'
@@ -194,12 +195,14 @@ var SEASONS = [
       { name:'連絡票の自動作成', icon:'📋', desc:'コドモンの出退勤から、連絡票のExcelを作る',
         st:{ '*':'prep', S13:'ok', S09:null }, pc:1,
         how:['事務所パソコンの「連絡票を作る」をダブルクリックする','できあがった連絡票のExcelを開き、内容を確かめる'] },
-      { name:'Leyserへの自動転記', icon:'💴', desc:'勤怠の数字を、給与ソフトLeyserに入れる形にまとめる',
-        st:{ 'S*':'prep' },
-        drop:{ send:'Leyser用のExcelを作る', slots:function(g){ return g.code === 'S09'
-          ? [{ name:'シフト集計の締め用Excel', key:/締め|シフト/ }] : [{ name:'連絡票のExcel', key:/連絡票/ }]; } },
-        how:['シフト集計や連絡票の数字から、Leyser用のデータを作る','Leyserに入れ、内容を確かめる'],
-        note:'Leyserへの入れ方は検討中です。最後の確認と実行は、人が行います。' }
+      { name:'Leyserへの自動転記', icon:'💴', desc:'連絡票の数字を、Leyserの勤怠の画面に自動で入れる',
+        st:{ 'S*':'prep', S09:'ok' }, pc:1,
+        how:['Leyserで「勤怠変動費入力ウィザード」を開く','事務所パソコンのツールをダブルクリックすると、全員分の数字が自動で入る','数字を確かめて、Leyserの「完了」を押す'],
+        note:'ふれあいしおどめで成功したやり方を、ほかの園にも広げます。',
+        by:{ S09:{ desc:'シフト集計の数字を、Leyserの勤怠の画面に自動で入れる',
+          how:['シフト集計を開き、「Leyser用出力」を押す（Excelがダウンロードされます）','Leyserで「勤怠変動費入力ウィザード」を開く','デスクトップの「leyser_nyuryoku」をダブルクリックすると、全員分の数字が自動で入る','数字を確かめて、Leyserの「完了」を押す'],
+          note:'「完了」はツールでは押しません。最後は必ず人が確かめて押します。',
+          btn:{ text:'シフト集計を開く', link:KP } } } }
     ]},
     { title:'給付費', color:'c-green', tools:[
       { name:'給付費請求 自動転記', icon:'✍️', desc:'コドモンの園児数を、市の請求書Excelに書き込む',
@@ -291,6 +294,7 @@ var LABEL = { ok:'使えます', test:'試験中', prep:'準備中' };
 
   var n = { ok:0, test:0, prep:0 };
   function toolCard(t, color){
+    if(t.by && t.by[G.code]) t = Object.assign({}, t, t.by[G.code]);
     var st = stOf(t, G.code); if(!st) return null;
     n[st]++;
     var fr = t.frame && t.frame[G.code], go = t.link && st !== 'prep', box = el(go ? 'a' : 'button', 'card');
@@ -307,6 +311,7 @@ var LABEL = { ok:'使えます', test:'試験中', prep:'準備中' };
     $('dHow').replaceChildren.apply($('dHow'), t.how.map(function(h){ return el('li','',h); }));
     var notes = []; if(t.pc) notes.push('事務所パソコンで動かすツールです。この画面からは動きません。'); if(t.note) notes.push(t.note);
     $('dNote').replaceChildren.apply($('dNote'), notes.map(function(x){ return el('p','d-note',x); }));
+    $('dBtn').hidden = !t.btn; if(t.btn){ $('dBtn').textContent = t.btn.text; $('dBtn').href = t.btn.link(G); }
     $('dlg').showModal();
   }
   /* ===== ファイルを入れる画面 =====
