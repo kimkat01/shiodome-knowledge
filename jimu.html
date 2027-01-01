@@ -11,7 +11,7 @@
   開き方：ポータル試作版（shisaku.html）左メニューの「事務専用」から ?garden=園キー 付きで開く
           本部は ?garden=honbu（全園のまとめ）。園を選んでいるときは ?garden=園キー&hq=1
   直し方：ツールの増減・園ごとの「使えます／試験中／準備中」は、下の TOOLS だけを直す
-  入り方：事務専用のパスワードを入れると開く（ブラウザを閉じるか、30分さわらないと入れ直し）
+  入り方：★2027-01-01 現在はパスワードなしで開く（下の GATE_ENABLED = false）。true にすると事務専用のパスワードを入れて開く（ブラウザを閉じるか、30分さわらないと入れ直し）
           ★試作版のパスワードは画面の中で照合しているだけで、本当の鍵ではない。本番ではGAS側の照合に切り替える
   注意  ：このリポジトリは誰でも見られるので、月次収支のアップロード先URLや、職員の給与に関わるものは書かない
 -->
@@ -251,6 +251,7 @@ var LABEL = { ok:'使えます', test:'試験中', prep:'準備中' };
      ・ここでの照合は見た目の確認用。本番ではGAS側で照合し、給与を扱うツールもGAS側で同じ確認をしてからデータを返す
      ・開いた状態はこのタブだけ。30分さわらないと、もう一度パスワードを求める */
   var PW_SALT = 'shiodome-jimu-trial', PW_HASH = '0cb9ed6d1dc95a0116d6c7558ae4567bbf4005975a100b3ca67e67d8e8c9b6be';
+  var GATE_ENABLED = false;   // 2027-01-01：上司に見せるあいだはパスワードなしで開く。戻すときは true（本番は園ごとに別々のパスワード＋GAS側で照合）
   var OPEN_KEY = 'jimu_open', IDLE = 30*60000;
   function lastUse(){ try{ return +sessionStorage.getItem(OPEN_KEY) || 0; }catch(e){ return 0; } }
   function touch(){ try{ sessionStorage.setItem(OPEN_KEY, Date.now()); }catch(e){} }
@@ -269,7 +270,8 @@ var LABEL = { ok:'使えます', test:'試験中', prep:'準備中' };
     setInterval(function(){ if(Date.now() - last > IDLE) lock(); }, 20000);
   }
   $('gateGarden').textContent = G ? G.name : '本部（全園）';
-  if(Date.now() - lastUse() < IDLE) open(); else { $('gate').hidden = false; $('pw').focus(); }
+  if(!GATE_ENABLED) render(), $('main').hidden = false;
+  else if(Date.now() - lastUse() < IDLE) open(); else { $('gate').hidden = false; $('pw').focus(); }
   $('gateForm').onsubmit = function(e){
     e.preventDefault();
     var v = $('pw').value.normalize('NFKC').trim(), b = $('gateBtn'), er = $('gateErr'); er.textContent = '';
