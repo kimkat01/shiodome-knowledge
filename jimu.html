@@ -11,6 +11,8 @@
   開き方：ポータル試作版（shisaku.html）左メニューの「事務専用」から ?garden=園キー 付きで開く
           本部は ?garden=honbu（全園のまとめ）。園を選んでいるときは ?garden=園キー&hq=1
   直し方：ツールの増減・園ごとの「使えます／試験中／準備中」は、下の TOOLS だけを直す
+  入り方：事務専用のパスワードを入れると開く（ブラウザを閉じるか、30分さわらないと入れ直し）
+          ★試作版のパスワードは画面の中で照合しているだけで、本当の鍵ではない。本番ではGAS側の照合に切り替える
   注意  ：このリポジトリは誰でも見られるので、月次収支のアップロード先URLや、職員の給与に関わるものは書かない
 -->
 <style>
@@ -31,7 +33,7 @@
     border-radius:999px; padding:9px 18px; white-space:nowrap;}
   .back:hover{background:var(--tint);}
 
-  main{max-width:980px; margin:0 auto; padding:28px 24px 80px;}
+  main{max-width:1180px; margin:0 auto; padding:28px 24px 80px;}
   .top{display:flex; align-items:flex-end; justify-content:space-between; gap:20px; flex-wrap:wrap; margin-bottom:26px;}
   .top h2{margin:0; font-size:24px; font-weight:800; line-height:1.4; text-wrap:balance;}
   .top p{margin:2px 0 0; color:var(--sub); font-size:15px;}
@@ -39,41 +41,53 @@
   .pick[hidden]{display:none;}
   .pick select{font:inherit; font-weight:400; font-size:15px; color:#000; padding:8px 10px; border:1px solid #b9bbd3; border-radius:8px; background:#fff; max-width:270px;}
 
-  .season{margin-top:34px;}
+  .season{margin-top:30px;}
   .season:first-of-type{margin-top:0;}
-  .season > h3{margin:0 0 12px; font-size:19px; font-weight:800;}
-  .panel{background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden;}
-  .panel + .panel{margin-top:14px;}
-  .panel > h4{margin:0; padding:10px 22px; font-size:14px; font-weight:700; color:var(--accent-dark); background:var(--tint); border-bottom:1px solid var(--line);}
-
-  .tool + .tool{border-top:1px solid var(--line);}
-  .row{display:grid; grid-template-columns:82px minmax(0,1fr) 128px; gap:18px; align-items:center; padding:17px 22px;}
-  .name{font-size:17px; font-weight:700; line-height:1.45;}
-  .desc{font-size:14px; color:var(--sub);}
-  .st{display:inline-block; width:82px; text-align:center; font-size:13px; font-weight:700; padding:4px 0; border-radius:6px; white-space:nowrap;}
+  .season > h3{margin:0 0 12px; font-size:18px; font-weight:800;}
+  /* カードは本部ダッシュボードと同じ形（4列・同じ大きさ・左上アイコン・右上に状態） */
+  .grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px;}
+  .card{position:relative; display:flex; flex-direction:column; gap:7px; height:172px; padding:14px 16px 13px; text-align:left; font:inherit; color:var(--ink);
+    background:#fff; border:1px solid var(--line); border-radius:14px; box-shadow:0 2px 8px rgba(27,35,64,.10); cursor:pointer; text-decoration:none;
+    transition:transform .12s ease, box-shadow .12s ease;}
+  .card:hover{transform:translateY(-2px); box-shadow:0 10px 24px rgba(27,35,64,.16);}
+  .icon{width:38px; height:38px; flex:none; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; box-shadow:0 2px 6px rgba(27,35,64,.18);}
+  .c-blue{background:linear-gradient(135deg,#4d7cf0,#6b9bff);} .c-green{background:linear-gradient(135deg,#2f9e5c,#4cc07c);}
+  .c-orange{background:linear-gradient(135deg,#f0962e,#ffbe5c);} .c-purple{background:linear-gradient(135deg,#8a63e8,#ac8aff);}
+  .name{font-size:16px; font-weight:700; line-height:1.35;}
+  .desc{font-size:13.5px; line-height:1.5; color:var(--sub); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
+  .open{margin-top:auto; align-self:flex-end; font-size:13px; font-weight:700; color:var(--accent-dark);}
+  .st{position:absolute; top:14px; right:14px; font-size:12px; font-weight:700; line-height:1.4; padding:3px 10px; border-radius:999px; white-space:nowrap;}
   .st.ok{background:#d9f0e2; color:#12603a;}
   .st.test{background:#fdebc8; color:#744600;}
   .st.prep{background:#ebecf1; color:#50525f;}
-  .btn{display:block; width:100%; text-align:center; font:inherit; font-size:15px; font-weight:700; line-height:1.3; padding:11px 8px; border-radius:9px;
-    border:1.5px solid var(--accent); cursor:pointer; text-decoration:none;}
-  .btn.go{background:var(--accent); color:#fff;}
-  .btn.go:hover{background:var(--accent-dark);}
-  .btn.how{background:#fff; color:var(--accent-dark);}
-  .btn.how:hover{background:var(--tint);}
-  .btn:focus-visible,.back:focus-visible,select:focus-visible{outline:3px solid #ffb300; outline-offset:2px;}
-  .more{padding:2px 22px 20px 122px; font-size:15px;}
-  .more[hidden]{display:none;}
-  .more ol{margin:0; padding-left:1.5em;}
-  .more li{margin:3px 0;}
-  .more p{margin:8px 0 0; color:var(--sub); font-size:14px;}
+  .btn{display:inline-block; font:inherit; font-size:15px; font-weight:700; line-height:1.3; padding:11px 26px; border-radius:999px;
+    border:1.5px solid var(--accent); cursor:pointer; background:var(--accent); color:#fff;}
+  .btn:hover{background:var(--accent-dark);} .btn:disabled{opacity:.6; cursor:wait;}
+
+  /* カードを押したときの説明 */
+  dialog{width:min(480px,calc(100vw - 32px)); padding:26px 28px 24px; border:none; border-radius:16px; color:var(--ink); box-shadow:0 18px 50px rgba(20,22,50,.3);}
+  dialog::backdrop{background:rgba(20,22,40,.45);}
+  dialog h3{margin:0; font-size:19px; line-height:1.4;} dialog .d-desc{margin:4px 0 14px; color:var(--sub); font-size:15px;}
+  dialog ol{margin:0; padding-left:1.5em;} dialog li{margin:5px 0;}
+  dialog .d-note{margin:12px 0 0; font-size:14px; color:var(--sub);} dialog .d-foot{margin-top:20px; text-align:right;}
+
+  /* パスワード画面 */
+  #gate{display:flex; justify-content:center; padding:72px 16px;} #gate[hidden]{display:none;}
+  #gate form{width:380px; max-width:100%; background:#fff; border:1px solid var(--line); border-radius:16px; padding:32px 30px 28px; box-shadow:0 10px 40px rgba(40,30,90,.14);}
+  #gate h2{margin:0; font-size:20px;} #gate p{margin:4px 0 20px; font-size:14px; color:var(--sub);}
+  #gate label{display:block; font-size:14px; font-weight:700; margin-bottom:6px;}
+  #gate input{width:100%; font:inherit; color:#000; padding:12px 14px; border:1px solid #b9bbd3; border-radius:8px;}
+  #gate .btn{width:100%; margin-top:4px;} #gateErr{min-height:24px; margin:6px 0; font-size:14px; color:#c0262d;}
+  .btn:focus-visible,.back:focus-visible,select:focus-visible,.card:focus-visible{outline:3px solid #ffb300; outline-offset:2px;}
   .foot{margin:30px 0 0; font-size:14px; color:var(--sub);}
   #err{display:none; max-width:420px; margin:80px auto; background:#fff; border-radius:14px; padding:32px; text-align:center;}
 
+  @media (max-width:980px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
+  @media (max-width:480px){ .grid{grid-template-columns:1fr;} .card{height:auto; min-height:140px;} }
   @media (max-width:700px){
     .band{height:60px; grid-template-columns:1fr auto; padding:0 14px;} .band img{display:none;} .band h1{font-size:17px; margin:0;}
     .back{padding:7px 12px; font-size:13px;}
     main{padding:20px 14px 60px;} .top h2{font-size:20px;}
-    .row{grid-template-columns:minmax(0,1fr); gap:9px; padding:16px;} .more{padding:0 16px 18px;} .panel > h4{padding:10px 16px;}
     .pick{width:100%;} .pick select{flex:1; min-width:0; max-width:none;}
   }
 </style>
@@ -85,7 +99,17 @@
   <a class="back" id="back" href="shisaku.html">ポータルに戻る</a>
 </header>
 <div id="err">このURLからは開けません。<br>しおどめポータルサイトの「事務専用」から開いてください。</div>
-<main id="main">
+<div id="gate" hidden>
+  <form id="gateForm">
+    <h2>事務専用ページ</h2><p id="gateGarden"></p>
+    <input type="text" name="username" value="事務専用" autocomplete="username" hidden>
+    <label for="pw">事務専用パスワード</label>
+    <input id="pw" type="password" autocomplete="current-password">
+    <div id="gateErr" role="alert"></div>
+    <button class="btn" id="gateBtn">開く</button>
+  </form>
+</div>
+<main id="main" hidden>
   <div class="top">
     <div><h2 id="garden"></h2><p id="sum"></p></div>
     <label class="pick" id="pick" hidden>表示する園 <select id="sel"></select></label>
@@ -93,6 +117,10 @@
   <div id="list"></div>
   <p class="foot">試作版です。見た目の確認用のため、まだつながっていないツールがあります。</p>
 </main>
+<dialog id="dlg" aria-labelledby="dName">
+  <h3 id="dName"></h3><p class="d-desc" id="dDesc"></p><ol id="dHow"></ol><div id="dNote"></div>
+  <form method="dialog" class="d-foot"><button class="btn">閉じる</button></form>
+</dialog>
 
 <script src="https://kimkat01.github.io/staff-dashboard/gardens.js"></script>
 <script>
@@ -100,7 +128,7 @@
    ツールの一覧（ここだけ直せば画面が変わる）
    st   … 園の記号ごとの状態  ok=使えます / test=試験中 / prep=準備中。書いていない園には出さない
           'S*'＝柴学園の全園、'*'＝全17園（園の記号で書いたものが優先）
-   link … 「開く」で開く先。空なら「使い方」だけ出す（園ごとに違うときは関数）
+   link … 「開く」で開く先。空なら、カードを押すと説明（how）を出す（園ごとに違うときは関数）
    how  … 「使い方」の手順   note … 補足
    ============================================================ */
 var KP = function(g){ return g.code === 'S09'
@@ -108,48 +136,48 @@ var KP = function(g){ return g.code === 'S09'
   : 'kp-list.html?garden=' + g.key; };
 var SEASONS = [
   { title:'毎月の仕事', groups:[
-    { title:'給与', tools:[
-      { name:'シフト集計', desc:'勤務や給食・駐車場の記録を、月度ごとに一覧で見る',
+    { title:'給与', color:'c-blue', tools:[
+      { name:'シフト集計', icon:'🗓️', desc:'勤務や給食・駐車場の記録を、月度ごとに一覧で見る',
         st:{ S09:'ok', S06:'ok' }, link:KP,
-        how:['「開く」を押す','月度を選び、全員分の記録を確かめる'] },
-      { name:'連絡票の自動作成', desc:'コドモンの出退勤から、連絡票のExcelを作る',
+        how:['カードを押す','月度を選び、全員分の記録を確かめる'] },
+      { name:'連絡票の自動作成', icon:'📋', desc:'コドモンの出退勤から、連絡票のExcelを作る',
         st:{ '*':'prep', S13:'ok', S09:null }, pc:1,
         how:['事務所パソコンの「連絡票を作る」をダブルクリックする','できあがった連絡票のExcelを開き、内容を確かめる'] },
-      { name:'Leyserへの自動転記', desc:'勤怠の数字を、給与ソフトLeyserに入れる形にまとめる',
+      { name:'Leyserへの自動転記', icon:'💴', desc:'勤怠の数字を、給与ソフトLeyserに入れる形にまとめる',
         st:{ 'S*':'prep' },
         how:['シフト集計や連絡票の数字から、Leyser用のデータを作る','Leyserに入れ、内容を確かめる'],
         note:'Leyserへの入れ方は検討中です。最後の確認と実行は、人が行います。' }
     ]},
-    { title:'給付費', tools:[
-      { name:'給付費請求 自動転記', desc:'コドモンの園児数を、市の請求書Excelに書き込む',
+    { title:'給付費', color:'c-green', tools:[
+      { name:'給付費請求 自動転記', icon:'✍️', desc:'コドモンの園児数を、市の請求書Excelに書き込む',
         st:{ S09:'ok', S08:'prep', S01:'prep', S02:'prep', S04:'prep', S14:'prep', Y01:'prep', Y02:'prep', Y03:'prep' }, pc:1,
         how:['事務所パソコンの「給付費請求書アプリ」をダブルクリックする','市から届いた請求書のExcelを選ぶ','書き込まれた人数を確かめてから、市に提出する'] },
-      { name:'給付費請求の照合', desc:'市の請求内容とコドモンを見比べ、合わない所だけを知らせる',
+      { name:'給付費請求の照合', icon:'🔍', desc:'市の請求内容とコドモンを見比べ、合わない所を知らせる',
         st:{ S10:'prep', S13:'prep', S11:'prep', S05:'prep', S12:'prep' }, pc:1,
         how:['事務所パソコンの「給付費請求書アプリ」をダブルクリックする','「合わない」と出た所だけを確かめる'] },
-      { name:'給付費請求', desc:'この園の請求方法に合わせて、自動化のやり方を決める',
+      { name:'給付費請求', icon:'🏛️', desc:'この園の請求方法に合わせて、自動化のやり方を決める',
         st:{ S03:'prep', S06:'prep', S07:'prep' }, only:1, how:['市への請求の出し方を確かめてから作ります'] },
-      { name:'給付費の提出書類', desc:'延長保育・一時預かりなどの書類に、自動で記入する',
+      { name:'給付費の提出書類', icon:'📄', desc:'延長保育・一時預かりなどの書類に、自動で記入する',
         st:{ S11:'prep' }, how:['延長保育・一時預かりから先に作ります','職員充当表・パート保育士加算は、そのあとに作ります'] }
     ]},
-    { title:'月次収支', tools:[
-      { name:'月次収支レポート用 ファイルの提出', desc:'Leyserの帳票3つを本部に送る',
+    { title:'月次収支', color:'c-orange', tools:[
+      { name:'月次収支ファイルの提出', icon:'📤', desc:'月次収支レポート用に、Leyserの帳票3つを本部に送る',
         st:{ 'S*':'prep', S09:'test' },
         how:['Leyserから3つの帳票をExcelで出す（資金収支計算書・事業活動収支計算書・人件費支出内訳表）','提出ページで月を選び、3つのExcelを入れて送る'],
         note:'送ったあとの計算とレポートへの反映は、本部で行います。' }
     ]}
   ]},
   { title:'年1回の仕事', groups:[
-    { title:'処遇改善・補助金', tools:[
-      { name:'処遇改善 実績報告書', desc:'賃金台帳の数字を、市の実績報告書に書き込む',
+    { title:'処遇改善・補助金', color:'c-purple', tools:[
+      { name:'処遇改善 実績報告書', icon:'📑', desc:'賃金台帳の数字を、市の実績報告書に書き込む',
         st:{ '*':'prep', S08:'test', S09:'test', S10:'test' },
         how:['Leyserから賃金台帳を出す','実績報告書のExcelと一緒に読み込ませる','書き込まれた金額を確かめてから、市に提出する'],
         note:'職員の給与を扱うため、賃金台帳の読み込みは事務所パソコンの中だけで行います。' },
-      { name:'前歴証明書から経験年数を計算', desc:'証明書のPDFを読み取り、4月1日時点の経験年数を出す',
+      { name:'前歴証明書の経験年数', icon:'🧮', desc:'証明書のPDFを読み取り、4月1日時点の経験年数を出す',
         st:{ '*':'prep', S09:'ok', Y02:'ok' }, link:function(){ return 'https://kimkat01.github.io/shogu-jisseki/keiken-nensu.html'; },
-        how:['「開く」を押し、前歴証明書のPDFを入れる','読み取った日付が正しいか、証明書と見比べる','Excelで保存する'],
+        how:['カードを押し、前歴証明書のPDFを入れる','読み取った日付が正しいか、証明書と見比べる','Excelで保存する'],
         note:'Excelは守谷市の様式です。ChromeかEdgeで開いてください。' },
-      { name:'守谷市の補助金 実績報告書', desc:'1歳児保育・運営費・障がい児・入所予約制の4種類',
+      { name:'守谷市 補助金の報告書', icon:'🏦', desc:'1歳児保育・運営費・障がい児・入所予約制の4種類',
         st:{ S09:'prep', Y02:'prep' }, how:['4種類の報告書に、自動で書き込めるようにします'] }
     ]}
   ]}
@@ -180,52 +208,77 @@ var LABEL = { ok:'使えます', test:'試験中', prep:'準備中' };
   }
   function el(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls; if(text) e.textContent = text; return e; }
 
-  var n = { ok:0, test:0, prep:0 }, seq = 0;
-  function toolRow(t){
-    var st, desc = t.desc;
+  var n = { ok:0, test:0, prep:0 };
+  function toolCard(t, color){
+    var st, count = '';
     if(G){ st = stOf(t, G.code); if(!st) return null; }
     else{
-      if(t.only) return null;   // 方式が決まっていない園の仮の行は、全園のまとめには出さない
+      if(t.only) return null;   // 方式が決まっていない園の仮のカードは、全園のまとめには出さない
       var c = { ok:0, test:0, prep:0 };
       GARDEN_MASTER.forEach(function(g){ var s = stOf(t, g.code); if(s) c[s]++; });
-      st = c.ok ? 'ok' : c.test ? 'test' : 'prep';
-      desc += '（' + ['ok','test','prep'].filter(function(k){ return c[k]; }).map(function(k){ return LABEL[k] + c[k] + '園'; }).join('・') + '）';
+      st = c.ok ? 'ok' : c.test ? 'test' : 'prep'; count = ' ' + c[st] + '園';
     }
     n[st]++;
-    var box = el('div','tool'), row = el('div','row'), mid = el('div'), act = el('div');
-    row.appendChild(el('span','st ' + st, LABEL[st]));
-    mid.appendChild(el('div','name', t.name)); mid.appendChild(el('div','desc', desc));
-    row.appendChild(mid);
-
-    var more = el('div','more'); more.hidden = true; more.id = 'more' + (++seq);
-    var ol = el('ol'); t.how.forEach(function(h){ ol.appendChild(el('li','',h)); }); more.appendChild(ol);
-    if(t.pc) more.appendChild(el('p','','事務所パソコンで動かすツールです。この画面からは動きません。'));
-    if(t.note) more.appendChild(el('p','',t.note));
-
-    if(G && t.link && st !== 'prep'){
-      var a = el('a','btn go','開く'); a.href = t.link(G); a.target = '_blank'; a.rel = 'noopener';
-      a.setAttribute('aria-label', t.name + 'を開く'); act.appendChild(a);
-    }else{
-      var word = st === 'prep' ? '内容を見る' : '使い方';
-      var b = el('button','btn how', word); b.type = 'button';
-      b.setAttribute('aria-expanded','false'); b.setAttribute('aria-controls', more.id);
-      b.onclick = function(){ more.hidden = !more.hidden; b.textContent = more.hidden ? word : '閉じる'; b.setAttribute('aria-expanded', String(!more.hidden)); };
-      act.appendChild(b);
-    }
-    row.appendChild(act); box.appendChild(row); box.appendChild(more);
+    var go = G && t.link && st !== 'prep', box = el(go ? 'a' : 'button', 'card');
+    box.appendChild(el('span','st ' + st, LABEL[st] + count));
+    var ic = el('span','icon ' + color, t.icon); ic.setAttribute('aria-hidden','true'); box.appendChild(ic);
+    box.appendChild(el('span','name', t.name)); box.appendChild(el('span','desc', t.desc));
+    box.appendChild(el('span','open', go ? '開く →' : st === 'prep' ? '内容を見る' : '使い方'));
+    if(go){ box.href = t.link(G); box.target = '_blank'; box.rel = 'noopener'; }
+    else{ box.type = 'button'; box.onclick = function(){ showTool(t); }; }
     return box;
   }
+  function showTool(t){
+    $('dName').textContent = t.name; $('dDesc').textContent = t.desc;
+    $('dHow').replaceChildren.apply($('dHow'), t.how.map(function(h){ return el('li','',h); }));
+    var notes = []; if(t.pc) notes.push('事務所パソコンで動かすツールです。この画面からは動きません。'); if(t.note) notes.push(t.note);
+    $('dNote').replaceChildren.apply($('dNote'), notes.map(function(x){ return el('p','d-note',x); }));
+    $('dlg').showModal();
+  }
+  $('dlg').addEventListener('click', function(e){ if(e.target === this) this.close(); });
 
+  function render(){
   SEASONS.forEach(function(s){
-    var sec = el('section','season'); sec.appendChild(el('h3','',s.title));
-    s.groups.forEach(function(g){
-      var rows = g.tools.map(toolRow).filter(Boolean); if(!rows.length) return;
-      var p = el('div','panel'); p.appendChild(el('h4','',g.title));
-      rows.forEach(function(r){ p.appendChild(r); }); sec.appendChild(p);
-    });
-    if(sec.querySelector('.panel')) $('list').appendChild(sec);
+    var sec = el('section','season'), grid = el('div','grid');
+    sec.appendChild(el('h3','',s.title));
+    s.groups.forEach(function(g){ g.tools.forEach(function(t){ var c = toolCard(t, g.color); if(c) grid.appendChild(c); }); });
+    if(grid.children.length){ sec.appendChild(grid); $('list').appendChild(sec); }
   });
   $('sum').textContent = ['ok','test','prep'].filter(function(k){ return n[k]; }).map(function(k){ return LABEL[k] + ' ' + n[k]; }).join('　');
+  }
+
+  /* ===== 事務専用パスワード（試作版）=====
+     ・ここでの照合は見た目の確認用。本番ではGAS側で照合し、給与を扱うツールもGAS側で同じ確認をしてからデータを返す
+     ・開いた状態はこのタブだけ。30分さわらないと、もう一度パスワードを求める */
+  var PW_SALT = 'shiodome-jimu-trial', PW_HASH = '0cb9ed6d1dc95a0116d6c7558ae4567bbf4005975a100b3ca67e67d8e8c9b6be';
+  var OPEN_KEY = 'jimu_open', IDLE = 30*60000;
+  function lastUse(){ try{ return +sessionStorage.getItem(OPEN_KEY) || 0; }catch(e){ return 0; } }
+  function touch(){ try{ sessionStorage.setItem(OPEN_KEY, Date.now()); }catch(e){} }
+  function check(pw){
+    var te = new TextEncoder();
+    return crypto.subtle.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveBits'])
+      .then(function(k){ return crypto.subtle.deriveBits({ name:'PBKDF2', hash:'SHA-256', salt:te.encode(PW_SALT), iterations:300000 }, k, 256); })
+      .then(function(b){ return Array.from(new Uint8Array(b)).map(function(x){ return ('0' + x.toString(16)).slice(-2); }).join('') === PW_HASH; });
+  }
+  function lock(){ try{ sessionStorage.removeItem(OPEN_KEY); }catch(e){} location.reload(); }
+  function open(){
+    $('gate').hidden = true; $('main').hidden = false; render(); touch();
+    var last = Date.now();
+    ['click','keydown','scroll'].forEach(function(ev){ addEventListener(ev, function(){
+      if(Date.now() - last > IDLE) return lock(); last = Date.now(); touch(); }, { passive:true, capture:true }); });
+    setInterval(function(){ if(Date.now() - last > IDLE) lock(); }, 20000);
+  }
+  $('gateGarden').textContent = G ? G.name : '本部（全園）';
+  if(Date.now() - lastUse() < IDLE) open(); else { $('gate').hidden = false; $('pw').focus(); }
+  $('gateForm').onsubmit = function(e){
+    e.preventDefault();
+    var v = $('pw').value.normalize('NFKC').trim(), b = $('gateBtn'), er = $('gateErr'); er.textContent = '';
+    if(!v){ er.textContent = 'パスワードを入れてください'; return; }
+    b.disabled = true;
+    check(v).then(function(ok){ b.disabled = false;
+      if(ok) open(); else { er.textContent = 'パスワードが違います'; $('pw').select(); } })
+      .catch(function(){ b.disabled = false; er.textContent = '確認できませんでした。ページを読み込み直してください。'; });
+  };
 })();
 </script>
 </body>
