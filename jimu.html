@@ -70,11 +70,11 @@
   .btn[hidden]{display:none;} a.btn{text-decoration:none;} .btn:hover{background:var(--accent-dark);} .btn:disabled{opacity:.6; cursor:wait;}
 
   /* カードを押したときの説明 */
-  dialog{width:min(480px,calc(100vw - 32px)); padding:26px 28px 24px; border:none; border-radius:16px; color:var(--ink); box-shadow:0 18px 50px rgba(20,22,50,.3);}
+  dialog{width:min(560px,calc(100vw - 32px)); padding:26px 28px 24px; border:none; border-radius:16px; color:var(--ink); box-shadow:0 18px 50px rgba(20,22,50,.3);}
   dialog::backdrop{background:rgba(20,22,40,.45);}
   dialog h3{margin:0; font-size:19px; line-height:1.4;} dialog .d-desc{margin:4px 0 14px; color:var(--sub); font-size:15px;}
   dialog ol{margin:0; padding-left:1.5em;} dialog li{margin:5px 0;}
-  dialog .d-note{margin:12px 0 0; font-size:14px; color:var(--sub);} dialog .d-foot{margin-top:20px; text-align:right;}
+  dialog .d-note{margin:12px 0 0; font-size:14px; color:var(--sub);} dialog .d-foot{margin-top:20px; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px;}
 
   /* ファイルを入れる画面（ドラッグ＆ドロップ） */
   #up{width:min(820px,calc(100vw - 32px));}
@@ -147,7 +147,7 @@
 </main>
 <dialog id="dlg" aria-labelledby="dName">
   <h3 id="dName"></h3><p class="d-desc" id="dDesc"></p><ol id="dHow"></ol><div id="dNote"></div>
-  <form method="dialog" class="d-foot"><a class="btn" id="dBtn" target="_blank" rel="noopener" hidden></a> <button class="btn sub">閉じる</button></form>
+  <form method="dialog" class="d-foot"><a class="btn sub" id="dBtn" target="_blank" rel="noopener" hidden></a> <button class="btn" type="button" id="dApp" hidden></button> <button class="btn sub">閉じる</button></form>
 </dialog>
 
 <dialog id="fr" aria-labelledby="fName">
@@ -172,6 +172,8 @@
    drop … 付けると、カードを押したときにファイルを入れる画面（ドラッグ＆ドロップ）が開く
           slots＝入れるファイル（key はファイル名で見分ける言葉、pdf:1 はPDF・画像を何枚でも）、send＝ボタンの文字、month:1＝月を選ぶ
    frame… 付けると、動いているツールをこのページの中で開く（園の記号 → URL。書いていない園は drop の画面）
+   app  … 事務所パソコンのツールを開く（url＝「事務アプリ起動設定.bat」で登録した名前、text＝ボタンの文字、
+          auto:1＝カードを押したらすぐ開く。付けないと、説明の画面のボタンで開く）。使えます・試験中の園だけで働く
    by   … 園によって内容が違うとき、その園だけ上書きする（園の記号 → 変える項目）   btn … 説明の画面に出すボタン
    how  … 「使い方」の手順   note … 補足
    ============================================================ */
@@ -194,20 +196,23 @@ var SEASONS = [
         how:['カードを押す','月度を選び、全員分の記録を確かめる'] },
       { name:'連絡票の自動作成', icon:'📋', desc:'コドモンの出退勤から、連絡票のExcelを作る',
         st:{ '*':'prep', S13:'ok', S09:null }, pc:1,
-        how:['事務所パソコンの「連絡票を作る」をダブルクリックする','できあがった連絡票のExcelを開き、内容を確かめる'] },
+        app:{ url:'shiodome-renrakuhyo:open', text:'連絡票を作る' },
+        how:['事務所パソコンで「連絡票を作る」を動かす','できあがった連絡票のExcelを開き、内容を確かめる'] },
       { name:'Leyserへの自動転記', icon:'💴', desc:'連絡票の数字を、Leyserの勤怠の画面に自動で入れる',
         st:{ 'S*':'prep', S09:'ok' }, pc:1,
         how:['Leyserで「勤怠変動費入力ウィザード」を開く','事務所パソコンのツールをダブルクリックすると、全員分の数字が自動で入る','数字を確かめて、Leyserの「完了」を押す'],
         note:'ふれあいしおどめで成功したやり方を、ほかの園にも広げます。',
         by:{ S09:{ desc:'シフト集計の数字を、Leyserの勤怠の画面に自動で入れる',
-          how:['シフト集計を開き、「Leyser用出力」を押す（Excelがダウンロードされます）','Leyserで「勤怠変動費入力ウィザード」を開く','デスクトップの「leyser_nyuryoku」をダブルクリックすると、全員分の数字が自動で入る','数字を確かめて、Leyserの「完了」を押す'],
+          how:['シフト集計を開き、「Leyser用出力」を押す（Excelがダウンロードされます）','Leyserで「勤怠変動費入力ウィザード」を開く','「自動入力を始める」を押すと、全員分の数字が自動で入る（デスクトップの「leyser_nyuryoku」でも同じです）','数字を確かめて、Leyserの「完了」を押す'],
           note:'「完了」はツールでは押しません。最後は必ず人が確かめて押します。',
+          app:{ url:'shiodome-leyser:open', text:'自動入力を始める' },
           btn:{ text:'シフト集計を開く', link:KP } } } }
     ]},
     { title:'給付費', color:'c-green', tools:[
       { name:'給付費請求 自動転記', icon:'✍️', desc:'コドモンの園児数を、市の請求書Excelに書き込む',
         st:{ S09:'ok', S08:'prep', S01:'prep', S02:'prep', S04:'prep', S14:'prep', Y01:'prep', Y02:'prep', Y03:'prep' }, pc:1,
-        how:['事務所パソコンの「給付費請求書アプリ」をダブルクリックする','市から届いた請求書のExcelを選ぶ','書き込まれた人数を確かめてから、市に提出する'] },
+        app:{ url:'kyufuhi:open', text:'アプリを開く', auto:1 },
+        how:['事務所パソコンで「給付費請求書アプリ」を開く','市から届いた請求書のExcelを選ぶ','書き込まれた人数を確かめてから、市に提出する'] },
       { name:'給付費請求の照合', icon:'🔍', desc:'市の請求内容とコドモンを見比べ、合わない所を知らせる',
         st:{ S10:'prep', S13:'prep', S11:'prep', S05:'prep', S12:'prep' }, pc:1,
         how:['事務所パソコンの「給付費請求書アプリ」をダブルクリックする','「合わない」と出た所だけを確かめる'] },
@@ -301,16 +306,24 @@ var LABEL = { ok:'使えます', test:'試験中', prep:'準備中' };
     box.appendChild(el('span','st ' + st, LABEL[st]));
     var ic = el('span','icon ' + color, t.icon); ic.setAttribute('aria-hidden','true'); box.appendChild(ic);
     box.appendChild(el('span','name', t.name)); box.appendChild(el('span','desc', t.desc));
-    box.appendChild(el('span','open', go || fr || t.drop ? '開く →' : st === 'prep' ? '内容を見る' : '使い方'));
+    box.appendChild(el('span','open', go || fr || t.drop || (t.app && t.app.auto && st !== 'prep') ? '開く →' : st === 'prep' ? '内容を見る' : '使い方'));
     if(go){ box.href = t.link(G); box.target = '_blank'; box.rel = 'noopener'; }
-    else{ box.type = 'button'; box.onclick = function(){ fr ? showFrame(t, fr) : t.drop ? showDrop(t) : showTool(t); }; }
+    else{ box.type = 'button'; box.onclick = function(){ if(t.app && t.app.auto && st !== 'prep') launch(t.app.url); fr ? showFrame(t, fr) : t.drop ? showDrop(t) : showTool(t, st); }; }
     return box;
   }
-  function showTool(t){
+  // 事務所パソコンのツールを開く。登録（事務アプリ起動設定.bat）をしたWindowsだけで動く
+  var WIN = /Windows NT/.test(navigator.userAgent);
+  function launch(url){ if(WIN) location.href = url; }
+  function showTool(t, st){
+    var app = t.app && st !== 'prep' ? t.app : null;
     $('dName').textContent = t.name; $('dDesc').textContent = t.desc;
     $('dHow').replaceChildren.apply($('dHow'), t.how.map(function(h){ return el('li','',h); }));
-    var notes = []; if(t.pc) notes.push('事務所パソコンで動かすツールです。この画面からは動きません。'); if(t.note) notes.push(t.note);
+    var notes = [];
+    if(app && WIN) notes.push((app.auto ? 'アプリを開いています。' : '') + '「開きますか？」と出たら、「開く」を押してください。何も出ないときは、このパソコンの設定がまだです。デスクトップのアイコンから開いてください。');
+    else if(app) notes.push('事務所のWindowsパソコンで押すと、ツールが開きます。');
+    else if(t.pc) notes.push('事務所パソコンで動かすツールです。'); if(t.note) notes.push(t.note);
     $('dNote').replaceChildren.apply($('dNote'), notes.map(function(x){ return el('p','d-note',x); }));
+    $('dApp').hidden = !(app && WIN); if(app){ $('dApp').textContent = app.auto ? 'もう一度開く' : app.text; $('dApp').onclick = function(){ launch(app.url); }; }
     $('dBtn').hidden = !t.btn; if(t.btn){ $('dBtn').textContent = t.btn.text; $('dBtn').href = t.btn.link(G); }
     $('dlg').showModal();
   }
